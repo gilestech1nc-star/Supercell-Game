@@ -15,6 +15,8 @@ namespace Supercell.Interaction
         [SerializeField, Min(4)] private int raycastBufferSize = 16;
 
         public event Action<string, bool> PromptChanged;
+        public string CurrentPrompt => currentTarget != null ? currentTarget.Prompt : string.Empty;
+        public bool HasCurrentTarget => currentTarget != null;
 
         private InteractableTarget currentTarget;
         private InteractableTarget lastPromptTarget;

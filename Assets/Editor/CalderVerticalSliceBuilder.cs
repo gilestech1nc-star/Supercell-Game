@@ -408,12 +408,17 @@ namespace GilesTech.Supercell.EditorTools
             textObject.transform.localPosition = new Vector3(0f, 0.85f, 0f);
             textObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             TextMesh caption = textObject.AddComponent<TextMesh>();
-            caption.text = "MEMORY TRACE 01\\nTHE SIGNAL KNOWS US";
+            caption.text = "MEMORY TRACE 01\nTHE SIGNAL KNOWS US";
             caption.characterSize = 0.16f;
             caption.fontSize = 64;
             caption.anchor = TextAnchor.MiddleCenter;
             caption.alignment = TextAlignment.Center;
             caption.color = new Color(0.55f, 0.92f, 1f);
+
+            // Pulse receivers are found by physics overlap; this trigger stays active while the visual is hidden.
+            SphereCollider detection = anchor.AddComponent<SphereCollider>();
+            detection.isTrigger = true;
+            detection.radius = 0.9f;
 
             ResonanceMemoryEcho echo = anchor.AddComponent<ResonanceMemoryEcho>();
             SetObject(echo, "visualRoot", visualRoot);

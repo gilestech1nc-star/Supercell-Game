@@ -15,6 +15,7 @@ namespace Supercell.Abilities
         [SerializeField] private CharacterController characterController;
         [SerializeField] private Animator animator;
         [SerializeField] private Transform abilityOrigin;
+        [SerializeField] private GameObject shieldVisual;
 
         [Header("Resonance Burst")]
         [SerializeField, Min(0.5f)] private float burstRadius = 4.5f;
@@ -66,6 +67,8 @@ namespace Supercell.Abilities
             if (MobileInputState.ConsumeAbility()) TryResonanceBurst();
             if (MobileInputState.ConsumeShield()) TryShield();
             if (MobileInputState.ConsumeDash()) TryPhaseDash();
+            if (shieldVisual != null && shieldVisual.activeSelf != ShieldActive)
+                shieldVisual.SetActive(ShieldActive);
 
             if (IsDashing && characterController != null)
                 characterController.Move(dashDirection * dashSpeed * Time.deltaTime);
@@ -97,6 +100,7 @@ namespace Supercell.Abilities
             shieldUntil = Time.time + shieldDuration;
             nextShield = Time.time + shieldCooldown;
             if (animator != null) animator.SetTrigger(shieldHash);
+            if (shieldVisual != null) shieldVisual.SetActive(true);
             ShieldChanged?.Invoke(shieldDuration);
             AbilityFeedback?.Invoke("ENERGY SHIELD");
             return true;

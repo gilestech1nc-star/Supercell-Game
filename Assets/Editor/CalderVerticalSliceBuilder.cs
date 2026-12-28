@@ -440,7 +440,7 @@ namespace GilesTech.Supercell.EditorTools
             CheckpointSystem checkpoint = service.AddComponent<CheckpointSystem>();
             SetObject(checkpoint, "player", player);
             SetObject(checkpoint, "mission", mission);
-            SetBool(checkpoint, "loadCheckpointOnStart", false);
+            SetBool(checkpoint, "loadCheckpointOnStart", true);
 
             GameObject trigger = new GameObject("Checkpoint — Street Entrance");
             trigger.transform.position = new Vector3(0f, 1f, 9f);

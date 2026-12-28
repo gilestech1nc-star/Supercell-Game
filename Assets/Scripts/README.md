@@ -49,3 +49,7 @@ See `Docs/Unity_Editor_First_Playable_Run.md` for the required Unity project set
 
 
 - `UI/DialogueContinueButton.cs` and `UI/MissionCompletionContinueButton.cs`: register and remove button listeners during runtime enable/disable, avoiding reliance on non-persistent Editor-time UnityEvent listeners.
+
+
+- `UI/GameMenuActionButton.cs`: runtime binding for pause toggle, resume and current-scene restart actions.
+- `GameMenuController.RestartCurrentScene()` safely resumes time before reloading the active scene.

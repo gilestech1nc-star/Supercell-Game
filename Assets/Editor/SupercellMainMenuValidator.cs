@@ -17,11 +17,12 @@ namespace GilesTech.Supercell.EditorTools
         [MenuItem("Tools/SUPERCELL/Validate Main Menu")]
         public static void Validate()
         {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             if (!System.IO.File.Exists(ScenePath))
             {
                 Debug.LogError("[SUPERCELL] MainMenu scene is missing. Run Build Main Menu first.");
-                EditorUtility.DisplayDialog("Main Menu Validation", "MainMenu.unity was not found. Run Tools > SUPERCELL > Build Main Menu first.", "OK");
+                if (!Application.isBatchMode) EditorUtility.DisplayDialog("Main Menu Validation", "MainMenu.unity was not found. Run Tools > SUPERCELL > Build Main Menu first.", "OK");
+                else throw new System.InvalidOperationException("MainMenu scene missing.");
                 return;
             }
 
@@ -76,7 +77,8 @@ namespace GilesTech.Supercell.EditorTools
                 ? "Main menu validation passed. Run Play Mode and Android device checks next."
                 : "Main menu validation found " + errors + " error(s). Fix them before testing.";
             Debug.Log("[SUPERCELL] " + summary + " Warnings: " + warnings);
-            EditorUtility.DisplayDialog("Main Menu Validation", summary, "OK");
+            if (Application.isBatchMode && errors > 0) throw new System.InvalidOperationException(summary);
+            if (!Application.isBatchMode) EditorUtility.DisplayDialog("Main Menu Validation", summary, "OK");
         }
 
         private static void CheckButton(string objectName, bool requirePersistentAction, ref int errors)

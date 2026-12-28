@@ -199,3 +199,6 @@ Added a procedural district art pass for residential facade details, balconies, 
 
 
 - Corrected the first Resonance Memory Echo: it now has a trigger collider required by the pulse overlap query, and the Calder validator checks that receiver. Rebuild and validate the generated scene in Unity before considering the mechanic verified.
+
+
+- PlayerAnimatorDriver now derives locomotion blend speed from actual CharacterController velocity, so the eventual Animator can reflect dashes and collision-limited movement rather than only touch input. A real rig and Animator Controller are still required for visual verification.

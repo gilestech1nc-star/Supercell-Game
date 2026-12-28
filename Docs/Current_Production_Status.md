@@ -223,3 +223,10 @@ The repository still is not a complete Unity project. The builder source has not
 - Builder creates a landscape MainMenu scene with SUPERCELL title, New Game, Settings, Quit, master volume, subtitles, safe-area fitting and a generated temporary dark-blue background.
 - New Game targets `Calder_Vertical_Slice`; add both scenes to Build Profiles with MainMenu first.
 - Builder source and menu wiring are not yet validated in Unity Editor. The approved studio logo and final Calder background are still outstanding.
+
+
+## Main menu Continue flow
+
+- Added `Assets/Scripts/UI/ContinueGameButton.cs`, which enables Continue only when `supercell.slot_01.has_checkpoint` exists and loads `Calder_Vertical_Slice` on selection.
+- Updated the generated main menu builder to include New Game, Continue, Settings and Quit Game.
+- The Continue control uses the same checkpoint key as `CheckpointSystem`. This source-level flow still needs Unity Editor compilation, save/load testing and Android validation.

@@ -372,3 +372,10 @@ The repository still is not a complete Unity project. The builder source has not
 - GameMenuController now clears shared mobile input state whenever pause state changes and immediately before scene transitions. This prevents held movement/sprint/action input from leaking across pause/resume or scene loading.
 - Re-fetched the committed controller and verified the scene fallback, input namespace and reset call are present.
 - This is a source-level verification only. Unity compilation, scene execution and device behaviour remain untested.
+
+## Dialogue movement lock
+
+- ThirdPersonPlayerController now checks DialogueManager before reading gameplay controls.
+- While a dialogue sequence is active, shared touch input is cleared and the CharacterController receives a zero-motion update. This keeps Emerson from walking away during Diamond's conversation and prevents buffered touch actions from firing after the dialogue.
+- Dialogue UI remains interactive because its Continue button is handled independently.
+- Source change committed; verify the interaction on the generated scene in Unity Play Mode, including opening/advancing dialogue while holding movement and sprint.

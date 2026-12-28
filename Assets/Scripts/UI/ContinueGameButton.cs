@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Supercell.Core;
 
 namespace Supercell.UI
 {
@@ -42,7 +43,12 @@ namespace Supercell.UI
                 Refresh();
                 return;
             }
-            if (!string.IsNullOrWhiteSpace(gameplaySceneName))
+            if (string.IsNullOrWhiteSpace(gameplaySceneName)) return;
+
+            SceneTransitionController transition = SceneTransitionController.Instance;
+            if (transition != null)
+                transition.LoadScene(gameplaySceneName);
+            else
                 SceneManager.LoadScene(gameplaySceneName);
         }
     }

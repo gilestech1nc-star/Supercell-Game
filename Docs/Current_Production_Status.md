@@ -6,7 +6,7 @@ Last reviewed: 2026-12-28
 
 ### Source foundations
 - Third-person movement and camera controller foundations.
-- Mobile joystick, look-pad and action-button input bridge.
+- Mobile joystick, look-pad and action-button input bridge with pointer ownership guards to prevent secondary touches releasing active controls.
 - Mission objective progression and local progress persistence.
 - Checkpoint foundation.
 - Dialogue data, dialogue manager and subtitle presenter.

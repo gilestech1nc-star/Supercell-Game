@@ -141,6 +141,7 @@ namespace Supercell.UI
 
         private void LoadScene(string sceneName)
         {
+            MobileInputState.ResetAll();
             SceneTransitionController transition = sceneTransition != null
                 ? sceneTransition
                 : SceneTransitionController.Instance;

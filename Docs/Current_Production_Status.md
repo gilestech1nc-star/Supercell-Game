@@ -394,3 +394,10 @@ The repository still is not a complete Unity project. The builder source has not
 - Added a startup readiness guard to CheckpointSystem. ObjectiveChanged events emitted during scene startup or checkpoint restoration cannot overwrite the saved location before the restore completes.
 - Re-fetched both files and verified that restore is enabled, the readiness guard is present and the mission event has one subscription.
 - This closes a source-level ordering issue; only a real Unity relaunch test can confirm the complete flow.
+
+## Calder scene validator coverage update
+
+- Extended the Calder validator to check CheckpointSystem player/mission references and require restore-on-start for the Continue flow.
+- Added checks for the generated legacy StandaloneInputModule and Diamond's assigned first-meeting dialogue asset.
+- Updated the Editor acceptance checklist and main-menu save/Continue gate to include automatic objective persistence after checkpoint activation and dialogue movement locking.
+- Validator source and documentation are committed but remain unexecuted in Unity.

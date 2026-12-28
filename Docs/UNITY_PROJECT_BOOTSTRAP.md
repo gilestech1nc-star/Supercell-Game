@@ -22,7 +22,8 @@ The repository now includes the minimum Unity project markers (ProjectSettings/P
    - Tools > SUPERCELL > Validate Environment Prop Imports
    - Tools > SUPERCELL > Validate Calder Vertical Slice
    - Tools > SUPERCELL > Configure Android Build Scenes
-8. Only after all Editor validation succeeds, choose Tools > SUPERCELL > Build Android Development APK.
+8. Run Tools > SUPERCELL > Apply Project Settings.
+9. Only after all Editor validation succeeds, choose Tools > SUPERCELL > Build Android Development APK.
 
 ## Important scope and test status
 

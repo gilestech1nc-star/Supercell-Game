@@ -61,6 +61,35 @@ namespace Supercell.Gameplay
             ObjectiveChanged?.Invoke(CurrentObjective, 0, objectives.Count);
         }
 
+        public void SaveProgress(string keyPrefix)
+        {
+            if (string.IsNullOrWhiteSpace(keyPrefix)) return;
+            PlayerPrefs.SetInt(keyPrefix + ".count", objectives.Count);
+            for (int i = 0; i < objectives.Count; i++)
+            {
+                string id = objectives[i].Id;
+                if (!string.IsNullOrWhiteSpace(id))
+                    PlayerPrefs.SetInt(keyPrefix + "." + id, objectives[i].CurrentCount);
+            }
+            PlayerPrefs.Save();
+        }
+
+        public void LoadProgress(string keyPrefix)
+        {
+            if (string.IsNullOrWhiteSpace(keyPrefix)) return;
+            if (PlayerPrefs.GetInt(keyPrefix + ".count", -1) != objectives.Count) return;
+
+            for (int i = 0; i < objectives.Count; i++)
+            {
+                string id = objectives[i].Id;
+                if (!string.IsNullOrWhiteSpace(id))
+                    objectives[i].SetProgress(PlayerPrefs.GetInt(keyPrefix + "." + id, 0));
+            }
+
+            ObjectiveChanged?.Invoke(CurrentObjective, CompletedCount, objectives.Count);
+            if (CurrentObjective == null) MissionCompleted?.Invoke();
+        }
+
         private void Start()
         {
             ObjectiveChanged?.Invoke(CurrentObjective, CompletedCount, objectives.Count);

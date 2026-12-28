@@ -87,3 +87,9 @@ Do not add new parameter names to the controller without updating the driver and
 ## Asset integrity
 
 Use original artwork or assets with a licence that permits the intended commercial use. Record creator, source page, licence, download date and modifications in `Assets/ThirdParty/ASSET_REGISTER.md`. Do not use recognisable copyrighted game characters or extracted assets.
+
+## Dialogue gesture integration
+
+- Imported character prefabs can include `DialogueAnimationCue`, configured with the speaker identifier (`EMERSON` or `DIAMOND`).
+- The cue listens to DialogueManager line changes and triggers the Animator's `Talk` state only while that character is speaking.
+- The current starter Talk clip is a simple hand/upper-body gesture. It is not lip-sync, facial animation or final acting performance.

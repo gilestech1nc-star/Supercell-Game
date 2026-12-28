@@ -2,10 +2,7 @@ using UnityEngine;
 
 namespace Supercell.Performance
 {
-    /// <summary>
-    /// Runtime quality selector for Android. Configure quality indices to match
-    /// the project's Quality Settings after the Unity project is created.
-    /// </summary>
+    /// <summary>Runtime quality selector for Android; configure indices in Unity Quality Settings.</summary>
     public sealed class MobileGraphicsSettings : MonoBehaviour
     {
         public enum Preset { Low, Balanced, High }
@@ -24,11 +21,14 @@ namespace Supercell.Performance
 
         private void Awake()
         {
-            Application.targetFrameRate = Mathf.Clamp(mobileTargetFrameRate, 24, 60);
-            ApplyPreset(CurrentPreset);
+            int saved = PlayerPrefs.GetInt("supercell_graphics_preset", (int)Preset.Balanced);
+            CurrentPreset = (Preset)Mathf.Clamp(saved, 0, 2);
+            ApplyPreset(CurrentPreset, false);
         }
 
-        public void ApplyPreset(Preset preset)
+        public void ApplyPreset(Preset preset) => ApplyPreset(preset, true);
+
+        private void ApplyPreset(Preset preset, bool save)
         {
             int requestedIndex = preset switch
             {
@@ -50,8 +50,13 @@ namespace Supercell.Performance
             int target = mobileTargetFrameRate;
             if (allowHighFrameRateOnPowerfulDevices && preset == Preset.High)
                 target = highFrameRateTarget;
-
             Application.targetFrameRate = Mathf.Clamp(target, 24, 120);
+
+            if (save)
+            {
+                PlayerPrefs.SetInt("supercell_graphics_preset", (int)preset);
+                PlayerPrefs.Save();
+            }
         }
 
         public void SetLow() => ApplyPreset(Preset.Low);

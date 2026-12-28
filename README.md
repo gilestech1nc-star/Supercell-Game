@@ -58,7 +58,7 @@ SUPERCELL creates a local guest profile automatically and does not require onlin
 
 ## Free asset intake
 
-See `Docs/Free_Asset_Intake_First_Batch.md` for the reviewed CC0 urban-prop and character-foundation candidates, licensing checks and Unity import gates. Candidate assets are not counted as imported until the actual files are added, audited and tested in Unity.
+The six original Calder OBJ props are committed in the repository. See `Docs/3D_Asset_Import_And_Character_Production.md` for their Unity import and prefab workflow, the Blender character generator, and the optional GitHub Actions artifact workflow. External CC0 candidates remain subject to exact licence checks and are not counted as imported until the actual files are acquired, audited and tested in Unity.
 
 ## First playable vertical slice (still in production)
 - Main menu and settings scene.

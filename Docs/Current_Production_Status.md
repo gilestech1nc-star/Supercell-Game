@@ -457,3 +457,7 @@ The repository still is not a complete Unity project. The builder source has not
 - No Unity Editor compile, scene build, validator run, Play Mode test or Android APK build has been executed here.
 - Imported prop material appearance, scale, pivot, lighting and scene placement still need visual review.
 - Generated characters are starter-quality and need art/animation refinement before release.
+
+- Added `DialogueAnimationCue`: imported Emerson and Diamond Animator Controllers now include a Talk trigger state when the FBX contains the Talk clip; the cue listens to DialogueManager line events and triggers the matching speaker's gesture.
+- Extended character import validation to require a Humanoid Avatar, generated Animator Controller, Talk clip and dialogue cue on each imported character prefab.
+- Extended Calder scene validation to report missing speaker animation cues when imported character prefabs are present.

@@ -12,15 +12,14 @@ This is a curated candidate list for evaluation, not a statement that any pack h
 | [VerticalCity Streetwall — Tenement Facades](https://galbine.itch.io/verticalcity-streetwall) | Background street wall, lived-in facade dressing, AC units, laundry, pipes, tanks, awnings and signs | CC0; GLB and Blender source; source page reports real-world scale | **Secondary candidate.** Useful visual reference and modular background option. Its dense Chinese vertical-city design must be adapted to Calder rather than copied literally. |
 | [Free CC0 City Environment Pack](https://getassetpack.com/asset/city-environment-pack) | Individual city props: AC unit, ATM, mailbox, roadblock, dumpster, payphone, rooftop water tank, security camera, bench and streetlight | CC0 as reported by source; source archive reported as 130 MB | **Prop candidate.** Download only the required props; inspect model quality, source provenance and file sizes before importing. |
 | [Mint Urban Street and City Models](https://mint.gg/free-3d-models/collection/urban-street-and-city-assets) | Select individual kiosks, buildings, bus stops and street props | Source claims CC0 and GLB; individual models have stated triangle counts | **Selective use only.** The library is mixed in style. Choose individual models that fit the grounded art direction; avoid its cyberpunk/stylised variants. |
-| [FPS Buildings Environment Kit](https://github.com/petroulacl/fps-buildings-env-kit) | Modular buildings, roads, vegetation, skyboxes and PBR ground materials | Repository describes a collection of CC0 assets sourced from multiple creators | **Convenience collection, not blanket approval.** Audit every upstream component and its original licence; preserve upstream credits and licence texts. |
 
 ## Priority B — Characters and animation foundations
 
 | Candidate | Intended use | Licence / format reported by source | Evaluation decision |
 |---|---|---|---|
-| [OpenGame Characters and Animations](https://opengame.io/gcd) | Search for compatible rigged base characters and general non-combat acting/locomotion foundations | Site states assets can be used in games, including commercial games, but raw files must not be redistributed as a library or asset pack | **Evaluate for prototype/retargeting only.** Inspect the exact character and animation before selection. Emerson and Diamond still need original final appearance, clothing, facial identity and authored acting. |
+| [MPFB — MakeHuman Plugin for Blender](https://extensions.blender.org/add-ons/mpfb/) | Generate original human base meshes, adjust proportions, create rigs and prepare character foundations | MPFB add-on source is GPL-3.0-or-later; MakeHuman core graphical assets are CC0 according to the project's licence documentation | **Preferred character foundation tool.** Generate distinct base meshes for Emerson and Diamond, then customise faces, hair, clothing, materials and details in Blender. Keep the tool's source licence separate from the exported character-asset licence. |
 
-No character pack is approved for final use yet. Do not choose a character solely because it is easy to download. The final cast must be visually consistent, distinct and appropriate to the story.
+MPFB is a character-generation tool rather than a finished character pack. Its official documentation states that MPFB generates and rigs human meshes, and that the bundled core graphical assets are CC0 while the add-on source code is GPL. Verify any separately downloaded clothes, hair or add-on asset pack independently. Emerson and Diamond still need original final appearance, clothing, facial identity and authored acting.
 
 ## Priority C — Audio
 
@@ -39,7 +38,7 @@ The game's signature soundtrack and important character themes should remain ori
 | Free CC0 City Environment Pack | No | No | No | No | No | No |
 | Mint Urban Street and City Models | No | No | No | No | No | No |
 | FPS Buildings Environment Kit | No | No | No | No | No | No |
-| OpenGame Characters and Animations | No | No | No | No | No | No |
+| MPFB character foundation tool | Not installed | Source licence reviewed | Not generated | No | No | No |
 | BVKER Footsteps Foley Library | No | No | No | No | No | No |
 
 ## First import batch — recommended order
@@ -47,10 +46,11 @@ The game's signature soundtrack and important character themes should remain ori
 1. Start with a small selection of facade modules from the Modular Urban Apartments Facade candidate.
 2. Add a small set of street props (bench, streetlight, AC unit, water tank and kiosk) from individually reviewed CC0 sources.
 3. Add one PBR concrete/asphalt material set from a verified CC0 source.
-4. Import into a separate staging/test scene, not directly into the main Calder scene.
-5. Check scale against a 1.7–1.8 m human reference, normals, UVs, material response, draw calls and collider setup.
-6. Only after approval, replace selected procedural art-pass objects in the Calder scene.
-7. Keep the procedural art pass as a fallback until the imported replacement passes visual and gameplay checks.
+4. Install MPFB in Blender 4.2 or newer and generate separate human base meshes for Emerson and Diamond; customise them into original characters rather than shipping generic defaults.
+5. Import into separate staging/test scenes, not directly into the main Calder scene.
+6. Check scale against a 1.7–1.8 m human reference, normals, UVs, material response, draw calls, rig integrity and collider setup.
+7. Only after approval, replace selected procedural art-pass objects and placeholder characters in the Calder scene.
+8. Keep the procedural art pass as a fallback until imported replacements pass visual and gameplay checks.
 
 ## Important restrictions and quality gates
 

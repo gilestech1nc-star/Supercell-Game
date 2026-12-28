@@ -17,12 +17,24 @@ namespace GilesTech.Supercell.Player
         [SerializeField] private LayerMask collisionMask = ~0;
 
         private const string SensitivityKey = "supercell_camera_sensitivity";
+        private const string ReducedShakeKey = "supercell_reduced_screen_shake";
+
+        [Header("Screen Shake")]
+        [SerializeField, Range(0f, 0.25f)] private float maximumShakeOffset = 0.08f;
+        [SerializeField, Min(0.1f)] private float shakeFrequency = 22f;
+
+        private float shakeRemaining;
+        private float shakeDuration;
+        private float shakeAmplitude;
+        private bool reducedScreenShake;
 
         public float LookSensitivity => lookSensitivity;
+        public bool ReducedScreenShake => reducedScreenShake;
 
         private void Awake()
         {
             lookSensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(SensitivityKey, lookSensitivity), 0.02f, 0.5f);
+            reducedScreenShake = PlayerPrefs.GetInt(ReducedShakeKey, 1) != 0;
         }
 
         public void SetLookSensitivity(float value)
@@ -30,6 +42,48 @@ namespace GilesTech.Supercell.Player
             lookSensitivity = Mathf.Clamp(value, 0.02f, 0.5f);
             PlayerPrefs.SetFloat(SensitivityKey, lookSensitivity);
             PlayerPrefs.Save();
+        }
+
+        public void SetReducedScreenShake(bool reduced)
+        {
+            reducedScreenShake = reduced;
+            PlayerPrefs.SetInt(ReducedShakeKey, reduced ? 1 : 0);
+            PlayerPrefs.Save();
+            if (reduced) shakeRemaining = 0f;
+        }
+
+        /// <summary>Requests a brief camera impulse. Intensity is automatically limited for comfort.</summary>
+        public void AddScreenShake(float amplitude, float duration)
+        {
+            if (reducedScreenShake || maximumShakeOffset <= 0f) return;
+            float safeDuration = Mathf.Clamp(duration, 0.05f, 0.8f);
+            float safeAmplitude = Mathf.Clamp(amplitude, 0f, maximumShakeOffset);
+            if (safeAmplitude <= 0f) return;
+
+            shakeDuration = Mathf.Max(shakeDuration, safeDuration);
+            shakeRemaining = Mathf.Max(shakeRemaining, safeDuration);
+            shakeAmplitude = Mathf.Max(shakeAmplitude, safeAmplitude);
+        }
+
+        private Vector3 GetScreenShakeOffset()
+        {
+            if (shakeRemaining <= 0f || shakeDuration <= 0f) return Vector3.zero;
+
+            shakeRemaining = Mathf.Max(0f, shakeRemaining - Time.deltaTime);
+            float envelope = Mathf.Clamp01(shakeRemaining / shakeDuration);
+            float phase = Time.time * shakeFrequency;
+            Vector3 noise = new Vector3(
+                Mathf.PerlinNoise(phase, 0.17f) - 0.5f,
+                Mathf.PerlinNoise(0.31f, phase) - 0.5f,
+                0f) * 2f;
+
+            if (shakeRemaining <= 0f)
+            {
+                shakeAmplitude = 0f;
+                shakeDuration = 0f;
+            }
+
+            return noise * (shakeAmplitude * envelope);
         }
 
         private void LateUpdate()
@@ -57,7 +111,7 @@ namespace GilesTech.Supercell.Player
             }
 
             float blend = 1f - Mathf.Exp(-followSharpness * Time.deltaTime);
-            transform.position = Vector3.Lerp(transform.position, desiredPosition, blend);
+            desiredPosition += rotation * GetScreenShakeOffset();\n            transform.position = Vector3.Lerp(transform.position, desiredPosition, blend);
             transform.rotation = Quaternion.Slerp(transform.rotation, rotation, blend);
         }
 

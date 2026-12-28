@@ -61,7 +61,15 @@ namespace GilesTech.Supercell.EditorTools
             {
                 if (player.GetComponent<CharacterController>() == null) errors.Add("Player CharacterController is missing.");
                 if (player.GetComponent<ThirdPersonPlayerController>() == null) errors.Add("ThirdPersonPlayerController is missing.");
-                if (player.GetComponent<PlayerAnimatorDriver>() == null) warnings.Add("PlayerAnimatorDriver is missing.");
+                PlayerAnimatorDriver animationDriver = player.GetComponent<PlayerAnimatorDriver>();
+                if (animationDriver == null)
+                    warnings.Add("PlayerAnimatorDriver is missing.");
+                else
+                {
+                    SerializedObject animationSo = new SerializedObject(animationDriver);
+                    if (animationSo.FindProperty("animator").objectReferenceValue == null)
+                        warnings.Add("PlayerAnimatorDriver has no Animator assigned; the greybox placeholder will not play character animations until a rig and Animator Controller are imported.");
+                }
                 if (player.GetComponent<MobileInputReset>() == null) errors.Add("MobileInputReset is missing from the player.");
                 PlayerInteraction interaction = player.GetComponent<PlayerInteraction>();
                 if (interaction == null) errors.Add("PlayerInteraction is missing.");

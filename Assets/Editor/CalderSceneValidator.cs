@@ -66,9 +66,16 @@ namespace GilesTech.Supercell.EditorTools
                     warnings.Add("PlayerAnimatorDriver is missing.");
                 else
                 {
-                    SerializedObject animationSo = new SerializedObject(animationDriver);
-                    if (animationSo.FindProperty("animator").objectReferenceValue == null)
-                        warnings.Add("PlayerAnimatorDriver has no Animator assigned; the greybox placeholder will not play character animations until a rig and Animator Controller are imported.");
+                    Animator sceneAnimator = player.GetComponentInChildren<Animator>(true);
+                    if (sceneAnimator == null)
+                        warnings.Add("No character Animator is present. The capsule fallback will not animate until an imported character prefab is added.");
+                    else
+                    {
+                        if (sceneAnimator.avatar == null || !sceneAnimator.avatar.isHuman)
+                            warnings.Add("Emerson Animator does not have a valid Humanoid Avatar.");
+                        if (sceneAnimator.runtimeAnimatorController == null)
+                            warnings.Add("Emerson Animator has no controller. Import the starter clips and build the character prefab again.");
+                    }
                 }
                 if (player.GetComponent<MobileInputReset>() == null) errors.Add("MobileInputReset is missing from the player.");
                 PlayerInteraction interaction = player.GetComponent<PlayerInteraction>();

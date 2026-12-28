@@ -15,6 +15,8 @@ namespace GilesTech.Supercell.EditorTools
     public static class CalderDistrictArtPass
     {
         private const string ScenePath = "Assets/Scenes/Calder_Vertical_Slice.unity";
+        private const string MaterialFolder = "Assets/Art/Materials/Calder";
+        private static GameObject sourceCubeObject;
         private static readonly Dictionary<Material, List<CombineInstance>> Batches = new Dictionary<Material, List<CombineInstance>>();
         private static Mesh sourceCube;
 
@@ -39,7 +41,11 @@ namespace GilesTech.Supercell.EditorTools
             }
 
             Batches.Clear();
-            sourceCube = GameObject.CreatePrimitive(PrimitiveType.Cube).GetComponent<MeshFilter>().sharedMesh;
+            EnsureFolder("Assets", "Art");
+            EnsureFolder("Assets/Art", "Materials");
+            EnsureFolder("Assets/Art/Materials", "Calder");
+            sourceCubeObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            sourceCube = sourceCubeObject.GetComponent<MeshFilter>().sharedMesh;
             GameObject root = new GameObject("CALDER DISTRICT ART PASS");
             Undo.RegisterCreatedObjectUndo(root, "Build Calder District Art Pass");
 
@@ -80,7 +86,8 @@ namespace GilesTech.Supercell.EditorTools
                 batch.isStatic = true;
             }
 
-            DestroyImmediate(sourceCube == null ? null : sourceCube.gameObject);
+            DestroyImmediate(sourceCubeObject);
+            sourceCubeObject = null;
             sourceCube = null;
             Batches.Clear();
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
@@ -234,16 +241,16 @@ namespace GilesTech.Supercell.EditorTools
 
         private static void BuildRoadAndPavementDetails(Transform root, Material marking, Material curb, Material dark)
         {
-            AddBox(0f, 0.025f, 15f, 34f, 0.05f, 42f, dark);
+            AddBox(0f, 0.025f, 20.5f, 15.6f, 0.05f, 31f, dark);
             for (int i = 0; i < 8; i++)
             {
                 float z = 1f + i * 4.2f;
                 AddBox(0f, 0.015f, z, 0.12f, 0.025f, 1.7f, marking);
             }
-            AddBox(-8.0f, 0.10f, 15f, 0.34f, 0.20f, 42f, curb);
-            AddBox(8.0f, 0.10f, 15f, 0.34f, 0.20f, 42f, curb);
-            AddBox(-8.7f, 0.14f, 15f, 0.95f, 0.28f, 42f, dark);
-            AddBox(8.7f, 0.14f, 15f, 0.95f, 0.28f, 42f, dark);
+            AddBox(-8.0f, 0.10f, 20.5f, 0.34f, 0.20f, 31f, curb);
+            AddBox(8.0f, 0.10f, 20.5f, 0.34f, 0.20f, 31f, curb);
+            AddBox(-8.7f, 0.14f, 20.5f, 0.95f, 0.28f, 31f, dark);
+            AddBox(8.7f, 0.14f, 20.5f, 0.95f, 0.28f, 31f, dark);
         }
 
         private static void BuildDistrictSignage(Transform root, Material dark, Material pale, Material cyan, Material warm)
@@ -318,15 +325,26 @@ namespace GilesTech.Supercell.EditorTools
 
         private static Material Mat(string name, Color color, bool emission = false)
         {
+            string path = MaterialFolder + "/" + name + ".mat";
+            Material existing = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (existing != null) return existing;
+
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
-            Material m = new Material(shader) { name = name, color = color };
-            if (emission && m.HasProperty("_EmissionColor"))
+            Material material = new Material(shader) { name = name, color = color };
+            if (emission && material.HasProperty("_EmissionColor"))
             {
-                m.EnableKeyword("_EMISSION");
-                m.SetColor("_EmissionColor", color * 1.2f);
+                material.EnableKeyword("_EMISSION");
+                material.SetColor("_EmissionColor", color * 1.2f);
             }
-            return m;
+            AssetDatabase.CreateAsset(material, path);
+            return material;
+        }
+
+        private static void EnsureFolder(string parent, string child)
+        {
+            string path = parent + "/" + child;
+            if (!AssetDatabase.IsValidFolder(path)) AssetDatabase.CreateFolder(parent, child);
         }
 
         private static void DestroyImmediate(GameObject go)

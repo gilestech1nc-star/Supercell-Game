@@ -38,16 +38,15 @@ namespace GilesTech.Supercell.EditorTools
                 texture.SetPixel(x, y, background * vignette);
             }
 
-            // Concentric radar field, deliberately kept clear of the rounded icon edges.
-            DrawRing(texture, 255.5f, 255.5f, 186f, 3.2f, new Color(0.05f, 0.34f, 0.48f, 0.72f));
-            DrawRing(texture, 255.5f, 255.5f, 142f, 2.2f, new Color(0.08f, 0.40f, 0.55f, 0.72f));
-            DrawRing(texture, 255.5f, 255.5f, 94f, 2.4f, new Color(0.08f, 0.45f, 0.62f, 0.82f));
+            // A single quiet hexagonal frame gives the icon a stable silhouette.
+            DrawThickLine(texture, new Vector2(255f, 74f), new Vector2(413f, 165f), 3f, new Color(0.10f, 0.34f, 0.48f, 0.9f));
+            DrawThickLine(texture, new Vector2(413f, 165f), new Vector2(413f, 347f), 3f, new Color(0.10f, 0.34f, 0.48f, 0.9f));
+            DrawThickLine(texture, new Vector2(413f, 347f), new Vector2(255f, 438f), 3f, new Color(0.10f, 0.34f, 0.48f, 0.9f));
+            DrawThickLine(texture, new Vector2(255f, 438f), new Vector2(97f, 347f), 3f, new Color(0.10f, 0.34f, 0.48f, 0.9f));
+            DrawThickLine(texture, new Vector2(97f, 347f), new Vector2(97f, 165f), 3f, new Color(0.10f, 0.34f, 0.48f, 0.9f));
+            DrawThickLine(texture, new Vector2(97f, 165f), new Vector2(255f, 74f), 3f, new Color(0.10f, 0.34f, 0.48f, 0.9f));
 
-            // Four restrained sweep arcs imply a scanning signal without clutter.
-            DrawArc(texture, 255.5f, 255.5f, 186f, -38f, 42f, 7f, cyan);
-            DrawArc(texture, 255.5f, 255.5f, 142f, 135f, 174f, 5f, new Color(0.08f, 0.55f, 0.72f, 1f));
-
-            // A bold geometric C/G-inspired signal mark, designed to read at launcher size.
+            // One bold geometric signal crest, kept simple for launcher readability.
             DrawThickLine(texture, new Vector2(322f, 337f), new Vector2(198f, 337f), 24f, pale);
             DrawThickLine(texture, new Vector2(198f, 337f), new Vector2(160f, 299f), 24f, pale);
             DrawThickLine(texture, new Vector2(160f, 299f), new Vector2(160f, 212f), 24f, pale);

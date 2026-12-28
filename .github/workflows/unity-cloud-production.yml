@@ -1,0 +1,129 @@
+name: SUPERCELL Cloud Unity Production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supercell-cloud-production
+  cancel-in-progress: false
+
+jobs:
+  android-production:
+    name: Generate, validate, test and build Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+    steps:
+      - name: Checkout SUPERCELL
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+          fetch-depth: 0
+
+      - name: Check Unity Personal license secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${UNITY_LICENSE:-}" ] || [ -z "${UNITY_EMAIL:-}" ] || [ -z "${UNITY_PASSWORD:-}" ]; then
+            echo "::error::Unity cloud build is waiting for repository Actions secrets UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD. Follow Docs/UNITY_CLOUD_BUILD_SETUP.md. Never paste these values into source files or chat."
+            exit 1
+          fi
+
+      - name: Run source checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile Tools/Blender/generate_calder_characters.py Tools/Blender/validate_calder_exports.py Tools/Blender/prepare_unity_import.py Tools/Validation/validate_repository.py
+          python3 Tools/Validation/validate_repository.py
+          git diff --check
+
+      - name: Install Blender 4.2.0 for reproducible asset generation
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz \
+            --output /tmp/blender.tar.xz
+          mkdir -p /opt/blender
+          tar -xf /tmp/blender.tar.xz -C /opt/blender
+          BLENDER_BIN="$(find /opt/blender -type f -name blender -perm -111 | head -n 1)"
+          test -x "$BLENDER_BIN"
+          "$BLENDER_BIN" --version
+          echo "BLENDER_BIN=$BLENDER_BIN" >> "$GITHUB_ENV"
+
+      - name: Generate and round-trip validate characters and props
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$BLENDER_BIN" --background --python Tools/Blender/generate_calder_characters.py
+          "$BLENDER_BIN" --background --python Tools/Blender/validate_calder_exports.py
+          python3 Tools/Blender/prepare_unity_import.py
+          EXPORT_ROOT="$HOME/SUPERCELL_Character_Exports"
+          test -s "$EXPORT_ROOT/SUPERCELL_Asset_Validation.json"
+          test "$(find "$EXPORT_ROOT/UnityImport/Assets/ThirdParty/Characters/GameReady" -maxdepth 1 -name '*.fbx' | wc -l)" -eq 9
+          test "$(find "$EXPORT_ROOT/UnityImport/Assets/ThirdParty/Environment/StreetProps" -maxdepth 1 -name '*.fbx' | wc -l)" -eq 6
+          mkdir -p Assets/ThirdParty/Characters Assets/ThirdParty/Environment
+          cp -a "$EXPORT_ROOT/UnityImport/Assets/ThirdParty/Characters/GameReady" Assets/ThirdParty/Characters/
+          cp -a "$EXPORT_ROOT/UnityImport/Assets/ThirdParty/Environment/StreetProps" Assets/ThirdParty/Environment/
+          cp "$EXPORT_ROOT/SUPERCELL_Asset_Validation.json" "$EXPORT_ROOT/UnityImport/README.txt" "$GITHUB_WORKSPACE/"
+          echo "Generated nine character FBXs and six environment prop FBXs."
+
+      - name: Cache Unity imported assets
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: supercell-unity-6000.6-android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            supercell-unity-6000.6-android-
+
+      - name: Unity Editor import, scene generation and structural validation
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: auto
+          targetPlatform: Android
+          buildMethod: GilesTech.Supercell.EditorTools.SupercellCloudPipeline.PrepareAndValidate
+
+      - name: Unity Play Mode scene smoke tests
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          testMode: playmode
+          artifactsPath: TestResults
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build Android development APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: auto
+          targetPlatform: Android
+          androidExportType: androidPackage
+          buildName: SUPERCELL-Development
+
+      - name: Upload Android APK and validation evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: SUPERCELL-Android-Development
+          path: |
+            build/Android
+            TestResults
+            SUPERCELL_Asset_Validation.json
+          if-no-files-found: error
+          retention-days: 14

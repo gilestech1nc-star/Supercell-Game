@@ -88,3 +88,16 @@ Create the actual Unity project and scene assets, assign PlayerInteraction.playe
 ## Remaining production gate
 
 The source and integration specifications are progressing, but the actual Unity project, character models, animation clips, scenes, lighting, audio assets and Android build are still outstanding. No Unity compilation or Play Mode validation is claimed.
+
+
+## First playable automation milestone
+
+- Added `Assets/Editor/CalderVerticalSliceBuilder.cs`, a Unity Editor menu tool that generates a primitive greybox scene, player/camera, mission objectives and triggers, Diamond dialogue, pulse-reactive clue, checkpoint and mobile HUD controls.
+- Added `Assets/Editor/CalderSceneValidator.cs` to check generated scene wiring and report missing core components/references.
+- Hardened InteractableTarget with optional active-objective gating, preventing one-shot interactions from being consumed before their mission step is active.
+- Repaired VirtualJoystick and MobileActionButton pointer ownership and source formatting. Only the active pointer can control or release each touch control.
+- Added `Docs/Unity_Editor_First_Playable_Run.md` with exact project creation, source-copy, scene-generation and validation steps.
+
+## Remaining truth and acceptance gate
+
+The repository still is not a complete Unity project. The builder source has not been executed in Unity, so the generated scene is not yet present or verified. First playable acceptance requires a clean Unity compile, builder run, validator pass, complete Play Mode mission test, Android build and physical-device testing. The greybox uses primitive placeholder art, not final characters or production environments.

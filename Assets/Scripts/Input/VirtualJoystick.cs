@@ -12,7 +12,7 @@ namespace GilesTech.Supercell.Input
         [SerializeField] private bool invertY;
 
         private Canvas canvas;
-        private Camera uiCamera;
+        private Camera uiCamera;\n        private int activePointerId = int.MinValue;
 
         private void Awake()
         {
@@ -22,7 +22,7 @@ namespace GilesTech.Supercell.Input
                 uiCamera = canvas.worldCamera;
         }
 
-        public void OnPointerDown(PointerEventData eventData) => OnDrag(eventData);
+        public void OnPointerDown(PointerEventData eventData)\n        {\n            if (activePointerId != int.MinValue) return;\n            activePointerId = eventData.pointerId;\n            OnDrag(eventData);\n        }
 
         public void OnDrag(PointerEventData eventData)
         {

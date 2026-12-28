@@ -267,14 +267,15 @@ namespace GilesTech.Supercell.EditorTools
             renderer.enabled = false;
             SupercellReactiveObject reactive = clue.AddComponent<SupercellReactiveObject>();
 
-            GameObject marker = Sphere("Signal Clue Revealed Marker", new Vector3(0f, 2.2f, 19f), 0.18f, glow, false);
+            GameObject marker = Sphere("Signal Clue Revealed Marker", new Vector3(0f, 2.2f, 19f), 0.32f, glow, true);
             marker.SetActive(false);
             SetObject(reactive, "revealedMarker", marker);
 
-            InteractableTarget target = clue.AddComponent<InteractableTarget>();
+            InteractableTarget target = marker.AddComponent<InteractableTarget>();
             SetString(target, "prompt", "INVESTIGATE SIGNAL");
             SetString(target, "objectiveIdOnUse", "investigate_signal");
             SetBool(target, "oneShot", true);
+            SetBool(target, "requireObjectiveActive", true);
         }
 
         private static void CreateCheckpoint(Transform player, MissionManager mission)

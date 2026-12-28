@@ -56,7 +56,7 @@ namespace GilesTech.Supercell.EditorTools
             Debug.Log("[SUPERCELL] Asset staging structure prepared. Folder categories checked: " +
                 StagingFolders.Length + ". New category folders: " + created +
                 ". No assets were downloaded, imported or approved.");
-            EditorUtility.DisplayDialog("SUPERCELL Asset Staging",
+            if (!Application.isBatchMode) EditorUtility.DisplayDialog("SUPERCELL Asset Staging",
                 "Asset staging folders are ready under Assets/ThirdParty. Place source files in the matching category and preserve the original licence/readme. Then update ASSET_REGISTER.md and run Audit Third-Party Assets.",
                 "OK");
         }

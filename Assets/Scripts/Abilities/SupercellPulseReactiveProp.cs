@@ -20,8 +20,6 @@ namespace Supercell.Abilities
         private Vector3 baseScale;
         private Coroutine responseRoutine;
         private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
-        private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
-        private static readonly int LegacyColor = Shader.PropertyToID("_Color");
 
         private void Awake()
         {
@@ -51,8 +49,6 @@ namespace Supercell.Abilities
                 transform.localScale = baseScale * scale;
                 targetRenderer.GetPropertyBlock(block);
                 block.SetColor(EmissionColor, resonanceColor * glow);
-                block.SetColor(BaseColor, Color.Lerp(Color.white, resonanceColor, envelope * 0.35f));
-                block.SetColor(LegacyColor, Color.Lerp(Color.white, resonanceColor, envelope * 0.35f));
                 targetRenderer.SetPropertyBlock(block);
                 yield return null;
             }

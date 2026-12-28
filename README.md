@@ -144,3 +144,8 @@ See `Docs/Character_Production_Spec.md` for Emerson and Diamond's character dire
 ## Studio-first launch sequence
 
 `RadarSplashAnimator` now presents the Giles Tech studio bumper first, then reveals the SUPERCELL game identity. Assign the approved blue studio logo to `studioGroup`, and assign the SUPERCELL crest and wordmark to the game reveal elements. See `Docs/Branding_Splash_And_Audio_Production.md` and `Docs/SUPERCELL_Brand_Identity_Rules.md`. The sequence is source-level work and still needs Unity Canvas wiring and Play Mode validation.
+
+
+## Main menu foundation
+
+See `Docs/SUPERCELL_Main_Menu_Production.md`. Run Tools → SUPERCELL → Build Main Menu in Unity Editor to generate the menu scene. Add MainMenu before Calder_Vertical_Slice in Build Profiles. This builder is source-level work and still needs Unity Editor compilation and Play Mode testing.

@@ -4,13 +4,13 @@
 
 - `Tools/Blender/generate_calder_characters.py` generates original rigged starter characters named Emerson and Diamond, plus six original Calder street/rooftop prop FBX models.
 - The Blender script requires Blender 4.2+ and exports to `~/SUPERCELL_Character_Exports`.
-- Copy `Emerson.fbx` and `Diamond.fbx` into `Assets/ThirdParty/Characters/GameReady/`.
-- Copy the six `Calder_*.fbx` props into the matching folders under `Assets/ThirdParty/Environment/StreetProps/`.
+- Copy `Emerson.fbx` and `Diamond.fbx` into `Assets/ThirdParty/Characters/GameReady/`. The six static Calder OBJ props are already committed in the Unity staging folder; no Blender export is required for those.
+- Keep the Blender-exported prop FBX variants as optional editable alternatives. Do not copy them beside the committed OBJ files unless intentionally replacing/comparing the same asset.
 - `Assets/Editor/SupercellAssetImportPipeline.cs` configures staged FBX files for Unity, creates character prefabs from valid Humanoid Avatar imports, and validates the results.
 
 ## Character model quality boundary
 
-The generated characters are original, rigged low-poly starter models with distinct clothing palettes and basic Humanoid skeletons. They are not final cinematic-quality characters. They do not include authored facial expressions, lip sync, polished skin/hair shaders, final clothing simulation, or finished locomotion/dialogue animation clips. The purpose is to replace the capsule placeholders with real rigged human meshes early, then iterate art and animation in Blender.
+The generated characters are original, rigged low-poly starter models with distinct clothing palettes, Humanoid skeletons and simple blocking clips for idle, walk, run, jump, pulse and talk. They are not final cinematic-quality characters. They do not include authored facial expressions, lip sync, polished skin/hair shaders, final clothing simulation or finished performance animation. The purpose is to replace the capsule placeholders with real rigged human meshes early, then iterate art and animation in Blender.
 
 ## Unity steps
 
@@ -60,6 +60,6 @@ Six original OBJ props are already committed and can be imported directly by Uni
 - `Calder_Water_Tank.obj`
 - Shared material library: `Calder_Props.mtl`
 
-These are original Giles Tech low-poly starter props, not third-party downloads. They are ready for Unity's OBJ importer, but still require visual inspection, material verification, pivot/scale review and scene placement. The Blender generator also exports FBX variants; do not import duplicate FBX and OBJ copies with the same names unless intentionally comparing them.
+These are original Giles Tech low-poly starter props, not third-party downloads. They are committed and ready for Unity's OBJ importer, but still require visual inspection, material verification, pivot/scale review and scene placement. The Blender generator also exports FBX variants; do not import duplicate FBX and OBJ copies with the same names unless intentionally comparing them.
 
 After Unity imports the OBJ files, run **Tools → SUPERCELL → Import And Configure Staged Assets**, **Build Environment Prop Prefabs**, and **Validate Environment Prop Imports**.

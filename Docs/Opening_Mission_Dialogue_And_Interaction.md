@@ -91,3 +91,8 @@ Place the first checkpoint after the apartment exit and another after the first 
 ## Known validation boundary
 
 The interaction raycast hardening is committed in source. The scene hierarchy, dialogue assets, objective assignments, trigger colliders and all Play Mode tests still need to be created or run in Unity Editor.
+
+
+## Active objective gating
+
+InteractableTarget now supports `requireObjectiveActive`. When enabled, the target remains unavailable until its configured objective becomes the current mission objective. The generated Calder scene enables this for Diamond and the revealed signal clue so one-shot interactions cannot be consumed out of order.

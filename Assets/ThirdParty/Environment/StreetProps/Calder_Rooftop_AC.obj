@@ -124,263 +124,263 @@ v 0.61000 0.64750 0.26750
 v 0.29000 0.64750 0.26750
 g OutdoorACCasing
 usemtl AC_Casing
-f 1 4 3 2
+f 1 2 3 4
 usemtl AC_Casing
-f 5 6 7 8
+f 5 8 7 6
 usemtl AC_Casing
-f 1 2 6 5
+f 1 5 6 2
 usemtl AC_Casing
-f 2 3 7 6
+f 2 6 7 3
 usemtl AC_Casing
-f 3 4 8 7
+f 3 7 8 4
 usemtl AC_Casing
-f 4 1 5 8
+f 4 8 5 1
 g FanGrille
 usemtl AC_Vent
-f 9 10 34 33
+f 9 33 34 10
 usemtl AC_Vent
-f 57 10 9
+f 57 9 10
 usemtl AC_Vent
-f 58 33 34
+f 58 34 33
 usemtl AC_Vent
-f 10 11 35 34
+f 10 34 35 11
 usemtl AC_Vent
-f 57 11 10
+f 57 10 11
 usemtl AC_Vent
-f 58 34 35
+f 58 35 34
 usemtl AC_Vent
-f 11 12 36 35
+f 11 35 36 12
 usemtl AC_Vent
-f 57 12 11
+f 57 11 12
 usemtl AC_Vent
-f 58 35 36
+f 58 36 35
 usemtl AC_Vent
-f 12 13 37 36
+f 12 36 37 13
 usemtl AC_Vent
-f 57 13 12
+f 57 12 13
 usemtl AC_Vent
-f 58 36 37
+f 58 37 36
 usemtl AC_Vent
-f 13 14 38 37
+f 13 37 38 14
 usemtl AC_Vent
-f 57 14 13
+f 57 13 14
 usemtl AC_Vent
-f 58 37 38
+f 58 38 37
 usemtl AC_Vent
-f 14 15 39 38
+f 14 38 39 15
 usemtl AC_Vent
-f 57 15 14
+f 57 14 15
 usemtl AC_Vent
-f 58 38 39
+f 58 39 38
 usemtl AC_Vent
-f 15 16 40 39
+f 15 39 40 16
 usemtl AC_Vent
-f 57 16 15
+f 57 15 16
 usemtl AC_Vent
-f 58 39 40
+f 58 40 39
 usemtl AC_Vent
-f 16 17 41 40
+f 16 40 41 17
 usemtl AC_Vent
-f 57 17 16
+f 57 16 17
 usemtl AC_Vent
-f 58 40 41
+f 58 41 40
 usemtl AC_Vent
-f 17 18 42 41
+f 17 41 42 18
 usemtl AC_Vent
-f 57 18 17
+f 57 17 18
 usemtl AC_Vent
-f 58 41 42
+f 58 42 41
 usemtl AC_Vent
-f 18 19 43 42
+f 18 42 43 19
 usemtl AC_Vent
-f 57 19 18
+f 57 18 19
 usemtl AC_Vent
-f 58 42 43
+f 58 43 42
 usemtl AC_Vent
-f 19 20 44 43
+f 19 43 44 20
 usemtl AC_Vent
-f 57 20 19
+f 57 19 20
 usemtl AC_Vent
-f 58 43 44
+f 58 44 43
 usemtl AC_Vent
-f 20 21 45 44
+f 20 44 45 21
 usemtl AC_Vent
-f 57 21 20
+f 57 20 21
 usemtl AC_Vent
-f 58 44 45
+f 58 45 44
 usemtl AC_Vent
-f 21 22 46 45
+f 21 45 46 22
 usemtl AC_Vent
-f 57 22 21
+f 57 21 22
 usemtl AC_Vent
-f 58 45 46
+f 58 46 45
 usemtl AC_Vent
-f 22 23 47 46
+f 22 46 47 23
 usemtl AC_Vent
-f 57 23 22
+f 57 22 23
 usemtl AC_Vent
-f 58 46 47
+f 58 47 46
 usemtl AC_Vent
-f 23 24 48 47
+f 23 47 48 24
 usemtl AC_Vent
-f 57 24 23
+f 57 23 24
 usemtl AC_Vent
-f 58 47 48
+f 58 48 47
 usemtl AC_Vent
-f 24 25 49 48
+f 24 48 49 25
 usemtl AC_Vent
-f 57 25 24
+f 57 24 25
 usemtl AC_Vent
-f 58 48 49
+f 58 49 48
 usemtl AC_Vent
-f 25 26 50 49
+f 25 49 50 26
 usemtl AC_Vent
-f 57 26 25
+f 57 25 26
 usemtl AC_Vent
-f 58 49 50
+f 58 50 49
 usemtl AC_Vent
-f 26 27 51 50
+f 26 50 51 27
 usemtl AC_Vent
-f 57 27 26
+f 57 26 27
 usemtl AC_Vent
-f 58 50 51
+f 58 51 50
 usemtl AC_Vent
-f 27 28 52 51
+f 27 51 52 28
 usemtl AC_Vent
-f 57 28 27
+f 57 27 28
 usemtl AC_Vent
-f 58 51 52
+f 58 52 51
 usemtl AC_Vent
-f 28 29 53 52
+f 28 52 53 29
 usemtl AC_Vent
-f 57 29 28
+f 57 28 29
 usemtl AC_Vent
-f 58 52 53
+f 58 53 52
 usemtl AC_Vent
-f 29 30 54 53
+f 29 53 54 30
 usemtl AC_Vent
-f 57 30 29
+f 57 29 30
 usemtl AC_Vent
-f 58 53 54
+f 58 54 53
 usemtl AC_Vent
-f 30 31 55 54
+f 30 54 55 31
 usemtl AC_Vent
-f 57 31 30
+f 57 30 31
 usemtl AC_Vent
-f 58 54 55
+f 58 55 54
 usemtl AC_Vent
-f 31 32 56 55
+f 31 55 56 32
 usemtl AC_Vent
-f 57 32 31
+f 57 31 32
 usemtl AC_Vent
-f 58 55 56
+f 58 56 55
 usemtl AC_Vent
-f 32 9 33 56
+f 32 56 33 9
 usemtl AC_Vent
-f 57 9 32
+f 57 32 9
 usemtl AC_Vent
-f 58 56 33
+f 58 33 56
 g SideVent_0
 usemtl AC_Vent
-f 59 62 61 60
+f 59 60 61 62
 usemtl AC_Vent
-f 63 64 65 66
+f 63 66 65 64
 usemtl AC_Vent
-f 59 60 64 63
+f 59 63 64 60
 usemtl AC_Vent
-f 60 61 65 64
+f 60 64 65 61
 usemtl AC_Vent
-f 61 62 66 65
+f 61 65 66 62
 usemtl AC_Vent
-f 62 59 63 66
+f 62 66 63 59
 g SideVent_1
 usemtl AC_Vent
-f 67 70 69 68
+f 67 68 69 70
 usemtl AC_Vent
-f 71 72 73 74
+f 71 74 73 72
 usemtl AC_Vent
-f 67 68 72 71
+f 67 71 72 68
 usemtl AC_Vent
-f 68 69 73 72
+f 68 72 73 69
 usemtl AC_Vent
-f 69 70 74 73
+f 69 73 74 70
 usemtl AC_Vent
-f 70 67 71 74
+f 70 74 71 67
 g SideVent_2
 usemtl AC_Vent
-f 75 78 77 76
+f 75 76 77 78
 usemtl AC_Vent
-f 79 80 81 82
+f 79 82 81 80
 usemtl AC_Vent
-f 75 76 80 79
+f 75 79 80 76
 usemtl AC_Vent
-f 76 77 81 80
+f 76 80 81 77
 usemtl AC_Vent
-f 77 78 82 81
+f 77 81 82 78
 usemtl AC_Vent
-f 78 75 79 82
+f 78 82 79 75
 g SideVent_3
 usemtl AC_Vent
-f 83 86 85 84
+f 83 84 85 86
 usemtl AC_Vent
-f 87 88 89 90
+f 87 90 89 88
 usemtl AC_Vent
-f 83 84 88 87
+f 83 87 88 84
 usemtl AC_Vent
-f 84 85 89 88
+f 84 88 89 85
 usemtl AC_Vent
-f 85 86 90 89
+f 85 89 90 86
 usemtl AC_Vent
-f 86 83 87 90
+f 86 90 87 83
 g SideVent_4
 usemtl AC_Vent
-f 91 94 93 92
+f 91 92 93 94
 usemtl AC_Vent
-f 95 96 97 98
+f 95 98 97 96
 usemtl AC_Vent
-f 91 92 96 95
+f 91 95 96 92
 usemtl AC_Vent
-f 92 93 97 96
+f 92 96 97 93
 usemtl AC_Vent
-f 93 94 98 97
+f 93 97 98 94
 usemtl AC_Vent
-f 94 91 95 98
+f 94 98 95 91
 g SideVent_5
 usemtl AC_Vent
-f 99 102 101 100
+f 99 100 101 102
 usemtl AC_Vent
-f 103 104 105 106
+f 103 106 105 104
 usemtl AC_Vent
-f 99 100 104 103
+f 99 103 104 100
 usemtl AC_Vent
-f 100 101 105 104
+f 100 104 105 101
 usemtl AC_Vent
-f 101 102 106 105
+f 101 105 106 102
 usemtl AC_Vent
-f 102 99 103 106
+f 102 106 103 99
 g SideVent_6
 usemtl AC_Vent
-f 107 110 109 108
+f 107 108 109 110
 usemtl AC_Vent
-f 111 112 113 114
+f 111 114 113 112
 usemtl AC_Vent
-f 107 108 112 111
+f 107 111 112 108
 usemtl AC_Vent
-f 108 109 113 112
+f 108 112 113 109
 usemtl AC_Vent
-f 109 110 114 113
+f 109 113 114 110
 usemtl AC_Vent
-f 110 107 111 114
+f 110 114 111 107
 g SideVent_7
 usemtl AC_Vent
-f 115 118 117 116
+f 115 116 117 118
 usemtl AC_Vent
-f 119 120 121 122
+f 119 122 121 120
 usemtl AC_Vent
-f 115 116 120 119
+f 115 119 120 116
 usemtl AC_Vent
-f 116 117 121 120
+f 116 120 121 117
 usemtl AC_Vent
-f 117 118 122 121
+f 117 121 122 118
 usemtl AC_Vent
-f 118 115 119 122
+f 118 122 119 115

@@ -54,7 +54,6 @@ namespace GilesTech.Supercell.EditorTools
             Text eyebrow = MakeText("STORY-DRIVEN ACTION ADVENTURE", safe.transform, 20, new Color(0.32f, 0.76f, 0.9f), FontStyle.Bold, TextAnchor.MiddleLeft);
             SetRect(eyebrow.rectTransform, new Vector2(0.08f, 0.78f), new Vector2(0.62f, 0.85f));
             Text title = MakeText("SUPERCELL", safe.transform, 88, new Color(0.92f, 0.97f, 1f), FontStyle.Bold, TextAnchor.MiddleLeft);
-            title.characterSpacing = 2f;
             SetRect(title.rectTransform, new Vector2(0.075f, 0.59f), new Vector2(0.68f, 0.79f));
             Text tagline = MakeText("THE SIGNAL CHANGES EVERYTHING.", safe.transform, 22, new Color(0.56f, 0.72f, 0.82f), FontStyle.Normal, TextAnchor.MiddleLeft);
             SetRect(tagline.rectTransform, new Vector2(0.08f, 0.53f), new Vector2(0.7f, 0.6f));
@@ -92,7 +91,6 @@ namespace GilesTech.Supercell.EditorTools
             fillRect.anchorMin = Vector2.zero; fillRect.anchorMax = Vector2.one;
             fillRect.offsetMin = Vector2.zero; fillRect.offsetMax = Vector2.zero;
             fill.GetComponent<Image>().color = new Color(0.1f, 0.72f, 0.9f);
-            slider.fillRect = fillRect;
             slider.fillRect = fillRect;
             slider.direction = Slider.Direction.LeftToRight;
 

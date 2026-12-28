@@ -63,3 +63,16 @@ MPFB is an open-source Blender extension rather than a downloadable character pa
 - No NonCommercial or unclear licence assets in a commercial release.
 - Asset quality must match SUPERCELL's grounded near-future African urban direction; low-poly content is suitable for blockout or distant background only unless deliberately restyled.
 - No asset has been acquired or tested as part of this shortlist.
+
+## Additional candidates verified on 2026-12-28
+
+| Candidate | Intended use | Licence / format reported by source | Decision |
+|---|---|---|---|
+| [City Props Kit 1 — Coding Creature](https://codingcreature.com/assets/city-props-kit-1/) | Street furniture, storefront details and secondary Calder props | Listing reports 130+ mid-poly models in FBX, GLB and OBJ; CC0 | **New first-batch prop candidate.** Download only selected models; inspect pivots, materials, texture sizes and mesh counts before scene use. |
+| [Free CC0 City Environment Pack — itch.io](https://3dmodelscc0.itch.io/city-environment-pack) | Rooftop water tank, AC unit, mailbox, dumpster, payphone, security camera, bench and streetlight | Listing reports 11 props under CC0; archive approximately 130 MB | **Selective prop candidate.** The creator warns these are earlier-generation assets; inspect quality and optimise before use. |
+| [Poly Haven](https://polyhaven.com/) | PBR surfaces, selected props and lighting HDRIs | Library states assets are CC0 | **Material/lighting source.** Select only the exact assets needed; avoid unnecessarily large textures/HDRIs on mobile. |
+| [MPFB official getting-started guide](https://www.makehumancommunity.org/mpfb/docs/getting_started.html) | Generate original Emerson and Diamond base meshes and rigs | MPFB 2.x requires Blender 4.2+; core graphical assets are documented as CC0, while the add-on source is GPL | **Preferred main-character workflow.** Use as a starting point, then customise both characters and validate topology, rig, materials and performance. |
+
+The [MPFB licence FAQ](https://static.makehumancommunity.org/mpfb/faq/is_it_really_free.html) states that the tool has no licence fee or paywall and that core graphical assets are CC0. Separately downloaded clothing, hair and other asset packs still require their own licence checks.
+
+A library listing is not an import. No candidate in this section is marked downloaded, imported, adapted, Unity-tested or Android-profiled until the actual files and evidence are present.

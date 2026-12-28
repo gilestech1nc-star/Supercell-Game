@@ -71,7 +71,7 @@ See `Docs/Free_Asset_Intake_First_Batch.md` for the reviewed CC0 urban-prop and 
 - Pause flow, checkpoint/save behaviour and Android device validation.
 
 ## Production truth
-The repository currently contains source foundations and production documentation. It does **not** yet contain a complete Unity project, playable scenes, finished 3D character/environment assets, animation clips, recorded audio or a verified Android build. These must be created/imported, wired and tested in the Unity Editor before the game can be called playable.
+The repository currently contains source foundations, six original low-poly Calder OBJ prop models, and a Blender generator for rigged Emerson/Diamond starter characters and blocking animation clips. It does **not** yet contain a complete Unity project, generated/validated Unity scenes, imported character FBX files, final cinematic art, recorded final audio or a verified Android build. The OBJ props still need Unity import, prefab generation and visual review; the character generator must be run in Blender. Nothing is considered playable until Unity compilation, Play Mode and physical Android tests pass.
 
 ## Development principles
 1. Finish and test one polished vertical slice before expanding into a large open world.

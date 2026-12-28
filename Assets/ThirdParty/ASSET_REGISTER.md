@@ -63,3 +63,10 @@ See `Docs/Initial_Free_Asset_Shortlist.md` for the exact candidate pages and eva
 - `Assets/Editor/SupercellAssetStagingSetup.cs` creates organised staging folders and intake README files.
 - `Assets/Editor/SupercellThirdPartyAssetAudit.cs` creates a technical inventory and screening report.
 - These tools are source committed but have not yet been run in Unity.
+
+
+## Character foundation tool candidate
+
+- [MPFB — MakeHuman Plugin for Blender](https://extensions.blender.org/add-ons/mpfb/) is a candidate for generating human base meshes and rigs.
+- MPFB source code is GPL-3.0-or-later; the MakeHuman project's core graphical assets are documented as CC0. These are distinct licence scopes. Verify each extra asset pack separately.
+- MPFB is a tool candidate, not a downloaded character asset. See `Docs/Initial_Free_Asset_Shortlist.md` for the intended workflow.

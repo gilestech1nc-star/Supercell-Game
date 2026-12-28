@@ -13,7 +13,7 @@ Last reviewed: 2026-12-28
 - ECHO companion hint routing through authored offline dialogue.
 - Supercell pulse ability, charge feedback and environmental reaction/VFX hooks.
 - Mission HUD, ability charge HUD and mission completion presenter.
-- Main menu, pause and settings controller foundation.
+- Main menu, pause and settings controller foundation, with optional persistent asynchronous scene transitions and loading overlay.
 - Mobile graphics quality settings foundation.
 - Offline music, ambience and one-shot SFX manager, plus audio channel settings bindings.
 - Persistent camera sensitivity and reduced-screen-shake settings with UI binding components.
@@ -24,6 +24,8 @@ Last reviewed: 2026-12-28
 - Android performance profile and Unity Editor validation checklists.
 - Audio, dialogue, interaction, save, HUD and accessibility integration guides.
 - Player movement and animation integration guide.
+- Scene transition/loading overlay integration guide.
+- Calder opening level layout and first-mission route blueprint.
 
 ## What is not yet complete
 
@@ -41,6 +43,8 @@ The repository is not currently a verified playable Unity project. It still need
 - Hardened virtual joystick and action-button pointer ownership so unrelated secondary touches cannot interrupt an active control.
 - Added subtitle size presets and adjustable subtitle background opacity to the dialogue presenter.
 - Added a reduced-screen-shake preference and a bounded camera impulse API.
+- Added SceneTransitionController for optional asynchronous scene loading, progress UI and duplicate-request protection; integrated it into menu scene changes with a direct-load fallback.
+- Designed the Calder opening level route from Emerson's apartment to Diamond's meeting point, with mission gates, environmental clues and mobile art priorities.
 - Added a Toggle binding component and documented the camera/player animation hierarchy, Animator parameter contract and Inspector wiring.
 - Corrected an escaped newline in ThirdPersonCameraRig.cs that would have made the C# source invalid.
 

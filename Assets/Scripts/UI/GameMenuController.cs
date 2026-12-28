@@ -136,8 +136,13 @@ namespace Supercell.UI
                 ? sceneTransition
                 : SceneTransitionController.Instance;
 
-            if (transition == null || !transition.LoadScene(sceneName))
-                SceneManager.LoadScene(sceneName);
+            if (transition != null)
+            {
+                transition.LoadScene(sceneName);
+                return;
+            }
+
+            SceneManager.LoadScene(sceneName);
         }
 
         private void SetPaused(bool paused)

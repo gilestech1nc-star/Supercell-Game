@@ -176,3 +176,10 @@ Added a procedural district art pass for residential facade details, balconies, 
 
 
 - `Docs/MPFB_Character_Generation_Workflow.md` — open-source MPFB workflow for creating and rigging original Emerson and Diamond character foundations, exporting to Unity and validating Android performance.
+
+
+## Latest production refinements
+
+- Calder art-pass source review corrected combined-mesh index selection and tree-canopy sizing.
+- Android profiling documentation now includes device-by-device graphics API comparisons, ARM64/IL2CPP, Graphics Jobs, texture compression, GPU frame-time and thermal testing.
+- These are committed source and workflow improvements. Unity Editor execution, visual review, physical-device profiling and APK validation remain outstanding.

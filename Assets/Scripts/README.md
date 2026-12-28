@@ -57,3 +57,6 @@ See `Docs/Unity_Editor_First_Playable_Run.md` for the required Unity project set
 
 - `Abilities/SupercellPulseReactiveProp.cs`: stylised pulse-reactive environment prop using emission and a brief scale envelope without per-instance material creation.
 - The Calder scene builder creates a District 07 gateway, raised transit beam, street lights and three reactive signal pylons.
+
+
+- `Abilities/DestructibleEnvironmentProp.cs`: two-state pulse-reactive environment prop with configurable pulse threshold and optional damaged visual. See `Docs/Environmental_Destruction_And_Reactive_Props.md`.

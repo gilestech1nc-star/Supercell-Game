@@ -46,7 +46,12 @@ namespace Supercell.Gameplay
             {
                 MissionObjective objective = objectives[i];
                 if (!string.Equals(objective.Id, objectiveId, StringComparison.Ordinal)) continue;
-                if (objective.IsComplete || !objective.AddProgress(amount)) return false;
+
+                // Objectives are authored as a linear mission sequence. Ignore early
+                // triggers for later objectives until the current objective is complete.
+                if (objective != CurrentObjective || objective.IsComplete ||
+                    !objective.AddProgress(amount))
+                    return false;
 
                 ObjectiveChanged?.Invoke(objective, CompletedCount, objectives.Count);
                 if (IsComplete) MissionCompleted?.Invoke();

@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "Tools/Blender/generate_calder_characters.py"
+      - "Tools/Blender/validate_calder_exports.py"
       - ".github/workflows/generate-blender-assets.yml"
   workflow_dispatch:
 
@@ -15,7 +16,7 @@ permissions:
 jobs:
   generate-assets:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Checkout production source
         uses: actions/checkout@v4
@@ -43,7 +44,15 @@ jobs:
           test -s "$HOME/SUPERCELL_Character_Exports/Diamond.fbx"
           ls -lh "$HOME/SUPERCELL_Character_Exports"
 
-      - name: Upload generated 3D source assets
+      - name: Round-trip validate character rigs and animations
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$BLENDER_BIN" --background --python Tools/Blender/validate_calder_exports.py
+          test -s "$HOME/SUPERCELL_Character_Exports/SUPERCELL_Asset_Validation.json"
+          cat "$HOME/SUPERCELL_Character_Exports/SUPERCELL_Asset_Validation.json"
+
+      - name: Upload generated and validated 3D source assets
         uses: actions/upload-artifact@v4
         with:
           name: supercell-blender-assets

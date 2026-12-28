@@ -52,8 +52,14 @@ def validate_character(name):
         raise RuntimeError(name + " has no mesh with vertex groups and an armature deformation modifier.")
 
     actions = [action.name for action in bpy.data.actions]
-    if len(actions) < 3:
-        raise RuntimeError(name + " FBX round-trip imported only " + str(len(actions)) + " animation action(s).")
+    expected_actions = ("Idle", "Walk", "Run", "Jump", "Pulse", "Talk")
+    missing_actions = [
+        expected for expected in expected_actions
+        if not any(expected.lower() in action.lower() for action in actions)
+    ]
+    if missing_actions:
+        raise RuntimeError(name + " FBX is missing expected animation actions: " + ", ".join(missing_actions) +
+                           ". Imported actions: " + ", ".join(actions))
 
     result = {
         "name": name,

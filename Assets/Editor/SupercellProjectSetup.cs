@@ -25,7 +25,7 @@ namespace GilesTech.Supercell.EditorTools
 
             Debug.Log("[SUPERCELL] Project identity and landscape Android settings applied. Identifier: " +
                 AndroidIdentifier + ". Confirm the identifier is legally available before publishing.");
-            EditorUtility.DisplayDialog("SUPERCELL Project Settings",
+            if (!Application.isBatchMode) EditorUtility.DisplayDialog("SUPERCELL Project Settings",
                 "Studio: Giles Tech\nProduct: SUPERCELL\nAndroid ID: " + AndroidIdentifier +
                 "\nOrientation: Landscape\nArchitecture: ARM64\n\nThis is a development identity. Check name and trademark availability before public release.",
                 "OK");

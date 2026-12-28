@@ -79,6 +79,8 @@ namespace GilesTech.Supercell.EditorTools
                 errors.Add("DialogueUI is missing.");
             if (Object.FindObjectOfType<MissionHUD>(true) == null)
                 errors.Add("MissionHUD is missing.");
+            if (Object.FindObjectOfType<InteractionPromptUI>(true) == null)
+                errors.Add("InteractionPromptUI is missing.");
             if (Object.FindObjectOfType<CheckpointSystem>(true) == null)
                 errors.Add("CheckpointSystem is missing.");
             if (Object.FindObjectOfType<EventSystem>(true) == null)

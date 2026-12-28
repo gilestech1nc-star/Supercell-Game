@@ -131,8 +131,13 @@ namespace GilesTech.Supercell.EditorTools
                 GameObject pylon = FindSceneObject(pylonNames[i]);
                 if (pylon == null)
                     errors.Add(pylonNames[i] + " is missing.");
-                else if (pylon.GetComponent<Supercell.Abilities.SupercellPulseReactiveProp>() == null)
-                    errors.Add(pylonNames[i] + " is missing its pulse-reactive visual component.");
+                else
+                {
+                    if (pylon.GetComponent<Supercell.Abilities.SupercellPulseReactiveProp>() == null)
+                        errors.Add(pylonNames[i] + " is missing its pulse-reactive visual component.");
+                    if (pylon.GetComponent<Collider>() == null)
+                        errors.Add(pylonNames[i] + " needs a collider so the pulse overlap query can detect it.");
+                }
             }
 
             if (errors.Count == 0)

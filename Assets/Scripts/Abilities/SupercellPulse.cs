@@ -1,0 +1,83 @@
+using System;
+using UnityEngine;
+
+namespace Supercell.Abilities
+{
+    /// <summary>Optional receiver for environmental objects that react to an energy scan.</summary>
+    public interface ISupercellReactive
+    {
+        void OnSupercellPulse(Vector3 origin);
+    }
+
+    /// <summary>
+    /// A non-combat energy scan: broadcasts to nearby environmental receivers,
+    /// consumes charge, and observes a cooldown. Visual effects can subscribe to PulseFired.
+    /// </summary>
+    public sealed class SupercellPulse : MonoBehaviour
+    {
+        [SerializeField, Min(0.5f)] private float radius = 7f;
+        [SerializeField, Min(0f)] private float cooldown = 4f;
+        [SerializeField, Range(1f, 100f)] private float maximumCharge = 100f;
+        [SerializeField, Range(1f, 100f)] private float chargeCost = 25f;
+        [SerializeField] private LayerMask receiverLayers = ~0;
+
+        public event Action<float, float> ChargeChanged;
+        public event Action<Vector3, float> PulseFired;
+
+        private float currentCharge;
+        private float nextUseTime;
+
+        public float CurrentCharge => currentCharge;
+        public float MaximumCharge => maximumCharge;
+        public bool IsReady => currentCharge >= chargeCost && Time.time >= nextUseTime;
+
+        private void Awake()
+        {
+            currentCharge = maximumCharge;
+        }
+
+        private void Update()
+        {
+            if (GilesTech.Supercell.Input.MobileInputState.ConsumeAbility())
+                TryPulse();
+        }
+
+        public bool TryPulse()
+        {
+            if (!IsReady) return false;
+
+            currentCharge = Mathf.Max(0f, currentCharge - chargeCost);
+            nextUseTime = Time.time + cooldown;
+
+            Collider[] hits = Physics.OverlapSphere(transform.position, radius, receiverLayers,
+                QueryTriggerInteraction.Collide);
+            for (int i = 0; i < hits.Length; i++)
+            {
+                MonoBehaviour[] behaviours = hits[i].GetComponentsInParent<MonoBehaviour>();
+                for (int j = 0; j < behaviours.Length; j++)
+                {
+                    ISupercellReactive receiver = behaviours[j] as ISupercellReactive;
+                    if (receiver != null) receiver.OnSupercellPulse(transform.position);
+                }
+            }
+
+            ChargeChanged?.Invoke(currentCharge, maximumCharge);
+            PulseFired?.Invoke(transform.position, radius);
+            return true;
+        }
+
+        public void RestoreCharge(float amount)
+        {
+            if (amount <= 0f) return;
+            currentCharge = Mathf.Min(maximumCharge, currentCharge + amount);
+            ChargeChanged?.Invoke(currentCharge, maximumCharge);
+        }
+
+        private void OnValidate()
+        {
+            maximumCharge = Mathf.Max(1f, maximumCharge);
+            chargeCost = Mathf.Clamp(chargeCost, 1f, maximumCharge);
+            radius = Mathf.Max(0.5f, radius);
+        }
+    }
+}

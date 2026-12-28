@@ -149,3 +149,6 @@ See `Docs/Character_Production_Spec.md` for Emerson and Diamond's character dire
 ## Main menu foundation
 
 See `Docs/SUPERCELL_Main_Menu_Production.md`. Run Tools → SUPERCELL → Build Main Menu in Unity Editor to generate the menu scene. Add MainMenu before Calder_Vertical_Slice in Build Profiles. This builder is source-level work and still needs Unity Editor compilation and Play Mode testing.
+
+
+The generated MainMenu includes a checkpoint-aware Continue action: it remains disabled until the local `slot_01` checkpoint exists. See `Docs/SUPERCELL_Main_Menu_Production.md` for scene generation and validation.

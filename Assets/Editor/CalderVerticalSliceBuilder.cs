@@ -326,6 +326,21 @@ namespace GilesTech.Supercell.EditorTools
             SetObject(hud, "objectiveText", objective);
             SetObject(hud, "progressText", progress);
 
+            GameObject promptPanel = new GameObject("Interaction Prompt", typeof(RectTransform), typeof(CanvasGroup));
+            promptPanel.transform.SetParent(canvasObject.transform, false);
+            RectTransform promptRect = promptPanel.GetComponent<RectTransform>();
+            promptRect.anchorMin = new Vector2(0.28f, 0.34f);
+            promptRect.anchorMax = new Vector2(0.72f, 0.42f);
+            promptRect.offsetMin = Vector2.zero;
+            promptRect.offsetMax = Vector2.zero;
+            Text promptText = MakeText(promptPanel.transform, "Prompt Text", "INTERACT", 22, TextAnchor.MiddleCenter,
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            InteractionPromptUI promptUI = promptPanel.AddComponent<InteractionPromptUI>();
+            GameObject playerObject = GameObject.Find("Emerson_PlayerRoot");
+            if (playerObject != null) SetObject(promptUI, "interaction", playerObject.GetComponent<PlayerInteraction>());
+            SetObject(promptUI, "promptText", promptText);
+            SetObject(promptUI, "group", promptPanel.GetComponent<CanvasGroup>());
+
             CreateTouchControls(canvasObject.transform);
 
             GameObject dialogueManagerObject = new GameObject("Dialogue Manager");

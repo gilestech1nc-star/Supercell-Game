@@ -1,0 +1,49 @@
+# 3D Asset Import and Character Production Pipeline
+
+## What this adds
+
+- `Tools/Blender/generate_calder_characters.py` generates original rigged starter characters named Emerson and Diamond, plus six original Calder street/rooftop prop FBX models.
+- The Blender script requires Blender 4.2+ and exports to `~/SUPERCELL_Character_Exports`.
+- Copy `Emerson.fbx` and `Diamond.fbx` into `Assets/ThirdParty/Characters/GameReady/`.
+- Copy the six `Calder_*.fbx` props into the matching folders under `Assets/ThirdParty/Environment/StreetProps/`.
+- `Assets/Editor/SupercellAssetImportPipeline.cs` configures staged FBX files for Unity, creates character prefabs from valid Humanoid Avatar imports, and validates the results.
+
+## Character model quality boundary
+
+The generated characters are original, rigged low-poly starter models with distinct clothing palettes and basic Humanoid skeletons. They are not final cinematic-quality characters. They do not include authored facial expressions, lip sync, polished skin/hair shaders, final clothing simulation, or finished locomotion/dialogue animation clips. The purpose is to replace the capsule placeholders with real rigged human meshes early, then iterate art and animation in Blender.
+
+## Unity steps
+
+1. Import the repository into the Unity 6.7 LTS URP project and wait for compilation.
+2. Run **Tools → SUPERCELL → Prepare Asset Staging Folders**.
+3. Run the Blender script in Blender 4.2+.
+4. Copy the FBX outputs into the expected folders above; preserve the generated `*_Source.blend` files outside the Unity runtime folders as editable source.
+5. Update `Assets/ThirdParty/ASSET_REGISTER.md` with the generated source, author (Giles Tech procedural source), date, and modifications. These are original project-generated assets, not third-party packs.
+6. Run **Tools → SUPERCELL → Import And Configure Staged Assets**.
+7. Run **Tools → SUPERCELL → Build Character Prefabs**.
+8. Run **Tools → SUPERCELL → Validate Character Imports**.
+9. Rebuild the Calder scene. If the character prefabs exist, the scene builder uses them automatically; otherwise it retains its capsule fallback.
+10. Inspect Humanoid Avatar mapping, scale, facing direction, foot contact, lighting and collider fit in Unity.
+
+## Scene integration
+
+- Emerson prefab: `Assets/Prefabs/Characters/Emerson.prefab`
+- Diamond prefab: `Assets/Prefabs/Characters/Diamond.prefab`
+- Environment props: imported FBX prefabs/models under `Assets/ThirdParty/Environment/StreetProps/`
+
+The scene builder keeps CharacterController and interaction colliders on separate gameplay roots. Imported visual meshes are children and must not add competing physics colliders.
+
+## Compile, scene and Android test gates
+
+After importing:
+- Resolve every red Console error before generating scenes.
+- Run the Main Menu builder and validator.
+- Run the Calder Vertical Slice builder and validator.
+- Run the Calder District Art Pass and its validator.
+- Add MainMenu first and Calder_Vertical_Slice second to Build Profiles.
+- Play Mode: movement, camera, Diamond interaction, dialogue lock, mission sequence, pulse, checkpoint save/restore, pause and app-focus checks.
+- Android: build a development APK, install it, and test touch input, safe areas, memory, thermal behaviour and frame pacing on a physical device.
+
+## Limitations
+
+This workflow generates source FBX files only when run in Blender and imports them only when run in Unity. GitHub commits of scripts do not mean the FBX files have been generated, imported, compiled or tested. The Android build must be made and installed locally before it can be marked verified.

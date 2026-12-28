@@ -101,3 +101,8 @@ A Unity Editor builder and scene validator are available under `Assets/Editor`. 
 ## Environmental interaction
 
 The opening Calder greybox includes a two-state pulse-responsive barrier. See `Docs/Environmental_Destruction_And_Reactive_Props.md` for its setup and validation boundaries. This is a lightweight environmental puzzle interaction, not a full destruction simulation.
+
+
+## Character production
+
+See `Docs/Character_Production_Spec.md` for Emerson and Diamond's character direction, rigging, animation requirements and mobile acceptance checks. The document is a specification, not a claim that final character assets exist.

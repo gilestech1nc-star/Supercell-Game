@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Supercell.Core;
+using GilesTech.Supercell.Input;
 
 namespace Supercell.UI
 {
@@ -14,7 +15,7 @@ namespace Supercell.UI
         [SerializeField] private GameObject settingsPanel;
 
         [Header("Scene Flow")]
-        [SerializeField] private string gameplaySceneName = "Calder_Prototype";
+        [SerializeField] private string gameplaySceneName = "Calder_Vertical_Slice";
         [SerializeField] private string mainMenuSceneName = "MainMenu";
         [SerializeField] private SceneTransitionController sceneTransition;
 
@@ -156,6 +157,7 @@ namespace Supercell.UI
         private void SetPaused(bool paused)
         {
             if (isPaused == paused) return;
+            MobileInputState.ResetAll();
 
             if (paused)
             {

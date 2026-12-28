@@ -401,3 +401,19 @@ The repository still is not a complete Unity project. The builder source has not
 - Added checks for the generated legacy StandaloneInputModule and Diamond's assigned first-meeting dialogue asset.
 - Updated the Editor acceptance checklist and main-menu save/Continue gate to include automatic objective persistence after checkpoint activation and dialogue movement locking.
 - Validator source and documentation are committed but remain unexecuted in Unity.
+
+## Offline player identity and registration
+
+- Added `LocalPlayerProfile`: creates a random local identifier and default guest display name on first launch.
+- Added a main-menu profile badge showing the local guest identity and offline status.
+- Wired the generated MainMenu builder to create the badge and extended the menu validator to require it.
+- Decision: no mandatory online registration for the offline-first single-player release. No email, phone number or password is collected. Cloud accounts can be considered later only if cross-device saves or online features become real requirements.
+- The display badge is currently read-only; a dedicated editable profile screen is still future UI work.
+- Source is committed but has not been compiled or tested in Unity.
+
+## Newly reviewed free asset candidates
+
+- Added City Props Kit 1 (CC0 listing, FBX/GLB/OBJ) as a first-batch environment prop candidate.
+- Added the 11-prop CC0 City Environment Pack as a selective secondary source.
+- Reconfirmed MPFB as the preferred free character-foundation workflow and Poly Haven as a CC0 PBR/HDRI source.
+- These are candidate sources only. No binary assets have yet been downloaded or imported into a Unity project.

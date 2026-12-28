@@ -161,3 +161,13 @@ A script committed to GitHub is not proof that the game runs. A scene is not val
 - [ ] Confirm Android Build Support, SDK/NDK and OpenJDK are installed for the selected Unity Editor.
 - [ ] Run **Tools → SUPERCELL → Build Android Development APK**.
 - [ ] Install the generated APK on a physical device and complete the device acceptance tests.
+
+## 5E. Committed OBJ environment props
+
+- [ ] Confirm the six Calder OBJ models and shared MTL are present under `Assets/ThirdParty/Environment/StreetProps/`.
+- [ ] Wait for Unity to import all OBJ files and the MTL material library.
+- [ ] Run **Tools → SUPERCELL → Import And Configure Staged Assets**.
+- [ ] Run **Tools → SUPERCELL → Build Environment Prop Prefabs**.
+- [ ] Run **Tools → SUPERCELL → Validate Environment Prop Imports**.
+- [ ] Open each prefab and inspect front/back orientation, metre scale, pivot, normals, material assignments and collider needs.
+- [ ] Place props deliberately in the Calder scene and check they do not intersect the route, interactables or camera.

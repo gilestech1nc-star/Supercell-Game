@@ -309,3 +309,13 @@ The repository still is not a complete Unity project. The builder source has not
 - This avoids competing movement calls from two components in the same frame and leaves gravity/vertical movement under the player controller.
 - Added integration notes and outstanding Unity checks for frame-rate consistency, collision behaviour, slopes/steps and animation timing.
 - Source committed; no Unity compile or physical-device test has yet been performed.
+
+
+## Signature discovery mechanic and pulse input ownership
+
+- Added ResonanceMemoryEcho, a pulse-reactive narrative object that reveals an authored memory fragment without requiring a network service or paid generation.
+- Added the first memory fragment to the generated Calder vertical-slice scene: MEMORY TRACE 01 / THE SIGNAL KNOWS US.
+- The Calder scene validator now checks that the memory echo and its reveal visual are present, and that the player has the central ability input router.
+- Fixed an input ownership conflict: the primary PULSE action is now consumed by ResonanceCombatController and routed to SupercellPulse.TryPulse(). SupercellPulse no longer independently consumes the same shared input. This avoids an Update-order race that could make the pulse action unreliable.
+- Documented the memory-echo discovery mechanic and its narrative/visual rules in the expanded story bible.
+- Source and documentation are committed. Unity compilation, generated-scene validation, visual review and Play Mode testing remain outstanding.

@@ -151,6 +151,60 @@ namespace GilesTech.Supercell.EditorTools
             }
 
             Sphere("Signal Marker Glow", new Vector3(0f, 2.4f, 18f), 0.35f, accent, false);
+
+            // Calder identity landmark: a clean, readable district gateway framing the route.
+            Cube("Calder Gateway Left", new Vector3(-5.2f, 2.2f, 15f), new Vector3(0.32f, 4.4f, 0.45f), dark);
+            Cube("Calder Gateway Right", new Vector3(5.2f, 2.2f, 15f), new Vector3(0.32f, 4.4f, 0.45f), dark);
+            Cube("Calder Gateway Header", new Vector3(0f, 4.25f, 15f), new Vector3(10.7f, 0.42f, 0.55f), dark);
+            AddWorldLabel("Calder District 07", new Vector3(0f, 4.28f, 14.68f), 0.42f, accent);
+
+            // Signature cyan route pylons provide a repeatable visual language for the signal.
+            CreateResonancePylon("Signal Pylon A", new Vector3(-4.1f, 1.65f, 12f), accent);
+            CreateResonancePylon("Signal Pylon B", new Vector3(4.1f, 1.65f, 19.5f), accent);
+            CreateResonancePylon("Signal Pylon C", new Vector3(-4.1f, 1.65f, 25f), accent);
+
+            // Layered street lights and a raised transit line make the skyline read as Calder.
+            Cube("Elevated Transit Beam", new Vector3(13f, 7.2f, 30f), new Vector3(0.7f, 0.55f, 28f), dark);
+            for (int i = 0; i < 4; i++)
+            {
+                float z = 8f + i * 8f;
+                Cylinder("Calder Street Light " + (i + 1), new Vector3(i % 2 == 0 ? -7.5f : 7.5f, 2.2f, z),
+                    0.12f, 4.4f, accent);
+            }
+        }
+
+        private static void CreateResonancePylon(string name, Vector3 position, Material accent)
+        {
+            GameObject pylon = Cube(name, position, new Vector3(0.42f, 3.3f, 0.42f), accent);
+            pylon.AddComponent<SupercellPulseReactiveProp>();
+            GameObject basePlate = Cube(name + " Base", position + new Vector3(0f, -1.35f, 0f),
+                new Vector3(1.1f, 0.22f, 1.1f), MakeMaterial("M_Calder_Pylon_Base", new Color(0.035f, 0.055f, 0.075f)));
+            GameObject cap = Sphere(name + " Signal Cap", position + new Vector3(0f, 1.8f, 0f), 0.48f, accent, false);
+            cap.AddComponent<SupercellPulseReactiveProp>();
+        }
+
+        private static void AddWorldLabel(string value, Vector3 position, float size, Material material)
+        {
+            GameObject label = new GameObject("World Label — " + value);
+            label.transform.position = position;
+            label.transform.rotation = Quaternion.Euler(0f, 0f, 0f);
+            TextMesh text = label.AddComponent<TextMesh>();
+            text.text = value.ToUpperInvariant();
+            text.characterSize = size;
+            text.fontSize = 64;
+            text.anchor = TextAnchor.MiddleCenter;
+            text.alignment = TextAlignment.Center;
+            text.color = new Color(0.35f, 0.9f, 1f);
+        }
+
+        private static GameObject Cylinder(string name, Vector3 position, float radius, float height, Material material)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            go.name = name;
+            go.transform.position = position;
+            go.transform.localScale = new Vector3(radius * 2f, height * 0.5f, radius * 2f);
+            go.GetComponent<Renderer>().sharedMaterial = material;
+            return go;
         }
 
         private static MissionManager CreateMission()

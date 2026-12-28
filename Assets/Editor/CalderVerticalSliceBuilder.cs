@@ -444,7 +444,7 @@ namespace GilesTech.Supercell.EditorTools
                 new Vector2(0.08f, 0.28f), new Vector2(0.92f, 0.58f), Vector2.zero, Vector2.zero);
             Button completeContinue = MakeButton(completionPanel.transform, "Completion Continue", "CONTINUE",
                 new Vector2(0.32f, 0.06f), new Vector2(0.68f, 0.24f));
-            MissionCompletionPanel completion = completionPanel.AddComponent<MissionCompletionPanel>();
+            MissionCompletionPanel completion = canvasObject.AddComponent<MissionCompletionPanel>();
             SetObject(completion, "mission", mission);
             SetObject(completion, "panel", completionPanel);
             SetObject(completion, "titleText", completeTitle);

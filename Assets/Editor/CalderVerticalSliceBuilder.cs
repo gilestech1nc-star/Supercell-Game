@@ -51,6 +51,7 @@ namespace GilesTech.Supercell.EditorTools
             CreateMissionTriggers(mission);
             CreateDiamond(dialogue, mission);
             CreateSignalClue(mission);
+            CreateMemoryEcho();
             CreateChargeCache();
             CreateCheckpoint(player.transform, mission);
             CreateGameplayUI(mission);
@@ -378,6 +379,44 @@ namespace GilesTech.Supercell.EditorTools
             SetString(target, "objectiveIdOnUse", "investigate_signal");
             SetBool(target, "oneShot", true);
             SetBool(target, "requireObjectiveActive", true);
+        }
+
+        private static void CreateMemoryEcho()
+        {
+            GameObject anchor = new GameObject("Resonance Memory Echo — First Fragment");
+            anchor.transform.position = new Vector3(0f, 1.45f, 20.4f);
+
+            GameObject visualRoot = new GameObject("Hidden Memory Fragment Visual");
+            visualRoot.transform.SetParent(anchor.transform, false);
+
+            Material echoMaterial = MakeMaterial(
+                "M_Resonance_Memory_Echo",
+                new Color(0.12f, 0.82f, 1f),
+                true);
+
+            GameObject core = Sphere(
+                "Memory Echo Core",
+                Vector3.zero,
+                0.38f,
+                echoMaterial,
+                false);
+            core.transform.SetParent(visualRoot.transform, false);
+            core.transform.localPosition = Vector3.zero;
+
+            GameObject textObject = new GameObject("Memory Echo Caption");
+            textObject.transform.SetParent(visualRoot.transform, false);
+            textObject.transform.localPosition = new Vector3(0f, 0.85f, 0f);
+            textObject.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            TextMesh caption = textObject.AddComponent<TextMesh>();
+            caption.text = "MEMORY TRACE 01\\nTHE SIGNAL KNOWS US";
+            caption.characterSize = 0.16f;
+            caption.fontSize = 64;
+            caption.anchor = TextAnchor.MiddleCenter;
+            caption.alignment = TextAlignment.Center;
+            caption.color = new Color(0.55f, 0.92f, 1f);
+
+            ResonanceMemoryEcho echo = anchor.AddComponent<ResonanceMemoryEcho>();
+            SetObject(echo, "visualRoot", visualRoot);
         }
 
         private static void CreateChargeCache()

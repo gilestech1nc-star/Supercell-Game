@@ -96,3 +96,8 @@ See `Docs/Player_Controller_And_Animation_Setup.md` for the player hierarchy, An
 ## First playable scene automation
 
 A Unity Editor builder and scene validator are available under `Assets/Editor`. Follow `Docs/Unity_Editor_First_Playable_Run.md` to create a Unity 6.7 LTS URP project, import the source folders, generate the Calder greybox scene and validate its wiring. The repository itself is not yet a complete Unity project and no playable build is claimed.
+
+
+## Environmental interaction
+
+The opening Calder greybox includes a two-state pulse-responsive barrier. See `Docs/Environmental_Destruction_And_Reactive_Props.md` for its setup and validation boundaries. This is a lightweight environmental puzzle interaction, not a full destruction simulation.

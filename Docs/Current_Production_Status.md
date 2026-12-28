@@ -18,6 +18,7 @@ Last reviewed: 2026-12-28
 - Mobile graphics quality settings foundation.
 - Offline music, ambience and one-shot SFX manager.
 - Audio channel settings slider-binding component.
+- Persistent third-person camera sensitivity setting and slider-binding component.
 
 ### Production documentation
 - Story and visual production bibles.
@@ -41,8 +42,10 @@ The repository is not currently a playable Unity project. It still needs:
 ## Latest source integration
 
 - Added Assets/Scripts/UI/AudioSettingsUI.cs to bind Music, Effects and Ambience sliders to GameAudioManager.
+- Added CameraSensitivitySettingsUI and a persistent sensitivity setting on ThirdPersonCameraRig.
 - Hardened GameAudioManager so it becomes a root object before DontDestroyOnLoad, as required for reliable persistence.
 - Expanded Docs/Audio_Manager_Integration.md with exact Inspector wiring and validation steps.
+- Added Docs/Camera_Sensitivity_Settings.md with scene wiring and device validation steps.
 - Updated the roadmap and script index to distinguish source integration from scene wiring.
 
 ## Validation truth

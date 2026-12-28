@@ -5,6 +5,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
+using Supercell.Dialogue;
 
 namespace GilesTech.Supercell.EditorTools
 {
@@ -139,6 +140,13 @@ namespace GilesTech.Supercell.EditorTools
                 Debug.LogWarning("[SUPERCELL] No imported animation clips found for " + characterName +
                     ". The Humanoid model will remain in its bind pose until clips are supplied.");
 
+            DialogueAnimationCue dialogueCue = instance.GetComponent<DialogueAnimationCue>();
+            if (dialogueCue == null) dialogueCue = instance.AddComponent<DialogueAnimationCue>();
+            SerializedObject cueSerialized = new SerializedObject(dialogueCue);
+            cueSerialized.FindProperty("animator").objectReferenceValue = animator;
+            cueSerialized.FindProperty("speakerId").stringValue = characterName.ToUpperInvariant();
+            cueSerialized.ApplyModifiedPropertiesWithoutUndo();
+
             string prefabPath = PrefabFolder + "/" + characterName + ".prefab";
             PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
             UnityEngine.Object.DestroyImmediate(instance);
@@ -175,6 +183,7 @@ namespace GilesTech.Supercell.EditorTools
             controller.AddParameter("IsSprinting", AnimatorControllerParameterType.Bool);
             controller.AddParameter("Jump", AnimatorControllerParameterType.Trigger);
             controller.AddParameter("Pulse", AnimatorControllerParameterType.Trigger);
+            controller.AddParameter("Talk", AnimatorControllerParameterType.Trigger);
 
             BlendTree locomotion = new BlendTree
             {
@@ -199,6 +208,7 @@ namespace GilesTech.Supercell.EditorTools
 
             AddActionState(stateMachine, locomotionState, FindClip("Jump"), "Jump", "Jump");
             AddActionState(stateMachine, locomotionState, FindClip("Pulse"), "Pulse", "Pulse");
+            AddActionState(stateMachine, locomotionState, FindClip("Talk"), "Talk", "Talk");
 
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();

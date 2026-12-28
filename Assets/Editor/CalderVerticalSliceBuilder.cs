@@ -1,5 +1,4 @@
 #if UNITY_EDITOR
-using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -9,7 +8,6 @@ using UnityEngine.UI;
 using Supercell.Gameplay;
 using Supercell.Dialogue;
 using Supercell.Interaction;
-using Supercell.Player;
 using Supercell.Abilities;
 using Supercell.Save;
 using Supercell.UI;
@@ -224,7 +222,7 @@ namespace GilesTech.Supercell.EditorTools
             ThirdPersonCameraRig rig = cameraObject.AddComponent<ThirdPersonCameraRig>();
             rig.SetTarget(player);
             SetObject(rig, "target", player);
-            SetObject(rig, "collisionMask", ~(1 << LayerMask.NameToLayer("Player")));
+            SetLayerMask(rig, "collisionMask", ~(1 << LayerMask.NameToLayer("Player")));
             cameraObject.transform.position = player.position + new Vector3(0f, 2f, -4f);
         }
 
@@ -514,6 +512,14 @@ namespace GilesTech.Supercell.EditorTools
             SerializedObject so = new SerializedObject(target);
             SerializedProperty p = so.FindProperty(property);
             if (p != null) { p.boolValue = value; so.ApplyModifiedPropertiesWithoutUndo(); }
+        }
+
+
+        private static void SetLayerMask(Object target, string property, int value)
+        {
+            SerializedObject so = new SerializedObject(target);
+            SerializedProperty p = so.FindProperty(property);
+            if (p != null) { p.intValue = value; so.ApplyModifiedPropertiesWithoutUndo(); }
         }
 
         private static void SetFloat(Object target, string property, float value)

@@ -19,6 +19,7 @@ SUPERCELL is an Android-first, single-player cinematic action-adventure set in t
 - Platform: Android, landscape orientation, offline-first.
 - Performance target: 30 FPS baseline on supported mid-range devices; 60 FPS only on devices validated by profiling.
 - See `Docs/Engine_Version_Decision.md` for the editor/module baseline.
+- See `Docs/Free_Open_Source_Pipeline.md` for the zero-purchase asset strategy and licensing rules.
 
 ## Implemented source foundations
 - Mobile movement, camera look, jump, sprint, interact and ability input bridge.
@@ -40,6 +41,9 @@ SUPERCELL is an Android-first, single-player cinematic action-adventure set in t
 - `Docs/Art_And_Animation_Asset_Pipeline.md` — original art and animation pipeline.
 - `Docs/Android_Performance_Profile.md` — quality presets and device profiling plan.
 - `Docs/Engine_Version_Decision.md` — locked Unity editor baseline.
+- `Docs/Unity_Editor_Validation_Checklist.md` — Editor setup and acceptance tests.
+- `Docs/Free_Open_Source_Pipeline.md` — free tools, asset sources and licence policy.
+- `Assets/ThirdParty/ASSET_REGISTER.md` — mandatory register for imported third-party assets.
 - `Docs/Dialogue_Interaction_Ability_Setup.md`, `Docs/Save_Checkpoint_Integration.md`, and `Docs/Menu_HUD_Integration.md` — system wiring.
 
 ## First playable vertical slice (still in production)

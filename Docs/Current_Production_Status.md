@@ -165,3 +165,9 @@ The repository still is not a complete Unity project. The builder source has not
 - Added `Docs/Environmental_Destruction_And_Reactive_Props.md` with Inspector setup, mobile visual guidance and acceptance checks.
 - This is a controlled two-state interaction, not a full physics fracture system. Debris, persistent damage saves and final art remain future work.
 - The builder and validator changes have not been executed in Unity; compile and Play Mode checks remain mandatory.
+
+
+## Character production specification
+
+- Added `Docs/Character_Production_Spec.md` defining Emerson and Diamond's visual direction, performance requirements, rigging/export workflow, Animator contract and Android acceptance checks.
+- This is a production specification only. No character model, rig, facial blend shapes or animation clips have been created or imported yet.

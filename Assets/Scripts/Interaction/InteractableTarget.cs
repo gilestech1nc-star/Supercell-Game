@@ -1,5 +1,6 @@
 using UnityEngine;
 using Supercell.Dialogue;
+using Supercell.Characters;
 
 namespace Supercell.Interaction
 {
@@ -11,6 +12,9 @@ namespace Supercell.Interaction
         [SerializeField] private string objectiveIdOnUse = "";
         [SerializeField, Min(1)] private int objectiveProgress = 1;
         [SerializeField] private bool oneShot = true;
+        [Header("Optional Story Choice Effect")]
+        [SerializeField] private CharacterRelationship relationship;
+        [SerializeField, Range(-25, 25)] private int trustChange;
 
         private bool used;
 
@@ -37,6 +41,9 @@ namespace Supercell.Interaction
                 if (mission != null)
                     mission.AddProgress(objectiveIdOnUse, objectiveProgress);
             }
+
+            if (relationship != null && trustChange != 0)
+                relationship.ChangeTrust(trustChange);
 
             if (oneShot) used = true;
             return startedDialogue || !string.IsNullOrWhiteSpace(objectiveIdOnUse);

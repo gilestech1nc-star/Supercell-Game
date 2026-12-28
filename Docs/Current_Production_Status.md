@@ -266,3 +266,11 @@ The repository still is not a complete Unity project. The builder source has not
 - It inventories imported third-party model/mesh, texture, material, audio, animation and prefab content, flags unusually high mesh vertex counts and large textures, and locates licence/readme files.
 - It writes a repeatable report to `Assets/ThirdParty/ASSET_AUDIT_REPORT.md` after the first Unity Editor run.
 - This tool has been committed but not compiled or executed in Unity. It is not a legal licence checker or a substitute for Android profiling.
+
+
+## Initial asset sourcing and staging tools
+
+- Added `Docs/Initial_Free_Asset_Shortlist.md` with candidate environment, character-foundation and Foley sources, plus explicit download/import/licence/Android-validation status columns. All candidates remain unacquired and unapproved until individually checked.
+- Added `Assets/Editor/SupercellAssetStagingSetup.cs`, available from **Tools → SUPERCELL → Prepare Asset Staging Folders**. It creates category folders under `Assets/ThirdParty` and non-destructive README intake instructions without downloading or approving content.
+- The asset audit command remains available separately under **Tools → SUPERCELL → Audit Third-Party Assets**.
+- Both Editor utilities are committed but have not been compiled or run in Unity. The actual Unity project and Editor validation remain outstanding.

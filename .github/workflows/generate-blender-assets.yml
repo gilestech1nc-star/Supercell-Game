@@ -34,9 +34,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 \
-            https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz \
-            --output /tmp/blender.tar.xz
+          if ! curl --fail --location --retry 2 \
+            https://mirror.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz \
+            --output /tmp/blender.tar.xz; then
+            echo "Official mirror unavailable; trying the NJU Blender mirror."
+            curl --fail --location --retry 2 \
+              https://mirrors.nju.edu.cn/blender/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz \
+              --output /tmp/blender.tar.xz
+          fi
           mkdir -p /opt/blender
           tar -xf /tmp/blender.tar.xz -C /opt/blender
           BLENDER_BIN="$(find /opt/blender -type f -name blender -perm -111 | head -n 1)"

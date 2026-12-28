@@ -317,10 +317,18 @@ if __name__ == "__main__":
         "skin":(0.39,0.22,0.15), "jacket":(0.045,0.18,0.25),
         "shirt":(0.72,0.72,0.66), "trousers":(0.10,0.13,0.17),
         "hair":(0.045,0.035,0.03), "accent":(0.035,0.62,0.78)})
-    make_character("Diamond", {
-        "skin":(0.28,0.15,0.105), "jacket":(0.25,0.12,0.31),
-        "shirt":(0.78,0.70,0.57), "trousers":(0.12,0.13,0.18),
-        "hair":(0.035,0.025,0.025), "accent":(0.83,0.48,0.16)})
+    character_palettes = {
+        "Diamond": {"skin":(0.28,0.15,0.105), "jacket":(0.25,0.12,0.31), "shirt":(0.78,0.70,0.57), "trousers":(0.12,0.13,0.18), "hair":(0.035,0.025,0.025), "accent":(0.83,0.48,0.16)},
+        "Lawrencia": {"skin":(0.36,0.20,0.14), "jacket":(0.12,0.27,0.29), "shirt":(0.82,0.76,0.66), "trousers":(0.13,0.16,0.19), "hair":(0.045,0.028,0.022), "accent":(0.20,0.72,0.66)},
+        "Mary-Ann": {"skin":(0.43,0.27,0.19), "jacket":(0.34,0.16,0.24), "shirt":(0.86,0.79,0.70), "trousers":(0.16,0.14,0.19), "hair":(0.055,0.035,0.028), "accent":(0.90,0.48,0.53)},
+        "Tony": {"skin":(0.31,0.17,0.12), "jacket":(0.19,0.22,0.25), "shirt":(0.70,0.73,0.72), "trousers":(0.10,0.12,0.15), "hair":(0.035,0.026,0.022), "accent":(0.88,0.53,0.20)},
+        "Patrick": {"skin":(0.38,0.23,0.16), "jacket":(0.16,0.22,0.34), "shirt":(0.78,0.78,0.74), "trousers":(0.11,0.14,0.20), "hair":(0.04,0.03,0.025), "accent":(0.30,0.55,0.88)},
+        "Patrice": {"skin":(0.38,0.23,0.16), "jacket":(0.28,0.18,0.31), "shirt":(0.78,0.78,0.74), "trousers":(0.13,0.13,0.18), "hair":(0.04,0.03,0.025), "accent":(0.72,0.45,0.83)},
+        "Hubert": {"skin":(0.33,0.19,0.13), "jacket":(0.25,0.25,0.20), "shirt":(0.76,0.72,0.61), "trousers":(0.14,0.15,0.13), "hair":(0.05,0.04,0.03), "accent":(0.68,0.61,0.35)},
+        "Harrison": {"skin":(0.40,0.24,0.17), "jacket":(0.12,0.20,0.25), "shirt":(0.75,0.75,0.72), "trousers":(0.10,0.13,0.16), "hair":(0.04,0.03,0.025), "accent":(0.20,0.63,0.78)}
+    }
+    for character_name, palette in character_palettes.items():
+        make_character(character_name, palette)
     export_prop("Calder_Kiosk_07", kiosk)
     export_prop("Calder_Transit_Bench", bench)
     export_prop("Calder_Streetlight", streetlight)

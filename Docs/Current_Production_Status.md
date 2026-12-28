@@ -420,7 +420,7 @@ The repository still is not a complete Unity project. The builder source has not
 
 ## New 3D asset and build automation
 
-- Added a Blender 4.2+ source generator for original rigged starter characters (Emerson and Diamond) and six Calder street/rooftop prop FBX assets. The script has been committed but has not been executed; no FBX binaries have yet been generated.
+- Added a Blender 4.2+ source generator for original rigged starter characters (Emerson and Diamond) with basic idle, walk, run, jump, pulse and talk clips. The script has been committed but has not been executed; character FBX binaries have not yet been generated.
 - Added Unity Editor staged-asset import settings for Humanoid character FBX, static environment FBX and mobile texture compression.
 - Added character prefab creation and structural validation for imported Humanoid Avatars.
 - Updated the Calder scene builder to use `Assets/Prefabs/Characters/Emerson.prefab` and `Diamond.prefab` when available, retaining capsule fallbacks if the FBX pipeline has not yet run.
@@ -432,7 +432,7 @@ The repository still is not a complete Unity project. The builder source has not
 - The Blender generator, Unity import pipeline and Android build pipeline are committed source code.
 - Blender has not been run in this environment; Emerson/Diamond FBX and Calder prop FBX files do not yet exist in the repository.
 - Unity Editor has not been run here; no imported assets, generated scenes, compilation results or APK have been verified.
-- The generated character meshes are starter models, not final cinematic character art; they still need visual polish, facial details and authored animation clips.
+- The generated character meshes and clips are starter assets, not final cinematic character art; they still need visual polish, facial details, animation refinement and performance testing.
 
 ## Original 3D prop models now committed
 

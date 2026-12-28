@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Supercell.Abilities
@@ -51,13 +52,16 @@ namespace Supercell.Abilities
 
             Collider[] hits = Physics.OverlapSphere(transform.position, radius, receiverLayers,
                 QueryTriggerInteraction.Collide);
+            HashSet<MonoBehaviour> notified = new HashSet<MonoBehaviour>();
             for (int i = 0; i < hits.Length; i++)
             {
                 MonoBehaviour[] behaviours = hits[i].GetComponentsInParent<MonoBehaviour>();
                 for (int j = 0; j < behaviours.Length; j++)
                 {
-                    ISupercellReactive receiver = behaviours[j] as ISupercellReactive;
-                    if (receiver != null) receiver.OnSupercellPulse(transform.position);
+                    MonoBehaviour behaviour = behaviours[j];
+                    ISupercellReactive receiver = behaviour as ISupercellReactive;
+                    if (receiver != null && notified.Add(behaviour))
+                        receiver.OnSupercellPulse(transform.position);
                 }
             }
 

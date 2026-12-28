@@ -1,0 +1,111 @@
+#if UNITY_EDITOR
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using Supercell.Gameplay;
+using Supercell.Dialogue;
+using Supercell.Interaction;
+using Supercell.Save;
+using GilesTech.Supercell.Player;
+
+namespace GilesTech.Supercell.EditorTools
+{
+    /// <summary>Checks the generated Calder scene wiring and reports actionable issues.</summary>
+    public static class CalderSceneValidator
+    {
+        [MenuItem("Tools/SUPERCELL/Validate Calder Vertical Slice")]
+        public static void Validate()
+        {
+            List<string> errors = new List<string>();
+            List<string> warnings = new List<string>();
+
+            if (EditorSceneManager.GetActiveScene().path != "Assets/Scenes/Calder_Vertical_Slice.unity")
+                errors.Add("Open Assets/Scenes/Calder_Vertical_Slice.unity before running validation.");
+
+            MissionManager mission = Object.FindObjectOfType<MissionManager>(true);
+            if (mission == null) errors.Add("MissionManager is missing.");
+            else
+            {
+                string[] expected = { "leave_home", "reach_signal", "find_diamond", "investigate_signal" };
+                if (mission.Objectives.Count != expected.Length)
+                    errors.Add("Mission must contain exactly four opening objectives.");
+                else
+                {
+                    for (int i = 0; i < expected.Length; i++)
+                        if (mission.Objectives[i].Id != expected[i])
+                            errors.Add("Mission objective " + i + " should be '" + expected[i] + "'.");
+                }
+            }
+
+            GameObject player = GameObject.Find("Emerson_PlayerRoot");
+            if (player == null) errors.Add("Emerson_PlayerRoot is missing.");
+            else
+            {
+                if (player.GetComponent<CharacterController>() == null) errors.Add("Player CharacterController is missing.");
+                if (player.GetComponent<ThirdPersonPlayerController>() == null) errors.Add("ThirdPersonPlayerController is missing.");
+                if (player.GetComponent<PlayerAnimatorDriver>() == null) warnings.Add("PlayerAnimatorDriver is missing.");
+                PlayerInteraction interaction = player.GetComponent<PlayerInteraction>();
+                if (interaction == null) errors.Add("PlayerInteraction is missing.");
+                else
+                {
+                    SerializedObject so = new SerializedObject(interaction);
+                    if (so.FindProperty("playerRoot").objectReferenceValue != player.transform)
+                        errors.Add("PlayerInteraction.playerRoot must reference Emerson_PlayerRoot.");
+                }
+                if (player.GetComponent<Supercell.Abilities.SupercellPulse>() == null)
+                    errors.Add("SupercellPulse is missing from the player.");
+            }
+
+            Camera camera = Camera.main;
+            if (camera == null) errors.Add("A camera tagged MainCamera is missing.");
+            else
+            {
+                ThirdPersonCameraRig rig = camera.GetComponent<ThirdPersonCameraRig>();
+                if (rig == null) errors.Add("ThirdPersonCameraRig is missing from Main Camera.");
+                else if (player != null)
+                {
+                    SerializedObject so = new SerializedObject(rig);
+                    if (so.FindProperty("target").objectReferenceValue != player.transform)
+                        errors.Add("ThirdPersonCameraRig target is not assigned to the player.");
+                }
+            }
+
+            if (Object.FindObjectOfType<DialogueManager>(true) == null)
+                errors.Add("DialogueManager is missing.");
+            if (Object.FindObjectOfType<DialogueUI>(true) == null)
+                errors.Add("DialogueUI is missing.");
+            if (Object.FindObjectOfType<MissionHUD>(true) == null)
+                errors.Add("MissionHUD is missing.");
+            if (Object.FindObjectOfType<CheckpointSystem>(true) == null)
+                errors.Add("CheckpointSystem is missing.");
+            if (Object.FindObjectOfType<EventSystem>(true) == null)
+                errors.Add("EventSystem is missing.");
+
+            if (GameObject.Find("Diamond_NPC_Placeholder") == null)
+                errors.Add("Diamond placeholder is missing.");
+            if (GameObject.Find("Reactive Signal Clue") == null)
+                errors.Add("Reactive signal receiver is missing.");
+            if (GameObject.Find("Signal Clue Revealed Marker") == null)
+                errors.Add("Signal clue reveal marker is missing.");
+
+            if (errors.Count == 0)
+                Debug.Log("SUPERCELL Calder validation passed with " + warnings.Count + " warning(s).");
+            else
+                Debug.LogError("SUPERCELL Calder validation found " + errors.Count + " error(s).");
+
+            foreach (string warning in warnings) Debug.LogWarning(warning);
+            foreach (string error in errors) Debug.LogError(error);
+
+            string message = errors.Count == 0
+                ? "No blocking scene wiring errors found. Warnings: " + warnings.Count +
+                  "\n\nThis is an Editor structure check, not a Play Mode or Android device test."
+                : "Errors: " + errors.Count + "\n\n" + string.Join("\n", errors) +
+                  "\n\nFix these in the scene and run validation again.";
+
+            EditorUtility.DisplayDialog("SUPERCELL Calder Validation", message, "OK");
+        }
+    }
+}
+#endif

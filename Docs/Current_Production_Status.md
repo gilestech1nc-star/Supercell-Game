@@ -140,3 +140,11 @@ The repository still is not a complete Unity project. The builder source has not
 - The response uses a `MaterialPropertyBlock` to avoid instantiating a separate material per prop.
 - Extended the Editor validator to check the gateway and all three reactive pylons.
 - This is a distinctive greybox art-direction pass, not final destruction simulation or final environment art. Final meshes, lighting, materials, VFX and Android performance still require Unity production and testing.
+
+
+## Pulse-reactive prop material preservation
+
+- Updated `SupercellPulseReactiveProp` to capture the prop's starting emission colour and restore it after the resonance animation.
+- The effect now layers a temporary cyan contribution over the base emission instead of forcing the material to black at the end.
+- This avoids unintentionally removing an authored emissive appearance from a prop after it reacts.
+- Unity validation still needs to confirm shader property support, material appearance and repeated-pulse behaviour in Play Mode.

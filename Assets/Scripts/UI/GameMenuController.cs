@@ -33,12 +33,20 @@ namespace Supercell.UI
                 masterVolumeSlider.onValueChanged.AddListener(SetMasterVolume);
                 SetMasterVolume(masterVolumeSlider.value);
             }
+            else
+            {
+                AudioListener.volume = PlayerPrefs.GetFloat("supercell_volume", 1f);
+            }
 
             if (subtitlesToggle != null)
             {
                 subtitlesToggle.SetIsOnWithoutNotify(PlayerPrefs.GetInt("supercell_subtitles", 1) == 1);
                 subtitlesToggle.onValueChanged.AddListener(SetSubtitles);
             }
+
+            int savedQuality = PlayerPrefs.GetInt("supercell_quality", QualitySettings.GetQualityLevel());
+            if (QualitySettings.names != null && QualitySettings.names.Length > 0)
+                QualitySettings.SetQualityLevel(Mathf.Clamp(savedQuality, 0, QualitySettings.names.Length - 1), true);
 
             if (mainMenuPanel != null) mainMenuPanel.SetActive(SceneManager.GetActiveScene().name == mainMenuSceneName);
             if (pausePanel != null) pausePanel.SetActive(false);
@@ -61,15 +69,8 @@ namespace Supercell.UI
                 Debug.LogError("Gameplay scene name has not been configured.", this);
         }
 
-        public void TogglePause()
-        {
-            SetPaused(!isPaused);
-        }
-
-        public void ResumeGame()
-        {
-            SetPaused(false);
-        }
+        public void TogglePause() => SetPaused(!isPaused);
+        public void ResumeGame() => SetPaused(false);
 
         public void OpenSettings()
         {
@@ -98,18 +99,27 @@ namespace Supercell.UI
         {
             AudioListener.volume = Mathf.Clamp01(value);
             PlayerPrefs.SetFloat("supercell_volume", AudioListener.volume);
+            PlayerPrefs.Save();
         }
 
         public void SetSubtitles(bool enabled)
         {
             PlayerPrefs.SetInt("supercell_subtitles", enabled ? 1 : 0);
+            PlayerPrefs.Save();
         }
 
         public void SetQualityLevel(int level)
         {
-            int safeLevel = Mathf.Clamp(level, 0, Mathf.Max(0, QualitySettings.names.Length - 1));
+            if (QualitySettings.names == null || QualitySettings.names.Length == 0)
+            {
+                Debug.LogWarning("No Unity quality levels are configured.", this);
+                return;
+            }
+
+            int safeLevel = Mathf.Clamp(level, 0, QualitySettings.names.Length - 1);
             QualitySettings.SetQualityLevel(safeLevel, true);
             PlayerPrefs.SetInt("supercell_quality", safeLevel);
+            PlayerPrefs.Save();
         }
 
         public void QuitGame()

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using GilesTech.Supercell.Input;
 
@@ -83,10 +84,17 @@ namespace Supercell.Abilities
 
             Vector3 origin = abilityOrigin.position + transform.forward * 0.8f;
             Collider[] hits = Physics.OverlapSphere(origin, burstRadius, targetLayers, QueryTriggerInteraction.Collide);
+            HashSet<MonoBehaviour> notified = new HashSet<MonoBehaviour>();
             for (int i = 0; i < hits.Length; i++)
             {
-                IResonanceEncounterTarget target = hits[i].GetComponentInParent<IResonanceEncounterTarget>();
-                if (target != null) target.ReceiveResonance(transform.position);
+                MonoBehaviour[] behaviours = hits[i].GetComponentsInParent<MonoBehaviour>();
+                for (int j = 0; j < behaviours.Length; j++)
+                {
+                    MonoBehaviour behaviour = behaviours[j];
+                    IResonanceEncounterTarget target = behaviour as IResonanceEncounterTarget;
+                    if (target != null && notified.Add(behaviour))
+                        target.ReceiveResonance(transform.position);
+                }
             }
 
             ChargeChanged?.Invoke(charge);

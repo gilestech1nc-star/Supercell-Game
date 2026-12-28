@@ -156,7 +156,7 @@ namespace GilesTech.Supercell.EditorTools
             Cube("Calder Gateway Left", new Vector3(-5.2f, 2.2f, 15f), new Vector3(0.32f, 4.4f, 0.45f), dark);
             Cube("Calder Gateway Right", new Vector3(5.2f, 2.2f, 15f), new Vector3(0.32f, 4.4f, 0.45f), dark);
             Cube("Calder Gateway Header", new Vector3(0f, 4.25f, 15f), new Vector3(10.7f, 0.42f, 0.55f), dark);
-            AddWorldLabel("Calder District 07", new Vector3(0f, 4.28f, 14.68f), 0.42f, accent);
+            AddWorldLabel("Calder District 07", new Vector3(0f, 4.28f, 14.68f), 0.42f);
 
             // Signature cyan route pylons provide a repeatable visual language for the signal.
             CreateResonancePylon("Signal Pylon A", new Vector3(-4.1f, 1.65f, 12f), accent);
@@ -177,13 +177,13 @@ namespace GilesTech.Supercell.EditorTools
         {
             GameObject pylon = Cube(name, position, new Vector3(0.42f, 3.3f, 0.42f), accent);
             pylon.AddComponent<SupercellPulseReactiveProp>();
-            GameObject basePlate = Cube(name + " Base", position + new Vector3(0f, -1.35f, 0f),
+            Cube(name + " Base", position + new Vector3(0f, -1.35f, 0f),
                 new Vector3(1.1f, 0.22f, 1.1f), MakeMaterial("M_Calder_Pylon_Base", new Color(0.035f, 0.055f, 0.075f)));
             GameObject cap = Sphere(name + " Signal Cap", position + new Vector3(0f, 1.8f, 0f), 0.48f, accent, false);
             cap.AddComponent<SupercellPulseReactiveProp>();
         }
 
-        private static void AddWorldLabel(string value, Vector3 position, float size, Material material)
+        private static void AddWorldLabel(string value, Vector3 position, float size)
         {
             GameObject label = new GameObject("World Label — " + value);
             label.transform.position = position;

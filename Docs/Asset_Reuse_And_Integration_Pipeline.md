@@ -124,3 +124,10 @@ This document does **not** mean that external asset packs have already been down
 - Added the Unity Editor command **Tools → SUPERCELL → Audit Third-Party Assets** in `Assets/Editor/SupercellThirdPartyAssetAudit.cs`.
 - The tool scans `Assets/ThirdParty` and generates `Assets/ThirdParty/ASSET_AUDIT_REPORT.md` with asset counts, imported mesh vertex totals, large-texture warnings and detected licence/readme files.
 - The report is a technical screening aid only. It cannot establish licence compliance, visual quality, shader compatibility or real-device performance; manual checks remain mandatory.
+
+
+## Initial asset shortlist and intake automation
+
+The first candidate shortlist is documented in `Docs/Initial_Free_Asset_Shortlist.md`. It prioritises modular residential facades, selected city props, background street dressing and licensed Foley. It deliberately distinguishes candidate sources from assets actually downloaded or approved.
+
+The Unity Editor command **Tools → SUPERCELL → Prepare Asset Staging Folders** creates organised source/game-ready folders and intake READMEs under `Assets/ThirdParty`. The separate **Audit Third-Party Assets** command inventories imported content and generates a screening report. Neither tool downloads content or grants licence approval.

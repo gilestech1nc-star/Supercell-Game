@@ -51,6 +51,7 @@ namespace GilesTech.Supercell.EditorTools
             CreateMissionTriggers(mission);
             CreateDiamond(dialogue, mission);
             CreateSignalClue(mission);
+            CreateChargeCache();
             CreateCheckpoint(player.transform, mission);
             CreateGameplayUI(mission);
 
@@ -277,6 +278,16 @@ namespace GilesTech.Supercell.EditorTools
             SetString(target, "objectiveIdOnUse", "investigate_signal");
             SetBool(target, "oneShot", true);
             SetBool(target, "requireObjectiveActive", true);
+        }
+
+        private static void CreateChargeCache()
+        {
+            Material cacheMaterial = MakeMaterial("M_Supercell_Charge_Cache", new Color(0.08f, 0.85f, 1f), true);
+            GameObject cache = Sphere("Supercell Charge Cache", new Vector3(0f, 0.85f, 22.5f), 0.7f, cacheMaterial, true);
+            SphereCollider trigger = cache.GetComponent<SphereCollider>();
+            trigger.isTrigger = true;
+            SupercellChargePickup pickup = cache.AddComponent<SupercellChargePickup>();
+            SetFloat(pickup, "chargeAmount", 25f);
         }
 
         private static void CreateCheckpoint(Transform player, MissionManager mission)

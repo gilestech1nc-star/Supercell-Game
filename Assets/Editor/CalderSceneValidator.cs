@@ -8,6 +8,7 @@ using Supercell.Gameplay;
 using Supercell.Dialogue;
 using Supercell.Interaction;
 using Supercell.Save;
+using Supercell.UI;
 using GilesTech.Supercell.Player;
 
 namespace GilesTech.Supercell.EditorTools

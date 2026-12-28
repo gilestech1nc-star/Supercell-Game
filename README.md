@@ -22,7 +22,7 @@ SUPERCELL is an Android-first, single-player cinematic action-adventure set in t
 - See `Docs/Free_Open_Source_Pipeline.md` for the zero-purchase asset strategy and licensing rules.
 
 ## Implemented source foundations
-- Mobile movement, camera look, jump, sprint, interact and ability input bridge.
+- Mobile movement, camera look, jump, sprint, interact and ability input bridge with single-pointer ownership for joystick and action controls.
 - Third-person player controller, camera rig and Animator parameter driver.
 - Mission objectives, objective persistence and checkpoint save foundation.
 - Dialogue sequence assets, runtime manager and subtitle UI presenter with persistent subtitle size and backing-opacity settings.

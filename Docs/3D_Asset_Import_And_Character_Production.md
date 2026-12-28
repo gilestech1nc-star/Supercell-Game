@@ -63,3 +63,9 @@ Six original OBJ props are already committed and can be imported directly by Uni
 These are original Giles Tech low-poly starter props, not third-party downloads. They are committed and ready for Unity's OBJ importer, but still require visual inspection, material verification, pivot/scale review and scene placement. The Blender generator also exports FBX variants; do not import duplicate FBX and OBJ copies with the same names unless intentionally comparing them.
 
 After Unity imports the OBJ files, run **Tools → SUPERCELL → Import And Configure Staged Assets**, **Build Environment Prop Prefabs**, and **Validate Environment Prop Imports**.
+
+## Automatic Calder prop integration
+
+When the environment prefabs exist, **Tools → SUPERCELL → Build Calder District Art Pass** uses the imported planter, bench and streetlight models in their repeated street positions. It also places the kiosk, rooftop AC unit and water tank at authored district positions. If a prefab is missing, the art pass retains its procedural fallback for the repeated planter/bench/streetlight details. Run **Validate Calder Art Pass** after rebuilding; it checks expected imported prop instance counts for every prefab that is present.
+
+Build environment prop prefabs before running the art pass. If you create the art pass first, rerun it after the prefab import so the imported assets replace the matching procedural details.

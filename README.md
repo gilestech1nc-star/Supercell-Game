@@ -81,3 +81,8 @@ The repository currently contains source foundations and production documentatio
 - Character relationship, weather and ability progression design guides.
 
 See `Docs/Current_Production_Status.md` for the exact implementation boundary and outstanding Unity validation.
+
+
+## Opening mission integration
+
+The opening mission dialogue, interaction, ECHO hint and checkpoint setup is documented in `Docs/Opening_Mission_Dialogue_And_Interaction.md`. Player interaction raycasts now skip the assigned player hierarchy and select the nearest valid target using a reusable buffer.

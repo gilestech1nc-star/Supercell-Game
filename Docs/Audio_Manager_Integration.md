@@ -11,6 +11,14 @@
 5. Keep music and ambience loop clips seamless and avoid overly loud transients.
 6. Ensure only one manager exists in the bootstrap scene. It persists between scene loads and destroys duplicates.
 
+## Settings slider wiring
+1. Add `AudioSettingsUI` to the settings panel or a child object that remains enabled while the panel is open.
+2. Assign the Music, Effects and Ambience Unity UI `Slider` components to the matching fields.
+3. Set each slider's direction and visual styling in the Inspector; the script enforces a 0–1 value range.
+4. The component loads locally saved values when enabled, updates the manager as sliders move, and removes its listeners when disabled.
+5. Keep the existing Master Volume slider connected to `GameMenuController.SetMasterVolume`; it controls all channels through `AudioListener.volume`.
+6. Ensure the persistent `GameAudioManager` exists in the bootstrap scene before opening settings. The UI component has a PlayerPrefs fallback if the manager is not present, but playback cannot occur without the manager.
+
 ## Runtime API
 - `GameAudioManager.Instance.PlayMusic(clip)`
 - `GameAudioManager.Instance.StopMusic()`
@@ -34,6 +42,7 @@ Volume values are clamped between 0 and 1 and saved locally. The existing `GameM
 - [ ] Confirm changing each channel slider persists after app restart.
 - [ ] Confirm master volume still affects all channels.
 - [ ] Confirm null clips and missing optional source references do not throw errors.
+- [ ] Confirm `AudioSettingsUI` is attached and all three sliders are assigned in the actual settings scene.
 - [ ] Confirm no audio plays at unexpected volume after pause/resume.
 - [ ] Profile memory and audio behaviour on a physical Android device.
 

@@ -33,6 +33,7 @@ namespace Supercell.Gameplay
             return true;
         }
 
+        public void SetProgress(int value) => currentCount = Mathf.Clamp(value, 0, RequiredCount);
         public void ResetProgress() => currentCount = 0;
     }
 }

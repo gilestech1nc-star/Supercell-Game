@@ -230,3 +230,12 @@ The repository still is not a complete Unity project. The builder source has not
 - Added `Assets/Scripts/UI/ContinueGameButton.cs`, which enables Continue only when `supercell.slot_01.has_checkpoint` exists and loads `Calder_Vertical_Slice` on selection.
 - Updated the generated main menu builder to include New Game, Continue, Settings and Quit Game.
 - The Continue control uses the same checkpoint key as `CheckpointSystem`. This source-level flow still needs Unity Editor compilation, save/load testing and Android validation.
+
+
+## Main menu validation hardening
+
+- Added `Assets/Editor/SupercellMainMenuValidator.cs`, available from **Tools → SUPERCELL → Validate Main Menu**. It checks the generated scene's camera, EventSystem, Canvas raycaster, safe-area fitter, menu controller references, serialized button actions, Continue binder, volume slider fill/handle and subtitle toggle.
+- Improved the generated master-volume slider with a visible handle for clearer touch interaction.
+- Added `Docs/Main_Menu_Validation_And_Playability_Gate.md` with the save/continue acceptance test and the complete first playable Android sign-off checklist.
+- Source-level review confirms the Continue button and CheckpointSystem use the same `supercell.slot_01.has_checkpoint` PlayerPrefs key. Continue still requires a real checkpoint save before it becomes active.
+- Neither the builder nor validator has been run in Unity. A clean compile, validator pass, full Play Mode mission run and physical Android test are still required before calling the game playable.

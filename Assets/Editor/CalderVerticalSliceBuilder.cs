@@ -197,6 +197,7 @@ namespace GilesTech.Supercell.EditorTools
             ThirdPersonPlayerController controller = player.AddComponent<ThirdPersonPlayerController>();
             SetObject(controller, "cameraTransform", null);
             player.AddComponent<PlayerAnimatorDriver>();
+            player.AddComponent<MobileInputReset>();
 
             SupercellPulse pulse = player.AddComponent<SupercellPulse>();
             SetFloat(pulse, "radius", 7f);

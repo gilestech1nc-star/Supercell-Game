@@ -60,3 +60,4 @@ See `Docs/Unity_Editor_First_Playable_Run.md` for the required Unity project set
 
 
 - `Abilities/DestructibleEnvironmentProp.cs`: two-state pulse-reactive environment prop with configurable pulse threshold and optional damaged visual. See `Docs/Environmental_Destruction_And_Reactive_Props.md`.
+

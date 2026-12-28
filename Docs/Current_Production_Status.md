@@ -319,3 +319,11 @@ The repository still is not a complete Unity project. The builder source has not
 - Fixed an input ownership conflict: the primary PULSE action is now consumed by ResonanceCombatController and routed to SupercellPulse.TryPulse(). SupercellPulse no longer independently consumes the same shared input. This avoids an Update-order race that could make the pulse action unreliable.
 - Documented the memory-echo discovery mechanic and its narrative/visual rules in the expanded story bible.
 - Source and documentation are committed. Unity compilation, generated-scene validation, visual review and Play Mode testing remain outstanding.
+
+
+## Resonance Memory Echo receiver correction
+
+- Source review found that the first memory echo had no Collider, while SupercellPulse discovers reactive objects through Physics.OverlapSphere. Without a collider, the fragment could never receive the pulse.
+- Added a dedicated trigger SphereCollider to the memory echo anchor while keeping the reveal visual hidden until discovered.
+- Corrected the authored caption line break and added a validator check for the receiver collider.
+- This is a source-level correction only. The generated scene must still be rebuilt and validated in Unity, then tested in Play Mode for pulse range and visibility.

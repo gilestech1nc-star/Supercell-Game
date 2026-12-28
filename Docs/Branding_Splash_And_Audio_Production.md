@@ -4,6 +4,8 @@
 
 The first production identity pass uses a midnight navy field, restrained cyan radar rings and a pale geometric C/G-inspired signal emblem. The icon must remain legible at small launcher sizes; avoid small text inside the icon.
 
+The vector source artwork is `Assets/Art/Branding/SUPERCELL_AppIcon_Source.svg`. It is an editable original icon master with the radar rings and metallic signal emblem. Use free Inkscape to export a 512 × 512 PNG for launcher testing, or run the Unity procedural generator below to create an alternate native texture. The SVG itself is not a Unity-ready PNG.
+
 The procedural Unity Editor generator is:
 - Menu: **Tools → SUPERCELL → Generate Brand Icon**
 - Output: `Assets/Art/Branding/Generated/SUPERCELL_AppIcon_512.png`

@@ -101,3 +101,9 @@ The source and integration specifications are progressing, but the actual Unity 
 ## Remaining truth and acceptance gate
 
 The repository still is not a complete Unity project. The builder source has not been executed in Unity, so the generated scene is not yet present or verified. First playable acceptance requires a clean Unity compile, builder run, validator pass, complete Play Mode mission test, Android build and physical-device testing. The greybox uses primitive placeholder art, not final characters or production environments.
+
+
+## Interaction feedback
+
+- Added InteractionPromptUI and exposed current target/prompt state from PlayerInteraction.
+- The generated scene builder now wires a live on-screen interaction prompt, and the scene validator checks that the presenter exists.

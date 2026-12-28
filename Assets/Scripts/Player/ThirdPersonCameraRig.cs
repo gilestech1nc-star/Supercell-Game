@@ -16,6 +16,22 @@ namespace GilesTech.Supercell.Player
         [SerializeField, Min(0.1f)] private float minDistance = 0.7f;
         [SerializeField] private LayerMask collisionMask = ~0;
 
+        private const string SensitivityKey = "supercell_camera_sensitivity";
+
+        public float LookSensitivity => lookSensitivity;
+
+        private void Awake()
+        {
+            lookSensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(SensitivityKey, lookSensitivity), 0.02f, 0.5f);
+        }
+
+        public void SetLookSensitivity(float value)
+        {
+            lookSensitivity = Mathf.Clamp(value, 0.02f, 0.5f);
+            PlayerPrefs.SetFloat(SensitivityKey, lookSensitivity);
+            PlayerPrefs.Save();
+        }
+
         private void LateUpdate()
         {
             if (target == null)

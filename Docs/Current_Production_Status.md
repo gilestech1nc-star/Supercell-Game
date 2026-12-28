@@ -365,3 +365,10 @@ The repository still is not a complete Unity project. The builder source has not
 - Added `Docs/USER_COMPLETION_TASKS.md` with ordered, actionable steps for the local Unity Editor and Android device.
 - The guide specifies expected scene paths, exact Editor menu commands, validation sequence, expected missing character Animator warning, Play Mode acceptance checks and evidence to return.
 - No local Unity or Android tests are claimed. These remain waiting for the user's Unity Editor/device run.
+
+## Pause and touch-input safety refinement
+
+- Updated the gameplay scene fallback in GameMenuController from the obsolete `Calder_Prototype` name to the generated `Calder_Vertical_Slice` scene.
+- GameMenuController now clears shared mobile input state whenever pause state changes. This prevents a held movement/sprint/action input from remaining active across the pause and resume flow.
+- Re-fetched the committed controller and verified the scene fallback, input namespace and reset call are present.
+- This is a source-level verification only. Unity compilation, scene execution and device behaviour remain untested.

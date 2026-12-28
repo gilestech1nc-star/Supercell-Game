@@ -1,0 +1,527 @@
+#if UNITY_EDITOR
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using Supercell.Gameplay;
+using Supercell.Dialogue;
+using Supercell.Interaction;
+using Supercell.Player;
+using Supercell.Abilities;
+using Supercell.Save;
+using Supercell.UI;
+using GilesTech.Supercell.Player;
+using GilesTech.Supercell.Input;
+
+namespace GilesTech.Supercell.EditorTools
+{
+    /// <summary>
+    /// Generates a playable greybox scene using built-in primitives and the project's runtime scripts.
+    /// Run from Tools/SUPERCELL/Build Calder Vertical Slice.
+    /// </summary>
+    public static class CalderVerticalSliceBuilder
+    {
+        private const string SceneFolder = "Assets/Scenes";
+        private const string ScenePath = SceneFolder + "/Calder_Vertical_Slice.unity";
+        private const string DialogueFolder = "Assets/GameData/Dialogue";
+        private const string DialoguePath = DialogueFolder + "/Dialogue_Diamond_First_Meeting.asset";
+
+        [MenuItem("Tools/SUPERCELL/Build Calder Vertical Slice")]
+        public static void Build()
+        {
+            if (!EditorUtility.DisplayDialog(
+                "Build Calder Vertical Slice",
+                "This creates or replaces the generated Calder_Vertical_Slice scene and its sample dialogue asset. Continue?",
+                "Build Scene", "Cancel"))
+                return;
+
+            EnsureFolder("Assets", "Scenes");
+            EnsureFolder("Assets", "GameData");
+            EnsureFolder("Assets/GameData", "Dialogue");
+
+            DialogueSequence dialogue = CreateDialogueAsset();
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            CreateLighting();
+            CreateWorld();
+            MissionManager mission = CreateMission();
+            GameObject player = CreatePlayer();
+            CreateCamera(player.transform);
+            CreateMissionTriggers(mission);
+            CreateDiamond(dialogue, mission);
+            CreateSignalClue(mission);
+            CreateCheckpoint(player.transform, mission);
+            CreateGameplayUI(mission);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            EditorUtility.DisplayDialog(
+                "Calder Greybox Created",
+                "The generated scene is saved at " + ScenePath +
+                "\n\nOpen it and press Play. This is a greybox using primitive placeholder geometry; replace it with final art and validate controls on an Android device.",
+                "Open Scene");
+
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            Selection.activeObject = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
+        }
+
+        private static void EnsureFolder(string parent, string child)
+        {
+            string path = parent + "/" + child;
+            if (!AssetDatabase.IsValidFolder(path)) AssetDatabase.CreateFolder(parent, child);
+        }
+
+        private static DialogueSequence CreateDialogueAsset()
+        {
+            DialogueSequence asset = AssetDatabase.LoadAssetAtPath<DialogueSequence>(DialoguePath);
+            if (asset == null)
+            {
+                asset = ScriptableObject.CreateInstance<DialogueSequence>();
+                AssetDatabase.CreateAsset(asset, DialoguePath);
+            }
+
+            SerializedObject so = new SerializedObject(asset);
+            so.FindProperty("sequenceId").stringValue = "emerson_diamond_first_meeting";
+            SerializedProperty lines = so.FindProperty("lines");
+            lines.arraySize = 5;
+            SetLine(lines.GetArrayElementAtIndex(0), "DIAMOND", "You came. I wasn't sure you would.");
+            SetLine(lines.GetArrayElementAtIndex(1), "EMERSON", "Your message said you found something about our families.");
+            SetLine(lines.GetArrayElementAtIndex(2), "DIAMOND", "I did. And the records don't match what we were told.");
+            SetLine(lines.GetArrayElementAtIndex(3), "EMERSON", "Then show me.");
+            SetLine(lines.GetArrayElementAtIndex(4), "DIAMOND", "Look at the mark. It appeared after the signal.");
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(asset);
+            return asset;
+        }
+
+        private static void SetLine(SerializedProperty line, string speaker, string text)
+        {
+            line.FindPropertyRelative("speaker").stringValue = speaker;
+            line.FindPropertyRelative("text").stringValue = text;
+        }
+
+        private static void CreateLighting()
+        {
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.30f, 0.34f, 0.42f);
+            RenderSettings.ambientIntensity = 0.8f;
+            RenderSettings.fog = true;
+            RenderSettings.fogColor = new Color(0.24f, 0.29f, 0.36f);
+            RenderSettings.fogDensity = 0.008f;
+
+            GameObject sunObject = new GameObject("Calder Directional Light");
+            Light sun = sunObject.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.15f;
+            sun.color = new Color(1f, 0.82f, 0.68f);
+            sunObject.transform.rotation = Quaternion.Euler(38f, -28f, 0f);
+        }
+
+        private static void CreateWorld()
+        {
+            Material ground = MakeMaterial("M_Greybox_Asphalt", new Color(0.13f, 0.16f, 0.20f));
+            Material concrete = MakeMaterial("M_Greybox_Concrete", new Color(0.31f, 0.34f, 0.38f));
+            Material dark = MakeMaterial("M_Greybox_Dark", new Color(0.075f, 0.09f, 0.12f));
+            Material accent = MakeMaterial("M_Greybox_Signal_Cyan", new Color(0.05f, 0.75f, 1f), true);
+
+            Cube("Street / Ground", new Vector3(0f, -0.25f, 15f), new Vector3(34f, 0.5f, 42f), ground);
+            Cube("Apartment Interior Floor", new Vector3(0f, 0f, 0f), new Vector3(12f, 0.25f, 10f), concrete);
+            Cube("Apartment Back Wall", new Vector3(0f, 1.8f, -5f), new Vector3(12f, 3.6f, 0.25f), dark);
+            Cube("Apartment Left Wall", new Vector3(-6f, 1.8f, 0f), new Vector3(0.25f, 3.6f, 10f), dark);
+            Cube("Apartment Right Wall", new Vector3(6f, 1.8f, 0f), new Vector3(0.25f, 3.6f, 10f), dark);
+            Cube("Apartment Front Wall Left", new Vector3(-4.3f, 1.8f, 5f), new Vector3(3.4f, 3.6f, 0.25f), dark);
+            Cube("Apartment Front Wall Right", new Vector3(4.3f, 1.8f, 5f), new Vector3(3.4f, 3.6f, 0.25f), dark);
+
+            Cube("Courtyard Building A", new Vector3(-11f, 4f, 12f), new Vector3(8f, 8f, 8f), concrete);
+            Cube("Courtyard Building B", new Vector3(12f, 5f, 21f), new Vector3(9f, 10f, 10f), dark);
+            Cube("Transit Shelter Roof", new Vector3(1f, 3.2f, 27f), new Vector3(8f, 0.25f, 4f), dark);
+            Cube("Transit Shelter Support L", new Vector3(-2.7f, 1.6f, 27f), new Vector3(0.2f, 3.2f, 0.2f), concrete);
+            Cube("Transit Shelter Support R", new Vector3(4.7f, 1.6f, 27f), new Vector3(0.2f, 3.2f, 0.2f), concrete);
+
+            for (int i = 0; i < 5; i++)
+            {
+                float x = -15f + i * 7.5f;
+                Cube("Distant Calder Block " + (i + 1), new Vector3(x, 7f + (i % 2) * 2f, 39f),
+                    new Vector3(5f, 14f + (i % 2) * 4f, 5f), i % 2 == 0 ? concrete : dark);
+            }
+
+            Sphere("Signal Marker Glow", new Vector3(0f, 2.4f, 18f), 0.35f, accent, false);
+        }
+
+        private static MissionManager CreateMission()
+        {
+            GameObject go = new GameObject("Mission Manager");
+            MissionManager mission = go.AddComponent<MissionManager>();
+            SerializedObject so = new SerializedObject(mission);
+            so.FindProperty("missionTitle").stringValue = "MISSION 01 — FIND DIAMOND";
+            SerializedProperty objectives = so.FindProperty("objectives");
+            objectives.arraySize = 4;
+            SetObjective(objectives.GetArrayElementAtIndex(0), "leave_home", "Leave the apartment");
+            SetObjective(objectives.GetArrayElementAtIndex(1), "reach_signal", "Follow the signal");
+            SetObjective(objectives.GetArrayElementAtIndex(2), "find_diamond", "Find Diamond");
+            SetObjective(objectives.GetArrayElementAtIndex(3), "investigate_signal", "Investigate the disturbance");
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return mission;
+        }
+
+        private static void SetObjective(SerializedProperty item, string id, string title)
+        {
+            item.FindPropertyRelative("id").stringValue = id;
+            item.FindPropertyRelative("title").stringValue = title;
+            item.FindPropertyRelative("requiredCount").intValue = 1;
+            item.FindPropertyRelative("currentCount").intValue = 0;
+        }
+
+        private static GameObject CreatePlayer()
+        {
+            GameObject player = new GameObject("Emerson_PlayerRoot");
+            player.tag = "Player";
+            player.layer = LayerMask.NameToLayer("Player") >= 0 ? LayerMask.NameToLayer("Player") : 0;
+            player.transform.position = new Vector3(0f, 0.15f, 0f);
+
+            CharacterController capsule = player.AddComponent<CharacterController>();
+            capsule.height = 1.8f;
+            capsule.radius = 0.32f;
+            capsule.center = new Vector3(0f, 0.9f, 0f);
+            capsule.stepOffset = 0.3f;
+            capsule.slopeLimit = 45f;
+
+            GameObject visual = Capsule("Emerson Placeholder Model", player.transform, new Vector3(0f, 0.9f, 0f),
+                new Vector3(0.55f, 0.9f, 0.4f), MakeMaterial("M_Emerson_Greybox", new Color(0.2f, 0.55f, 0.72f)));
+            visual.GetComponent<Collider>().enabled = false;
+
+            ThirdPersonPlayerController controller = player.AddComponent<ThirdPersonPlayerController>();
+            SetObject(controller, "cameraTransform", null);
+            player.AddComponent<PlayerAnimatorDriver>();
+
+            SupercellPulse pulse = player.AddComponent<SupercellPulse>();
+            SetFloat(pulse, "radius", 7f);
+            SetFloat(pulse, "cooldown", 4f);
+            SetFloat(pulse, "maximumCharge", 100f);
+            SetFloat(pulse, "chargeCost", 25f);
+
+            PlayerInteraction interaction = player.AddComponent<PlayerInteraction>();
+            SetObject(interaction, "playerRoot", player.transform);
+            SetFloat(interaction, "interactionRange", 3.2f);
+            return player;
+        }
+
+        private static void CreateCamera(Transform player)
+        {
+            GameObject cameraObject = new GameObject("Main Camera");
+            cameraObject.tag = "MainCamera";
+            Camera camera = cameraObject.AddComponent<Camera>();
+            camera.fieldOfView = 62f;
+            camera.nearClipPlane = 0.08f;
+            camera.farClipPlane = 180f;
+            cameraObject.AddComponent<AudioListener>();
+            ThirdPersonCameraRig rig = cameraObject.AddComponent<ThirdPersonCameraRig>();
+            rig.SetTarget(player);
+            SetObject(rig, "target", player);
+            SetObject(rig, "collisionMask", ~(1 << LayerMask.NameToLayer("Player")));
+            cameraObject.transform.position = player.position + new Vector3(0f, 2f, -4f);
+        }
+
+        private static void CreateMissionTriggers(MissionManager mission)
+        {
+            Trigger("Apartment Exit Objective", new Vector3(0f, 1f, 6.5f), new Vector3(3f, 2f, 1f), mission, "leave_home");
+            Trigger("Signal Zone Objective", new Vector3(0f, 1f, 18f), new Vector3(7f, 2f, 7f), mission, "reach_signal");
+        }
+
+        private static void Trigger(string name, Vector3 position, Vector3 size, MissionManager mission, string objective)
+        {
+            GameObject go = new GameObject(name);
+            go.transform.position = position;
+            BoxCollider box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = size;
+            MissionObjectiveTrigger trigger = go.AddComponent<MissionObjectiveTrigger>();
+            SetObject(trigger, "mission", mission);
+            SetString(trigger, "objectiveId", objective);
+        }
+
+        private static void CreateDiamond(DialogueSequence dialogue, MissionManager mission)
+        {
+            Material diamondMaterial = MakeMaterial("M_Diamond_Greybox", new Color(0.62f, 0.35f, 0.82f));
+            GameObject diamond = Capsule("Diamond Placeholder Character", null, new Vector3(1f, 1f, 27f),
+                new Vector3(0.55f, 1f, 0.45f), diamondMaterial);
+            diamond.name = "Diamond_NPC_Placeholder";
+            InteractableTarget target = diamond.AddComponent<InteractableTarget>();
+            SetObject(target, "dialogue", dialogue);
+            SetString(target, "prompt", "TALK TO DIAMOND");
+            SetString(target, "objectiveIdOnUse", "find_diamond");
+            SetBool(target, "oneShot", true);
+        }
+
+        private static void CreateSignalClue(MissionManager mission)
+        {
+            Material hidden = MakeMaterial("M_Signal_Clue_Hidden", new Color(0.02f, 0.05f, 0.07f));
+            Material glow = MakeMaterial("M_Signal_Clue_Revealed", new Color(0.1f, 0.8f, 1f), true);
+            GameObject clue = Sphere("Reactive Signal Clue", new Vector3(0f, 1.3f, 19f), 0.42f, hidden, true);
+            Renderer renderer = clue.GetComponent<Renderer>();
+            renderer.enabled = false;
+            SupercellReactiveObject reactive = clue.AddComponent<SupercellReactiveObject>();
+
+            GameObject marker = Sphere("Signal Clue Revealed Marker", new Vector3(0f, 2.2f, 19f), 0.18f, glow, false);
+            marker.SetActive(false);
+            SetObject(reactive, "revealedMarker", marker);
+
+            InteractableTarget target = clue.AddComponent<InteractableTarget>();
+            SetString(target, "prompt", "INVESTIGATE SIGNAL");
+            SetString(target, "objectiveIdOnUse", "investigate_signal");
+            SetBool(target, "oneShot", true);
+        }
+
+        private static void CreateCheckpoint(Transform player, MissionManager mission)
+        {
+            GameObject service = new GameObject("Checkpoint System");
+            CheckpointSystem checkpoint = service.AddComponent<CheckpointSystem>();
+            SetObject(checkpoint, "player", player);
+            SetObject(checkpoint, "mission", mission);
+            SetBool(checkpoint, "loadCheckpointOnStart", false);
+
+            GameObject trigger = new GameObject("Checkpoint — Street Entrance");
+            trigger.transform.position = new Vector3(0f, 1f, 9f);
+            BoxCollider box = trigger.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.size = new Vector3(5f, 2f, 3f);
+            CheckpointTrigger checkpointTrigger = trigger.AddComponent<CheckpointTrigger>();
+            SetObject(checkpointTrigger, "checkpointSystem", checkpoint);
+            SetObject(checkpointTrigger, "respawnPoint", trigger.transform);
+        }
+
+        private static void CreateGameplayUI(MissionManager mission)
+        {
+            GameObject eventSystem = new GameObject("EventSystem");
+            eventSystem.AddComponent<EventSystem>();
+            eventSystem.AddComponent<StandaloneInputModule>();
+
+            GameObject canvasObject = new GameObject("Gameplay Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvas = canvasObject.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            Text title = MakeText(canvasObject.transform, "Mission Title", "MISSION 01 — FIND DIAMOND", 25, TextAnchor.UpperLeft,
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(44f, -38f), new Vector2(620f, 45f));
+            Text objective = MakeText(canvasObject.transform, "Mission Objective", "Leave the apartment", 22, TextAnchor.UpperLeft,
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(44f, -82f), new Vector2(620f, 42f));
+            Text progress = MakeText(canvasObject.transform, "Mission Progress", "00 / 04", 18, TextAnchor.UpperLeft,
+                new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(44f, -122f), new Vector2(220f, 32f));
+
+            MissionHUD hud = canvasObject.AddComponent<MissionHUD>();
+            SetObject(hud, "mission", mission);
+            SetObject(hud, "missionTitleText", title);
+            SetObject(hud, "objectiveText", objective);
+            SetObject(hud, "progressText", progress);
+
+            CreateTouchControls(canvasObject.transform);
+
+            GameObject dialogueManagerObject = new GameObject("Dialogue Manager");
+            DialogueManager dialogueManager = dialogueManagerObject.AddComponent<DialogueManager>();
+            GameObject panel = new GameObject("Dialogue Panel", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+            panel.transform.SetParent(canvasObject.transform, false);
+            RectTransform panelRect = panel.GetComponent<RectTransform>();
+            panelRect.anchorMin = new Vector2(0.12f, 0.05f);
+            panelRect.anchorMax = new Vector2(0.88f, 0.32f);
+            panelRect.offsetMin = Vector2.zero;
+            panelRect.offsetMax = Vector2.zero;
+            Image panelImage = panel.GetComponent<Image>();
+            panelImage.color = new Color(0.025f, 0.04f, 0.07f, 0.9f);
+            CanvasGroup group = panel.GetComponent<CanvasGroup>();
+
+            Text speaker = MakeText(panel.transform, "Speaker", "DIAMOND", 24, TextAnchor.UpperLeft,
+                new Vector2(0.04f, 0.72f), new Vector2(0.96f, 0.98f), Vector2.zero, Vector2.zero);
+            Text line = MakeText(panel.transform, "Dialogue Text", "Dialogue appears here.", 26, TextAnchor.MiddleLeft,
+                new Vector2(0.04f, 0.2f), new Vector2(0.96f, 0.72f), Vector2.zero, Vector2.zero);
+            Text counter = MakeText(panel.transform, "Dialogue Counter", "01 / 05", 16, TextAnchor.LowerRight,
+                new Vector2(0.7f, 0.02f), new Vector2(0.96f, 0.2f), Vector2.zero, Vector2.zero);
+            Button continueButton = MakeButton(panel.transform, "Continue Button", "CONTINUE",
+                new Vector2(0.72f, 0.02f), new Vector2(0.96f, 0.2f));
+            continueButton.onClick.AddListener(() => dialogueManager.Advance());
+            DialogueUI dialogueUI = panel.AddComponent<DialogueUI>();
+            SetObject(dialogueUI, "dialogue", dialogueManager);
+            SetObject(dialogueUI, "panel", group);
+            SetObject(dialogueUI, "speakerText", speaker);
+            SetObject(dialogueUI, "dialogueText", line);
+            SetObject(dialogueUI, "counterText", counter);
+            SetObject(dialogueUI, "subtitleBackground", panelImage);
+        }
+
+        private static void CreateTouchControls(Transform parent)
+        {
+            GameObject joystick = MakeImage(parent, "Movement Joystick", new Vector2(0f, 0f), new Vector2(0f, 0f),
+                new Vector2(170f, 170f), new Vector2(140f, 140f), new Color(0.1f, 0.2f, 0.3f, 0.45f));
+            Image joystickImage = joystick.GetComponent<Image>();
+            GameObject handle = MakeImage(joystick.transform, "Joystick Handle", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f),
+                Vector2.zero, new Vector2(58f, 58f), new Color(0.2f, 0.75f, 1f, 0.75f));
+            VirtualJoystick virtualJoystick = joystick.AddComponent<VirtualJoystick>();
+            SetObject(virtualJoystick, "background", joystick.GetComponent<RectTransform>());
+            SetObject(virtualJoystick, "handle", handle.GetComponent<RectTransform>());
+
+            GameObject look = MakeImage(parent, "Camera Look Surface", new Vector2(0.5f, 0f), new Vector2(1f, 1f),
+                Vector2.zero, Vector2.zero, new Color(1f, 1f, 1f, 0.01f));
+            MobileLookPad lookPad = look.AddComponent<MobileLookPad>();
+
+            MakeAction(parent, "JUMP", MobileActionButton.ActionType.Jump, new Vector2(1f, 0f), new Vector2(-150f, 170f));
+            MakeAction(parent, "PULSE", MobileActionButton.ActionType.Ability, new Vector2(1f, 0f), new Vector2(-280f, 115f));
+            MakeAction(parent, "SPRINT", MobileActionButton.ActionType.Sprint, new Vector2(0f, 0f), new Vector2(350f, 120f));
+            MakeAction(parent, "INTERACT", MobileActionButton.ActionType.Interact, new Vector2(1f, 0f), new Vector2(-150f, 320f));
+        }
+
+        private static void MakeAction(Transform parent, string label, MobileActionButton.ActionType action,
+            Vector2 anchor, Vector2 position)
+        {
+            GameObject buttonObject = MakeImage(parent, label + " Button", anchor, anchor, position, new Vector2(112f, 112f),
+                new Color(0.08f, 0.18f, 0.28f, 0.75f));
+            Text text = MakeText(buttonObject.transform, "Label", label, 16, TextAnchor.MiddleCenter,
+                Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            MobileActionButton actionButton = buttonObject.AddComponent<MobileActionButton>();
+            SerializedObject so = new SerializedObject(actionButton);
+            so.FindProperty("actionType").enumValueIndex = (int)action;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static GameObject MakeImage(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax,
+            Vector2 position, Vector2 size, Color color)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.anchoredPosition = position;
+            if (size != Vector2.zero) rect.sizeDelta = size;
+            go.GetComponent<Image>().color = color;
+            return go;
+        }
+
+        private static Text MakeText(Transform parent, string name, string value, int fontSize, TextAnchor alignment,
+            Vector2 anchorMin, Vector2 anchorMax, Vector2 position, Vector2 size)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Text));
+            go.transform.SetParent(parent, false);
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            Text text = go.GetComponent<Text>();
+            text.text = value;
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = fontSize;
+            text.color = Color.white;
+            text.alignment = alignment;
+            text.raycastTarget = false;
+            return text;
+        }
+
+        private static Button MakeButton(Transform parent, string name, string label, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            RectTransform rect = go.GetComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = new Vector2(-12f, 4f);
+            rect.offsetMax = new Vector2(12f, -4f);
+            go.GetComponent<Image>().color = new Color(0.05f, 0.45f, 0.68f, 0.95f);
+            Button button = go.GetComponent<Button>();
+            MakeText(go.transform, "Button Label", label, 17, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            return button;
+        }
+
+        private static GameObject Cube(string name, Vector3 position, Vector3 scale, Material material)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.position = position;
+            go.transform.localScale = scale;
+            go.GetComponent<Renderer>().sharedMaterial = material;
+            return go;
+        }
+
+        private static GameObject Sphere(string name, Vector3 position, float scale, Material material, bool collider)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            go.name = name;
+            go.transform.position = position;
+            go.transform.localScale = Vector3.one * scale;
+            go.GetComponent<Renderer>().sharedMaterial = material;
+            if (!collider) Object.DestroyImmediate(go.GetComponent<Collider>());
+            return go;
+        }
+
+        private static GameObject Capsule(string name, Transform parent, Vector3 position, Vector3 scale, Material material)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            go.name = name;
+            if (parent != null) go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            go.transform.localScale = scale;
+            go.GetComponent<Renderer>().sharedMaterial = material;
+            return go;
+        }
+
+        private static Material MakeMaterial(string name, Color color, bool emission = false)
+        {
+            Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            Material material = new Material(shader) { name = name, color = color };
+            if (emission && material.HasProperty("_EmissionColor"))
+            {
+                material.EnableKeyword("_EMISSION");
+                material.SetColor("_EmissionColor", color * 1.8f);
+            }
+            string folder = "Assets/GameData/Materials";
+            EnsureFolder("Assets/GameData", "Materials");
+            string assetPath = folder + "/" + name + ".mat";
+            Material existing = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
+            if (existing != null)
+            {
+                EditorUtility.CopySerialized(material, existing);
+                Object.DestroyImmediate(material);
+                return existing;
+            }
+            AssetDatabase.CreateAsset(material, assetPath);
+            return material;
+        }
+
+        private static void SetObject(Object target, string property, Object value)
+        {
+            SerializedObject so = new SerializedObject(target);
+            SerializedProperty p = so.FindProperty(property);
+            if (p != null) { p.objectReferenceValue = value; so.ApplyModifiedPropertiesWithoutUndo(); }
+        }
+
+        private static void SetString(Object target, string property, string value)
+        {
+            SerializedObject so = new SerializedObject(target);
+            SerializedProperty p = so.FindProperty(property);
+            if (p != null) { p.stringValue = value; so.ApplyModifiedPropertiesWithoutUndo(); }
+        }
+
+        private static void SetBool(Object target, string property, bool value)
+        {
+            SerializedObject so = new SerializedObject(target);
+            SerializedProperty p = so.FindProperty(property);
+            if (p != null) { p.boolValue = value; so.ApplyModifiedPropertiesWithoutUndo(); }
+        }
+
+        private static void SetFloat(Object target, string property, float value)
+        {
+            SerializedObject so = new SerializedObject(target);
+            SerializedProperty p = so.FindProperty(property);
+            if (p != null) { p.floatValue = value; so.ApplyModifiedPropertiesWithoutUndo(); }
+        }
+    }
+}
+#endif

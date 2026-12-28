@@ -97,6 +97,11 @@ namespace GilesTech.Supercell.EditorTools
                 errors.Add("DialogueContinueButton is missing.");
             if (Object.FindObjectOfType<MissionCompletionContinueButton>(true) == null)
                 errors.Add("MissionCompletionContinueButton is missing.");
+            if (Object.FindObjectOfType<GameMenuController>(true) == null)
+                errors.Add("GameMenuController is missing.");
+            GameMenuActionButton[] menuButtons = Object.FindObjectsOfType<GameMenuActionButton>(true);
+            if (menuButtons.Length < 3)
+                errors.Add("Pause, resume and restart menu action buttons are not all present.");
             if (Object.FindObjectOfType<MissionHUD>(true) == null)
                 errors.Add("MissionHUD is missing.");
             if (Object.FindObjectOfType<InteractionPromptUI>(true) == null)

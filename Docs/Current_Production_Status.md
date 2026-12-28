@@ -297,3 +297,7 @@ The repository still is not a complete Unity project. The builder source has not
 - Expanded the Android profiling plan with measured Vulkan/OpenGLES3 comparisons, ARM64/IL2CPP build guidance, per-device Graphics Jobs testing, texture-compression checks, GPU profiling and thermal validation.
 - Added explicit guidance to profile Development Builds on the lowest supported physical device and to change one graphics variable at a time.
 - These changes are source/documentation only. The art pass has not been rebuilt in Unity, the updated meshes have not been visually inspected, and no Android performance measurements or APK are available yet.
+
+
+- Strengthened the Calder art-pass validator to report mesh-group, vertex, triangle and signage totals, and to check merged submeshes, mesh bounds and 32-bit index requirements. Warnings are reported separately from structural errors.
+- The validator itself remains unexecuted in Unity; these checks have not yet been observed against an Editor-generated scene.

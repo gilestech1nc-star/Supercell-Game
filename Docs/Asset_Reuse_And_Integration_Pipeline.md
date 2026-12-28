@@ -139,3 +139,8 @@ The Unity Editor command **Tools → SUPERCELL → Prepare Asset Staging Folders
 - MPFB can generate parametric human meshes and create rigs inside Blender. Its add-on source is GPL-3.0-or-later; the MakeHuman project's core graphical assets are documented as CC0. Keep software-code licensing separate from exported art and separately downloaded asset-pack licences.
 - The intended workflow is to generate base meshes, then create original Emerson and Diamond identities through custom facial features, hair, clothing, materials, proportions, and authored animation. Do not ship generic default characters as the final cast.
 - Blender 4.2 or newer is required for MPFB 2.x according to its project documentation.
+
+
+## Character workflow reference
+
+The detailed MPFB process for generating original character foundations, preserving licence records, exporting to Unity Humanoid and validating performance is documented in `Docs/MPFB_Character_Generation_Workflow.md`. MPFB is a tool, not a finished character pack; final cast appearance and acting remain original production work.

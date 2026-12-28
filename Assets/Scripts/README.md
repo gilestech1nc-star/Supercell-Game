@@ -4,10 +4,10 @@ This folder contains the Unity C# runtime foundations for the project.
 
 Runtime modules:
 - Audio: offline music, ambience and one-shot SFX routing
-- Core: game bootstrap, scene flow and service ownership
+- Core: persistent asynchronous scene transitions and loading overlay
 - Player: third-person movement, camera and ability state
 - Input: mobile input abstraction and virtual controls with multi-touch pointer ownership
-- UI: main menu, HUD, pause, settings, audio channel sliders, camera sensitivity and reduced screen-shake controls
+- UI: main menu, HUD, pause, settings, audio channel sliders, camera sensitivity and reduced screen-shake controls; menu scene changes can use the Core transition controller
 - Gameplay: mission objectives, checkpoints and interactions
 - Dialogue: conversation data and presentation
 - Save: versioned local save data

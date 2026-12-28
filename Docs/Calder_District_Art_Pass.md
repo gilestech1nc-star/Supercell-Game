@@ -41,3 +41,8 @@ This is source-level Editor tooling. It has been committed but has not yet been 
 - Combined-mesh index format is now selected from the sum of the actual source mesh vertex counts, rather than an estimated fixed count per instance. This avoids an incorrect 16-bit/32-bit decision when batches contain different mesh types.
 - Street-tree canopy spheres now convert the requested world-space diameter to Unity's built-in sphere scale correctly. This prevents each canopy element from being twice the intended diameter.
 - These are source-level corrections only. Rebuild the art pass in Unity and inspect canopy scale, mesh bounds and the complete route before approving the scene.
+
+
+## Validator coverage update
+
+The art-pass validator now reports combined mesh group, vertex, triangle and sign-label totals. It also checks merged submesh expectations, negligible mesh bounds and the requirement for 32-bit indices when a combined mesh exceeds the 16-bit vertex range. Warnings are distinct from structural errors; passing the validator still does not replace visual review or device profiling.

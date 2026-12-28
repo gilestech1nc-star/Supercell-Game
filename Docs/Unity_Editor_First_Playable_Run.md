@@ -9,7 +9,8 @@ The repository now includes an Editor automation tool that creates a first greyb
 - Diamond's placeholder character and an authored five-line dialogue asset.
 - A hidden signal receiver that reveals an interactable marker after a pulse.
 - Checkpoint service and a street checkpoint.
-- A mission HUD, live interaction prompt, subtitle panel, EventSystem, virtual joystick, camera look surface and action buttons.
+- A mission HUD, live interaction prompt, pulse-charge HUD, mission-completion panel, subtitle panel, EventSystem, virtual joystick, camera look surface and action buttons.
+- A one-use Supercell charge cache that restores pulse energy after it has been spent.
 - Basic scene lighting, fog and placeholder materials.
 
 This is a greybox intended to prove the core loop and scene wiring. It is not final art, final animation, a finished level or a release-ready mobile build.
@@ -47,6 +48,8 @@ The GitHub repository is a source-and-documentation repository, not yet a comple
 4. Advance through the opening dialogue.
 5. Use the pulse ability near the hidden signal receiver.
 6. Approach the revealed cyan marker and investigate it.
+7. Pass through the cyan charge cache after spending pulse energy to restore charge.
+8. Complete the mission and dismiss the completion panel.
 
 The generated touch UI uses Unity's EventSystem and StandaloneInputModule. Confirm the project's active input handling supports the legacy UI input module. If using Input System only, install/configure the matching UI input module and update the generated EventSystem accordingly.
 
@@ -69,6 +72,9 @@ The generated touch UI uses Unity's EventSystem and StandaloneInputModule. Confi
 - [ ] Joystick, look pad and action buttons respond.
 - [ ] Mission objectives advance in order.
 - [ ] The interaction prompt appears only when a valid target is aimed at and clears when no target is available.
+- [ ] Pulse charge HUD reflects charge changes and readiness.
+- [ ] Charge cache restores spent pulse charge once and does not disappear when the charge is already full.
+- [ ] Mission completion panel appears once and can be dismissed.
 - [ ] Diamond dialogue opens, advances and closes.
 - [ ] Pulse reveals the signal marker.
 - [ ] The signal marker is only interactable after reveal and when its objective is active.

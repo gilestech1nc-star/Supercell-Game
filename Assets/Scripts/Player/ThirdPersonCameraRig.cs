@@ -111,7 +111,8 @@ namespace GilesTech.Supercell.Player
             }
 
             float blend = 1f - Mathf.Exp(-followSharpness * Time.deltaTime);
-            desiredPosition += rotation * GetScreenShakeOffset();\n            transform.position = Vector3.Lerp(transform.position, desiredPosition, blend);
+            desiredPosition += rotation * GetScreenShakeOffset();
+            transform.position = Vector3.Lerp(transform.position, desiredPosition, blend);
             transform.rotation = Quaternion.Slerp(transform.rotation, rotation, blend);
         }
 

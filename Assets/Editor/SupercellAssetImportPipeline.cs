@@ -314,8 +314,24 @@ namespace GilesTech.Supercell.EditorTools
                 Check(avatarValid, name + " has a valid Humanoid Avatar.", ref errors);
                 Check(prefab != null, name + " prefab exists.", ref errors);
                 if (prefab != null)
-                    Check(prefab.GetComponentInChildren<Animator>() != null,
-                        name + " prefab contains an Animator.", ref errors);
+                {
+                    Animator animator = prefab.GetComponentInChildren<Animator>(true);
+                    Check(animator != null, name + " prefab contains an Animator.", ref errors);
+                    if (animator != null)
+                    {
+                        Check(animator.avatar != null && animator.avatar.isHuman,
+                            name + " prefab Animator has a Humanoid Avatar.", ref errors);
+                        Check(animator.runtimeAnimatorController != null,
+                            name + " prefab has a generated Animator Controller.", ref errors);
+                    }
+                    Check(prefab.GetComponent<DialogueAnimationCue>() != null,
+                        name + " prefab has dialogue animation cues.", ref errors);
+                }
+
+                bool hasTalkClip = model != null && AssetDatabase.LoadAllAssetsAtPath(modelPath)
+                    .OfType<AnimationClip>().Any(clip =>
+                        clip.name.IndexOf("Talk", StringComparison.OrdinalIgnoreCase) >= 0);
+                Check(hasTalkClip, name + " imported a Talk animation clip.", ref errors);
             }
 
             string result = errors == 0

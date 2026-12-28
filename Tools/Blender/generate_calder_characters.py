@@ -71,7 +71,6 @@ def create_character_actions(rig):
                     pb.rotation_euler = rotation
                     pb.keyframe_insert(data_path="rotation_euler", frame=frame, group=bone_name)
         act.use_fake_user = True
-        act.frame_range = (frames[0], frames[-1])
         return act
 
     action("Idle", [1, 30, 60], {

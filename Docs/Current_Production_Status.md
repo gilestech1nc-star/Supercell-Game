@@ -155,3 +155,13 @@ The repository still is not a complete Unity project. The builder source has not
 - The Calder validator now checks that each pulse-reactive pylon has a collider, because the pulse system discovers receivers through physics overlap queries.
 - The pylon visual component now restores its original emission appearance after each pulse response.
 - Remaining checks: confirm URP shader emission behaviour, trigger repeated pulses, and verify that all three pylons respond in Unity Play Mode.
+
+
+## Pulse-responsive environmental barrier
+
+- Added `DestructibleEnvironmentProp`, a two-state environmental puzzle prop implementing the existing Supercell pulse receiver interface.
+- The generated Calder greybox now includes a barrier that changes from intact to damaged after two pulse interactions; its blocking collider is disabled after the state change.
+- Added an Editor validator check for the barrier and its component.
+- Added `Docs/Environmental_Destruction_And_Reactive_Props.md` with Inspector setup, mobile visual guidance and acceptance checks.
+- This is a controlled two-state interaction, not a full physics fracture system. Debris, persistent damage saves and final art remain future work.
+- The builder and validator changes have not been executed in Unity; compile and Play Mode checks remain mandatory.

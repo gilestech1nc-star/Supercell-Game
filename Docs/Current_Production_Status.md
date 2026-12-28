@@ -239,3 +239,13 @@ The repository still is not a complete Unity project. The builder source has not
 - Added `Docs/Main_Menu_Validation_And_Playability_Gate.md` with the save/continue acceptance test and the complete first playable Android sign-off checklist.
 - Source-level review confirms the Continue button and CheckpointSystem use the same `supercell.slot_01.has_checkpoint` PlayerPrefs key. Continue still requires a real checkpoint save before it becomes active.
 - Neither the builder nor validator has been run in Unity. A clean compile, validator pass, full Play Mode mission run and physical Android test are still required before calling the game playable.
+
+
+## Calder district environment art pass
+
+- Added `Assets/Editor/CalderDistrictArtPass.cs`, available from **Tools → SUPERCELL → Build Calder District Art Pass** after the base Calder scene is generated.
+- The art pass adds layered residential facade detailing, recessed window panels, balcony rails, roof parapets and service equipment, a local kiosk/shopfront, transit shelter glazing and signs, planters, street trees, benches, bins, street lighting, overhead utility lines, curbs and road markings.
+- Decorative geometry is combined into shared-material mesh groups, and the art materials are created as persistent Unity assets under `Assets/Art/Materials/Calder`.
+- Added `Assets/Editor/CalderDistrictArtPassValidator.cs` and `Docs/Calder_District_Art_Pass.md` for structure checks and the build/review sequence.
+- Corrected facade detail elevations and road marking placement during source review; signage objects are parented under the generated art-pass root so rebuilding removes only that art pass.
+- This is a procedural environment-detail pass, not final authored PBR art. The Editor script has not been executed or compiled in Unity. Scene inspection, lighting review, camera clearance, Android profiling and final asset replacement remain required.

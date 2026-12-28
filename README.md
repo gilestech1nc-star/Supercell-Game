@@ -206,3 +206,6 @@ Added a procedural district art pass for residential facade details, balconies, 
 
 - Resonance Memory Echo now has an authored reveal animation with configurable scale-in, gentle float and rotation, plus optional reveal audio.
 - Fixed a stale variable reference in PlayerAnimatorDriver's sprint animation state. Unity compilation and Play Mode validation remain outstanding.
+
+
+- Calder scene validation now reports a warning when the player animation driver has no assigned Animator. This is expected until the original character rig and Animator Controller are imported; the validator makes that remaining work visible.

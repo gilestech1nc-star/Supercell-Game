@@ -19,7 +19,7 @@ namespace GilesTech.Supercell.EditorTools
         [MenuItem("Tools/SUPERCELL/Build Main Menu")]
         public static void Build()
         {
-            if (!EditorUtility.DisplayDialog("Build SUPERCELL Main Menu", "Create or replace the generated MainMenu scene?", "Build", "Cancel")) return;
+            if (!Application.isBatchMode && !EditorUtility.DisplayDialog("Build SUPERCELL Main Menu", "Create or replace the generated MainMenu scene?", "Build", "Cancel")) return;
             EnsureFolder("Assets", "Scenes");
             EnsureFolder("Assets/Art", "Branding");
             EnsureFolder("Assets/Art/Branding", "Generated");
@@ -149,7 +149,7 @@ namespace GilesTech.Supercell.EditorTools
             AssetDatabase.Refresh();
             EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             Selection.activeObject = AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath);
-            EditorUtility.DisplayDialog("Main Menu Created", "Add MainMenu and Calder_Vertical_Slice to Build Profiles, with MainMenu first. Then test the buttons in Play Mode.", "OK");
+            if (!Application.isBatchMode) EditorUtility.DisplayDialog("Main Menu Created", "Add MainMenu and Calder_Vertical_Slice to Build Profiles, with MainMenu first. Then test the buttons in Play Mode.", "OK");
         }
 
         private static void CreateBackground()

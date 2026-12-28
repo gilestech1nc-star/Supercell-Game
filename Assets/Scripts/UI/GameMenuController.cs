@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Supercell.Core;
 
 namespace Supercell.UI
 {
@@ -15,6 +16,7 @@ namespace Supercell.UI
         [Header("Scene Flow")]
         [SerializeField] private string gameplaySceneName = "Calder_Prototype";
         [SerializeField] private string mainMenuSceneName = "MainMenu";
+        [SerializeField] private SceneTransitionController sceneTransition;
 
         [Header("Optional Settings Controls")]
         [SerializeField] private Slider masterVolumeSlider;
@@ -64,7 +66,7 @@ namespace Supercell.UI
         {
             SetPaused(false);
             if (!string.IsNullOrWhiteSpace(gameplaySceneName))
-                SceneManager.LoadScene(gameplaySceneName);
+                LoadScene(gameplaySceneName);
             else
                 Debug.LogError("Gameplay scene name has not been configured.", this);
         }
@@ -92,7 +94,7 @@ namespace Supercell.UI
         {
             SetPaused(false);
             if (!string.IsNullOrWhiteSpace(mainMenuSceneName))
-                SceneManager.LoadScene(mainMenuSceneName);
+                LoadScene(mainMenuSceneName);
         }
 
         public void SetMasterVolume(float value)
@@ -126,6 +128,16 @@ namespace Supercell.UI
         {
             SetPaused(false);
             Application.Quit();
+        }
+
+        private void LoadScene(string sceneName)
+        {
+            SceneTransitionController transition = sceneTransition != null
+                ? sceneTransition
+                : SceneTransitionController.Instance;
+
+            if (transition == null || !transition.LoadScene(sceneName))
+                SceneManager.LoadScene(sceneName);
         }
 
         private void SetPaused(bool paused)

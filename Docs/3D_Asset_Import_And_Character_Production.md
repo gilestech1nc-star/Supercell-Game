@@ -47,3 +47,19 @@ After importing:
 ## Limitations
 
 This workflow generates source FBX files only when run in Blender and imports them only when run in Unity. GitHub commits of scripts do not mean the FBX files have been generated, imported, compiled or tested. The Android build must be made and installed locally before it can be marked verified.
+
+## Committed static environment models
+
+Six original OBJ props are already committed and can be imported directly by Unity from `Assets/ThirdParty/Environment/StreetProps/`:
+
+- `Calder_Kiosk_07.obj`
+- `Calder_Transit_Bench.obj`
+- `Calder_Streetlight.obj`
+- `Calder_Planter.obj`
+- `Calder_Rooftop_AC.obj`
+- `Calder_Water_Tank.obj`
+- Shared material library: `Calder_Props.mtl`
+
+These are original Giles Tech low-poly starter props, not third-party downloads. They are ready for Unity's OBJ importer, but still require visual inspection, material verification, pivot/scale review and scene placement. The Blender generator also exports FBX variants; do not import duplicate FBX and OBJ copies with the same names unless intentionally comparing them.
+
+After Unity imports the OBJ files, run **Tools → SUPERCELL → Import And Configure Staged Assets**, **Build Environment Prop Prefabs**, and **Validate Environment Prop Imports**.

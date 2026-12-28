@@ -35,3 +35,10 @@ The charge event updates the numeric value when the ability is used or charge is
 - Blend back into locomotion without snapping.
 - Use root motion only after validating it with the CharacterController.
 - Test animation readability at actual phone resolution and frame rate.
+
+
+## Phase Dash movement integration review
+
+Phase Dash now exposes a temporary horizontal dash velocity from ResonanceCombatController, and ThirdPersonPlayerController applies that velocity during its normal movement step. This keeps the player's CharacterController.Move call centralised instead of issuing a second movement call from the ability component in the same frame.
+
+Unity validation still needs to confirm dash distance across frame rates, collision response near walls, interaction with slopes/steps, and animation timing. The dash remains a short fictional traversal ability; the player controller continues to own gravity and vertical movement.

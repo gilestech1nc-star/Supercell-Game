@@ -9,7 +9,7 @@ The repository now includes an Editor automation tool that creates a first greyb
 - Diamond's placeholder character and an authored five-line dialogue asset.
 - A hidden signal receiver that reveals an interactable marker after a pulse.
 - Checkpoint service and a street checkpoint.
-- A mission HUD, subtitle panel, EventSystem, virtual joystick, camera look surface and action buttons.
+- A mission HUD, live interaction prompt, subtitle panel, EventSystem, virtual joystick, camera look surface and action buttons.
 - Basic scene lighting, fog and placeholder materials.
 
 This is a greybox intended to prove the core loop and scene wiring. It is not final art, final animation, a finished level or a release-ready mobile build.
@@ -68,6 +68,7 @@ The generated touch UI uses Unity's EventSystem and StandaloneInputModule. Confi
 - [ ] Player moves and camera follows.
 - [ ] Joystick, look pad and action buttons respond.
 - [ ] Mission objectives advance in order.
+- [ ] The interaction prompt appears only when a valid target is aimed at and clears when no target is available.
 - [ ] Diamond dialogue opens, advances and closes.
 - [ ] Pulse reveals the signal marker.
 - [ ] The signal marker is only interactable after reveal and when its objective is active.

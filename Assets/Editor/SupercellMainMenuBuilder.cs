@@ -139,6 +139,10 @@ namespace GilesTech.Supercell.EditorTools
             Text location = MakeText("CALDER  /  2038", safe.transform, 15, new Color(0.35f, 0.53f, 0.65f), FontStyle.Normal, TextAnchor.MiddleRight);
             SetRect(location.rectTransform, new Vector2(0.72f, 0.015f), new Vector2(0.98f, 0.07f));
 
+            Text profileBadge = MakeText("PLAYER  /  GUEST PLAYER  /  OFFLINE", safe.transform, 15, new Color(0.58f, 0.78f, 0.88f), FontStyle.Bold, TextAnchor.MiddleRight);
+            SetRect(profileBadge.rectTransform, new Vector2(0.52f, 0.91f), new Vector2(0.98f, 0.97f));
+            profileBadge.gameObject.AddComponent<LocalPlayerProfileBadge>();
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();

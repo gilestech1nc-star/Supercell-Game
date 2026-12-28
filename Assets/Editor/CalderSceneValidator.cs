@@ -93,6 +93,10 @@ namespace GilesTech.Supercell.EditorTools
                 errors.Add("DialogueManager is missing.");
             if (Object.FindObjectOfType<DialogueUI>(true) == null)
                 errors.Add("DialogueUI is missing.");
+            if (Object.FindObjectOfType<DialogueContinueButton>(true) == null)
+                errors.Add("DialogueContinueButton is missing.");
+            if (Object.FindObjectOfType<MissionCompletionContinueButton>(true) == null)
+                errors.Add("MissionCompletionContinueButton is missing.");
             if (Object.FindObjectOfType<MissionHUD>(true) == null)
                 errors.Add("MissionHUD is missing.");
             if (Object.FindObjectOfType<InteractionPromptUI>(true) == null)

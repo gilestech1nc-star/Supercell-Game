@@ -288,3 +288,12 @@ The repository still is not a complete Unity project. The builder source has not
 - Added `Docs/MPFB_Character_Generation_Workflow.md` with the Blender/MPFB setup, licence separation, original character customisation, export, Unity Humanoid validation, animation integration and Android acceptance checklist.
 - The initial asset shortlist was corrected to remove stale candidate rows and now distinguishes the modular facade listing from the original creator/source verification step.
 - No MPFB installation or character generation has occurred yet. Emerson and Diamond remain unbuilt final assets.
+
+
+## Calder art-pass and Android profiling source review
+
+- Corrected the Calder art-pass combined-mesh index-format decision to use the sum of actual source mesh vertex counts, rather than an estimated fixed count per mesh instance.
+- Corrected tree-canopy sphere scaling so the requested world-space diameter matches Unity's built-in sphere dimensions.
+- Expanded the Android profiling plan with measured Vulkan/OpenGLES3 comparisons, ARM64/IL2CPP build guidance, per-device Graphics Jobs testing, texture-compression checks, GPU profiling and thermal validation.
+- Added explicit guidance to profile Development Builds on the lowest supported physical device and to change one graphics variable at a time.
+- These changes are source/documentation only. The art pass has not been rebuilt in Unity, the updated meshes have not been visually inspected, and no Android performance measurements or APK are available yet.

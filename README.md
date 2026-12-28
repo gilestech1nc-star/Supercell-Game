@@ -173,3 +173,6 @@ Added a procedural district art pass for residential facade details, balconies, 
 - See `Docs/Initial_Free_Asset_Shortlist.md` for candidate CC0 environment/prop packs, a character foundation source and a Foley candidate. Candidate links are not proof of import or final approval; each exact asset needs licence and quality review.
 - Added `Assets/Editor/SupercellAssetStagingSetup.cs`, which creates organised third-party asset staging folders and intake README files from **Tools → SUPERCELL → Prepare Asset Staging Folders**.
 - Added `Assets/Editor/SupercellThirdPartyAssetAudit.cs` to inventory imported content and generate a technical screening report.
+
+
+- `Docs/MPFB_Character_Generation_Workflow.md` — open-source MPFB workflow for creating and rigging original Emerson and Diamond character foundations, exporting to Unity and validating Android performance.

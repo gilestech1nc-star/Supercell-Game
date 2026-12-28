@@ -52,6 +52,9 @@ namespace GilesTech.Supercell.EditorTools
                 Check(serialized.FindProperty("subtitlesToggle")?.objectReferenceValue != null, "Subtitles toggle is assigned.", ref errors);
             }
 
+            LocalPlayerProfileBadge profileBadge = Object.FindObjectOfType<LocalPlayerProfileBadge>(true);
+            Check(profileBadge != null, "Offline guest profile badge exists in the main menu.", ref errors);
+
             CheckButton("NEW GAME Button", true, ref errors);
             CheckButton("SETTINGS Button", true, ref errors);
             CheckButton("QUIT GAME Button", true, ref errors);

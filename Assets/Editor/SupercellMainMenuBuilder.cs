@@ -92,6 +92,12 @@ namespace GilesTech.Supercell.EditorTools
             fillRect.offsetMin = Vector2.zero; fillRect.offsetMax = Vector2.zero;
             fill.GetComponent<Image>().color = new Color(0.1f, 0.72f, 0.9f);
             slider.fillRect = fillRect;
+            GameObject handle = MakeObject("Handle", sliderGo.transform, typeof(Image));
+            RectTransform handleRect = handle.GetComponent<RectTransform>();
+            handleRect.sizeDelta = new Vector2(28f, 28f);
+            handle.GetComponent<Image>().color = new Color(0.88f, 0.96f, 1f);
+            slider.handleRect = handleRect;
+            slider.targetGraphic = handle.GetComponent<Image>();
             slider.direction = Slider.Direction.LeftToRight;
 
             Text subLabel = MakeText("SUBTITLES", settingsPanel.transform, 20, new Color(0.7f, 0.83f, 0.9f), FontStyle.Bold, TextAnchor.MiddleLeft);

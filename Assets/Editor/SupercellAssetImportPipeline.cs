@@ -25,7 +25,7 @@ namespace GilesTech.Supercell.EditorTools
         {
             if (!AssetDatabase.IsValidFolder("Assets/ThirdParty"))
             {
-                EditorUtility.DisplayDialog("SUPERCELL Asset Import",
+                if (!Application.isBatchMode) EditorUtility.DisplayDialog("SUPERCELL Asset Import",
                     "Run Tools > SUPERCELL > Prepare Asset Staging Folders first.", "OK");
                 return;
             }
@@ -104,7 +104,7 @@ namespace GilesTech.Supercell.EditorTools
             if (built < 9) summary += "\nPlace all nine roster FBX files in " + CharacterFolder + " and rerun import.";
             summary += "\nThe Blender generator supplies blocking Idle/Walk/Run/Jump/Pulse/Talk clips; this step builds a locomotion Blend Tree and Jump/Pulse trigger states when those clips are imported.";
             Debug.Log("[SUPERCELL] " + summary);
-            EditorUtility.DisplayDialog("SUPERCELL Character Prefabs", summary, "OK");
+            if (!Application.isBatchMode) EditorUtility.DisplayDialog("SUPERCELL Character Prefabs", summary, "OK");
         }
 
         private static int BuildCharacterPrefab(string characterName)
@@ -263,7 +263,7 @@ namespace GilesTech.Supercell.EditorTools
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[SUPERCELL] Environment prop prefabs created: " + built);
-            EditorUtility.DisplayDialog("SUPERCELL Environment Prefabs",
+            if (!Application.isBatchMode) EditorUtility.DisplayDialog("SUPERCELL Environment Prefabs",
                 "Created " + built + " environment prop prefab(s) from imported models in " +
                 sourceFolder + ". Inspect materials, scale, colliders and pivots before scene placement.",
                 "OK");
@@ -296,7 +296,7 @@ namespace GilesTech.Supercell.EditorTools
                 ? "Environment model imports and prefabs passed structural checks. Visual and Android profiling remain required."
                 : errors + " issue(s) found. Import the OBJ/FBX models and rebuild environment prefabs.";
             Debug.Log("[SUPERCELL] " + result);
-            EditorUtility.DisplayDialog("SUPERCELL Environment Import Validation", result, "OK");
+            if (!Application.isBatchMode) EditorUtility.DisplayDialog("SUPERCELL Environment Import Validation", result, "OK");
         }
 
         [MenuItem("Tools/SUPERCELL/Validate Character Imports")]
@@ -339,7 +339,7 @@ namespace GilesTech.Supercell.EditorTools
                 ? "All nine roster character imports and prefabs passed structural checks. Animation and visual review are still required."
                 : errors + " issue(s) found. Review the Console and import settings.";
             Debug.Log("[SUPERCELL] " + result);
-            EditorUtility.DisplayDialog("SUPERCELL Character Import Validation", result, "OK");
+            if (!Application.isBatchMode) EditorUtility.DisplayDialog("SUPERCELL Character Import Validation", result, "OK");
         }
 
         private static void EnsureFolder(string parent, string child)

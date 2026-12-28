@@ -63,7 +63,7 @@ The Blender artifact is generated output, not a Unity build. The Unity cloud wor
 
 ## Next engineering gate
 
-1. Open the repository as a Unity 6.7.12f1 project and let Unity resolve packages.
+1. Open the repository as a Unity Editor 6000.6.12f1 project and let Unity resolve packages.
 2. Resolve every C# compiler error before generating scenes.
 3. Import the generated Blender artifact and validate the character/prop prefabs.
 4. Generate and inspect the Main Menu and Calder vertical-slice scenes.

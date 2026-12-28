@@ -1,0 +1,52 @@
+name: Generate SUPERCELL Blender Assets
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "Tools/Blender/generate_calder_characters.py"
+      - ".github/workflows/generate-blender-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-assets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout production source
+        uses: actions/checkout@v4
+
+      - name: Download official Blender 4.2.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz \
+            --output /tmp/blender.tar.xz
+          mkdir -p /opt/blender
+          tar -xf /tmp/blender.tar.xz -C /opt/blender
+          BLENDER_BIN="$(find /opt/blender -type f -name blender -perm -111 | head -n 1)"
+          test -x "$BLENDER_BIN"
+          "$BLENDER_BIN" --version
+          echo "BLENDER_BIN=$BLENDER_BIN" >> "$GITHUB_ENV"
+
+      - name: Generate rigged characters and Calder prop FBX
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$BLENDER_BIN" --background --python Tools/Blender/generate_calder_characters.py
+          test -s "$HOME/SUPERCELL_Character_Exports/Emerson.fbx"
+          test -s "$HOME/SUPERCELL_Character_Exports/Diamond.fbx"
+          ls -lh "$HOME/SUPERCELL_Character_Exports"
+
+      - name: Upload generated 3D source assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: supercell-blender-assets
+          path: /home/runner/SUPERCELL_Character_Exports/
+          if-no-files-found: error
+          retention-days: 14

@@ -27,6 +27,11 @@ namespace Supercell.UI
         [SerializeField, Min(0f)] private float fadeOutDuration = 0.4f;
         [SerializeField] private bool playOnEnable = true;
 
+        [Header("Studio bumper timing")]
+        [SerializeField, Min(0.1f)] private float studioRevealDuration = 0.45f;
+        [SerializeField, Min(0f)] private float studioHoldDuration = 0.55f;
+        [SerializeField, Min(0.1f)] private float studioFadeOutDuration = 0.35f;
+
         private Coroutine sequence;
         private Vector3 logoBaseScale;
 
@@ -84,6 +89,14 @@ namespace Supercell.UI
             }
 
             yield return Fade(canvasGroup, 0f, 1f, fadeInDuration);
+
+            // Studio identity is deliberately shown first and on its own.
+            yield return Fade(studioGroup, 0f, 1f, studioRevealDuration);
+            if (studioHoldDuration > 0f)
+                yield return new WaitForSecondsRealtime(studioHoldDuration);
+            yield return Fade(studioGroup, 1f, 0f, studioFadeOutDuration);
+
+            // Only after the studio bumper clears does the game identity appear.
             float elapsed = 0f;
             while (elapsed < radarDuration)
             {
@@ -114,7 +127,6 @@ namespace Supercell.UI
 
             if (radarSweep != null) radarSweep.gameObject.SetActive(false);
             yield return Fade(titleGroup, 0f, 1f, titleRevealDuration);
-            yield return Fade(studioGroup, 0f, 1f, titleRevealDuration * 0.8f);
             if (holdDuration > 0f) yield return new WaitForSecondsRealtime(holdDuration);
             yield return Fade(canvasGroup, 1f, 0f, fadeOutDuration);
             gameObject.SetActive(false);

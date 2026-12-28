@@ -11,6 +11,7 @@ The repository now includes an Editor automation tool that creates a first greyb
 - Checkpoint service and a street checkpoint.
 - A mission HUD, live interaction prompt, pulse-charge HUD, mission-completion panel, subtitle panel, EventSystem, virtual joystick, camera look surface and action buttons.
 - A one-use Supercell charge cache that restores pulse energy after it has been spent.
+- Runtime-safe button binders for dialogue advancement and mission-completion dismissal, so button actions are registered when the scene runs rather than relying on editor-only listeners.
 - Basic scene lighting, fog and placeholder materials.
 
 This is a greybox intended to prove the core loop and scene wiring. It is not final art, final animation, a finished level or a release-ready mobile build.
@@ -75,6 +76,7 @@ The generated touch UI uses Unity's EventSystem and StandaloneInputModule. Confi
 - [ ] Pulse charge HUD reflects charge changes and readiness.
 - [ ] Charge cache restores spent pulse charge once and does not disappear when the charge is already full.
 - [ ] Mission completion panel appears once and can be dismissed.
+- [ ] Dialogue and completion buttons respond after closing and reopening the generated scene.
 - [ ] Diamond dialogue opens, advances and closes.
 - [ ] Pulse reveals the signal marker.
 - [ ] The signal marker is only interactable after reveal and when its objective is active.

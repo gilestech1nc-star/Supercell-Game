@@ -25,7 +25,7 @@ SUPERCELL is an Android-first, single-player cinematic action-adventure set in t
 - Mobile movement, camera look, jump, sprint, interact and ability input bridge.
 - Third-person player controller, camera rig and Animator parameter driver.
 - Mission objectives, objective persistence and checkpoint save foundation.
-- Dialogue sequence assets, runtime manager and subtitle UI presenter.
+- Dialogue sequence assets, runtime manager and subtitle UI presenter with persistent subtitle size and backing-opacity settings.
 - Interaction targeting, NPC/world-object prompts and mission progress triggers.
 - ECHO companion hint routing through authored offline dialogue.
 - Supercell pulse charge/cooldown, animation hook, VFX presenter and environmental clue receiver.

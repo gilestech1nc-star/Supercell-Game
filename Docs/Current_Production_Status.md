@@ -171,3 +171,13 @@ The repository still is not a complete Unity project. The builder source has not
 
 - Added `Docs/Character_Production_Spec.md` defining Emerson and Diamond's visual direction, performance requirements, rigging/export workflow, Animator contract and Android acceptance checks.
 - This is a production specification only. No character model, rig, facial blend shapes or animation clips have been created or imported yet.
+
+
+## Brand, splash and soundtrack foundation
+
+- Added `Assets/Editor/SupercellBrandingGenerator.cs`, which generates a 512 × 512 radar-emblem launcher icon through **Tools → SUPERCELL → Generate Brand Icon**.
+- Added `Assets/Scripts/UI/RadarSplashAnimator.cs` for the in-engine expanding radar rings, rotating sweep, logo reveal, title/studio fade and a callable skip method.
+- Added `Docs/Branding_Splash_And_Audio_Production.md` covering native versus in-engine splash timing, Android icon assignment, original soundtrack direction, audio routing and acceptance checks.
+- The PNG is generated only after the Editor menu command is run. The splash still needs a Canvas hierarchy and assigned logo/ring/sweep assets. No recorded soundtrack has been imported.
+- Native Unity splash is static; the animated radar sequence runs in the first Unity scene after startup.
+- No Unity compilation, generated PNG inspection, Play Mode test or Android build has been performed in this workflow.

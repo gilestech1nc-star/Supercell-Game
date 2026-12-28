@@ -274,3 +274,10 @@ The repository still is not a complete Unity project. The builder source has not
 - Added `Assets/Editor/SupercellAssetStagingSetup.cs`, available from **Tools → SUPERCELL → Prepare Asset Staging Folders**. It creates category folders under `Assets/ThirdParty` and non-destructive README intake instructions without downloading or approving content.
 - The asset audit command remains available separately under **Tools → SUPERCELL → Audit Third-Party Assets**.
 - Both Editor utilities are committed but have not been compiled or run in Unity. The actual Unity project and Editor validation remain outstanding.
+
+
+## Character production sourcing update
+
+- Added MPFB (MakeHuman Plugin for Blender) as the preferred open-source human base-mesh and rigging foundation in the asset shortlist.
+- The tool can generate and rig human meshes in Blender. Its add-on source code and bundled graphical assets have separate licensing; verify separately downloaded clothes, hair and asset packs individually.
+- Emerson and Diamond remain original character-design targets. No final character models have been generated or imported yet.

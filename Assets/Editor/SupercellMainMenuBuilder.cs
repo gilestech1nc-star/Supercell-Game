@@ -113,9 +113,14 @@ namespace GilesTech.Supercell.EditorTools
             so.FindProperty("subtitlesToggle").objectReferenceValue = toggle;
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            Button start = MakeButton("NEW GAME", panel.transform, 0.8f, 0.76f, true);
+            Button start = MakeButton("NEW GAME", panel.transform, 0.8f, 0.80f, true);
             UnityEventTools.AddPersistentListener(start.onClick, controller.StartNewGame);
-            Button settings = MakeButton("SETTINGS", panel.transform, 0.8f, 0.48f, false);
+            Button continueButton = MakeButton("CONTINUE", panel.transform, 0.8f, 0.60f, false);
+            ContinueGameButton continueAction = continueButton.gameObject.AddComponent<ContinueGameButton>();
+            SerializedObject continueSo = new SerializedObject(continueAction);
+            continueSo.FindProperty("gameplaySceneName").stringValue = "Calder_Vertical_Slice";
+            continueSo.ApplyModifiedPropertiesWithoutUndo();
+            Button settings = MakeButton("SETTINGS", panel.transform, 0.8f, 0.40f, false);
             UnityEventTools.AddPersistentListener(settings.onClick, controller.OpenSettings);
             Button quit = MakeButton("QUIT GAME", panel.transform, 0.8f, 0.20f, false);
             UnityEventTools.AddPersistentListener(quit.onClick, controller.QuitGame);

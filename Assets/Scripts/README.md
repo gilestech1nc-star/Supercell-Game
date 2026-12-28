@@ -2,7 +2,8 @@
 
 This folder will contain the Unity C# runtime systems.
 
-Planned modules:
+Runtime modules:
+- Audio: offline music, ambience and one-shot SFX routing
 - Core: game bootstrap, scene flow and service ownership
 - Player: third-person movement, camera and ability state
 - Input: mobile input abstraction and virtual controls

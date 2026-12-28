@@ -42,7 +42,7 @@ namespace GilesTech.Supercell.Player
             float speed = Mathf.Clamp01(planarVelocity.magnitude / maximumMoveSpeed);
             animator.SetFloat(speedHash, speed, speedDampTime, Time.deltaTime);
             animator.SetBool(groundedHash, controller.isGrounded);
-            animator.SetBool(sprintHash, MobileInputState.SprintHeld && move.sqrMagnitude > 0.01f);
+            animator.SetBool(sprintHash, MobileInputState.SprintHeld && MobileInputState.Move.sqrMagnitude > 0.01f);
 
             if (!wasGrounded && controller.isGrounded)
                 animator.ResetTrigger(jumpHash);

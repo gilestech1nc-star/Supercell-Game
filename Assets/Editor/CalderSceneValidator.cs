@@ -164,14 +164,20 @@ namespace GilesTech.Supercell.EditorTools
                 }
 
                 GameObject diamondPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Characters/Diamond.prefab");
-                if (diamondPrefab != null && diamondObject.transform.Find("Diamond_Visual") == null)
+                Transform diamondVisual = diamondObject.transform.Find("Diamond_Visual");
+                if (diamondPrefab != null && diamondVisual == null)
                     errors.Add("Diamond prefab exists but was not instantiated under Diamond_NPC. Rebuild the Calder scene.");
+                else if (diamondVisual != null && diamondVisual.GetComponent<DialogueAnimationCue>() == null)
+                    warnings.Add("Diamond visual has no DialogueAnimationCue; speaker lines will not trigger its talk gesture.");
             }
             if (player != null)
             {
                 GameObject emersonPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Characters/Emerson.prefab");
-                if (emersonPrefab != null && player.transform.Find("Emerson_Visual") == null)
+                Transform emersonVisual = player.transform.Find("Emerson_Visual");
+                if (emersonPrefab != null && emersonVisual == null)
                     errors.Add("Emerson prefab exists but was not instantiated under Emerson_PlayerRoot. Rebuild the Calder scene.");
+                else if (emersonVisual != null && emersonVisual.GetComponent<DialogueAnimationCue>() == null)
+                    warnings.Add("Emerson visual has no DialogueAnimationCue; his dialogue lines will not trigger a talk gesture.");
             }
             if (GameObject.Find("Reactive Signal Clue") == null)
                 errors.Add("Reactive signal receiver is missing.");

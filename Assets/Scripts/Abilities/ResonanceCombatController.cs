@@ -52,6 +52,8 @@ namespace Supercell.Abilities
         public float Charge => charge;
         public bool ShieldActive => Time.time < shieldUntil;
         public bool IsDashing => Time.time < dashUntil;
+        /// <summary>Horizontal dash velocity consumed by the single player movement controller.</summary>
+        public Vector3 DashVelocity => IsDashing ? dashDirection * dashSpeed : Vector3.zero;
 
         private void Awake()
         {
@@ -71,8 +73,6 @@ namespace Supercell.Abilities
             if (shieldVisual != null && shieldVisual.activeSelf != ShieldActive)
                 shieldVisual.SetActive(ShieldActive);
 
-            if (IsDashing && characterController != null)
-                characterController.Move(dashDirection * dashSpeed * Time.deltaTime);
         }
 
         public bool TryResonanceBurst()

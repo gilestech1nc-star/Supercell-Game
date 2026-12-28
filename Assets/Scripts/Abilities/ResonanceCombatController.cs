@@ -67,7 +67,16 @@ namespace Supercell.Abilities
 
         private void Update()
         {
-            if (MobileInputState.ConsumeAbility()) TryResonanceBurst();
+            if (MobileInputState.ConsumeAbility())
+            {
+                // The player's primary PULSE action is the signature environmental
+                // scan. Resonance Burst remains a separate encounter ability and
+                // can be triggered by an authored event or a future dedicated control.
+                SupercellPulse pulse = GetComponent<SupercellPulse>();
+                if (pulse != null) pulse.TryPulse();
+                else TryResonanceBurst();
+            }
+
             if (MobileInputState.ConsumeShield()) TryShield();
             if (MobileInputState.ConsumeDash()) TryPhaseDash();
             if (shieldVisual != null && shieldVisual.activeSelf != ShieldActive)

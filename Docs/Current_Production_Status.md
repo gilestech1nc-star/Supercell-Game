@@ -181,3 +181,11 @@ The repository still is not a complete Unity project. The builder source has not
 - The PNG is generated only after the Editor menu command is run. The splash still needs a Canvas hierarchy and assigned logo/ring/sweep assets. No recorded soundtrack has been imported.
 - Native Unity splash is static; the animated radar sequence runs in the first Unity scene after startup.
 - No Unity compilation, generated PNG inspection, Play Mode test or Android build has been performed in this workflow.
+
+
+## Free-first audio and asset production
+
+- Added `Assets/Editor/SupercellProceduralSoundtrackGenerator.cs`. Unity Editor menu **Tools → SUPERCELL → Generate Free Prototype Soundtrack** writes three original synthesised stereo WAV prototype beds to `Assets/Audio/Generated` without paid APIs or external sample packs.
+- Added `Docs/Free_Open_Source_Audio_And_Asset_Pipeline.md` with a free workflow using LMMS for composition, Audacity for editing and Blender for original 3D asset production, plus asset licence tracking.
+- ElevenLabs soundtrack generation remains optional; its estimated 3,375 credits / USD 33.75 generation was not run and is not a project dependency.
+- The procedural generator has not yet been executed or auditioned in Unity. Its output is a prototype score bed, not final mastered music.

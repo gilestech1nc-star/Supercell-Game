@@ -12,6 +12,8 @@ namespace GilesTech.Supercell.Input
         private static bool jumpPressed;
         private static bool interactPressed;
         private static bool abilityPressed;
+        private static bool shieldPressed;
+        private static bool dashPressed;
 
         /// <summary>Adds a one-frame camera-look delta from the right-side touch pad.</summary>
         public static void AddLookDelta(Vector2 delta) => lookDelta += delta;
@@ -27,10 +29,14 @@ namespace GilesTech.Supercell.Input
         public static void PressJump() => jumpPressed = true;
         public static void PressInteract() => interactPressed = true;
         public static void PressAbility() => abilityPressed = true;
+        public static void PressShield() => shieldPressed = true;
+        public static void PressDash() => dashPressed = true;
 
         public static bool ConsumeJump() => Consume(ref jumpPressed);
         public static bool ConsumeInteract() => Consume(ref interactPressed);
         public static bool ConsumeAbility() => Consume(ref abilityPressed);
+        public static bool ConsumeShield() => Consume(ref shieldPressed);
+        public static bool ConsumeDash() => Consume(ref dashPressed);
 
         private static bool Consume(ref bool value)
         {
@@ -47,6 +53,8 @@ namespace GilesTech.Supercell.Input
             jumpPressed = false;
             interactPressed = false;
             abilityPressed = false;
+            shieldPressed = false;
+            dashPressed = false;
         }
     }
 }

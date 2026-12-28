@@ -94,13 +94,14 @@ namespace GilesTech.Supercell.EditorTools
             EnsureFolder("Assets", "Prefabs");
             EnsureFolder("Assets/Prefabs", "Characters");
             int built = 0;
-            built += BuildCharacterPrefab("Emerson");
-            built += BuildCharacterPrefab("Diamond");
+            string[] roster = { "Emerson", "Diamond", "Lawrencia", "Mary-Ann", "Tony", "Patrick", "Patrice", "Hubert", "Harrison" };
+            foreach (string characterName in roster)
+                built += BuildCharacterPrefab(characterName);
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            string summary = "Character prefabs created: " + built + " of 2.";
-            if (built < 2) summary += "\nPlace Emerson.fbx and Diamond.fbx in " + CharacterFolder + " and rerun import.";
+            string summary = "Character prefabs created: " + built + " of 9.";
+            if (built < 9) summary += "\nPlace all nine roster FBX files in " + CharacterFolder + " and rerun import.";
             summary += "\nThe Blender generator supplies blocking Idle/Walk/Run/Jump/Pulse/Talk clips; this step builds a locomotion Blend Tree and Jump/Pulse trigger states when those clips are imported.";
             Debug.Log("[SUPERCELL] " + summary);
             EditorUtility.DisplayDialog("SUPERCELL Character Prefabs", summary, "OK");
@@ -302,7 +303,7 @@ namespace GilesTech.Supercell.EditorTools
         public static void ValidateCharacterImports()
         {
             int errors = 0;
-            foreach (string name in new[] { "Emerson", "Diamond" })
+            foreach (string name in new[] { "Emerson", "Diamond", "Lawrencia", "Mary-Ann", "Tony", "Patrick", "Patrice", "Hubert", "Harrison" })
             {
                 string modelPath = CharacterFolder + "/" + name + ".fbx";
                 string prefabPath = PrefabFolder + "/" + name + ".prefab";
@@ -335,7 +336,7 @@ namespace GilesTech.Supercell.EditorTools
             }
 
             string result = errors == 0
-                ? "Both character imports and prefabs passed structural checks. Animation and visual review are still required."
+                ? "All nine roster character imports and prefabs passed structural checks. Animation and visual review are still required."
                 : errors + " issue(s) found. Review the Console and import settings.";
             Debug.Log("[SUPERCELL] " + result);
             EditorUtility.DisplayDialog("SUPERCELL Character Import Validation", result, "OK");

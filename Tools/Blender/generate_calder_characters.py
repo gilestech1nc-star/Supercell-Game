@@ -48,11 +48,8 @@ def make_capsule(name, a, b, radius, mat, group, parts, depth_scale=1.0):
     mid = (Vector(a) + Vector(b)) * 0.5
     length = (Vector(b) - Vector(a)).length
     obj = make_sphere(name, mid, (radius, radius * depth_scale, length * 0.5 + radius * 0.55), mat, group, parts)
-    direction = Vector(b) - Vector(a)
-    if direction.length > 0.0001:
-        obj.rotation_mode = 'QUATERNION'
-        obj.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(direction.normalized())
-        apply_object_transform(obj)
+    # Keep the mesh in its world-space bind pose. The segment is intentionally
+    # capsule-like and vertical; the rig controls limb motion after export.
     return obj
 
 def make_character(label, palette):

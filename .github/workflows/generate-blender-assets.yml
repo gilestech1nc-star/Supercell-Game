@@ -7,6 +7,7 @@ on:
     paths:
       - "Tools/Blender/generate_calder_characters.py"
       - "Tools/Blender/validate_calder_exports.py"
+      - "Tools/Blender/prepare_unity_import.py"
       - ".github/workflows/generate-blender-assets.yml"
   workflow_dispatch:
 
@@ -52,6 +53,15 @@ jobs:
           "$BLENDER_BIN" --background --python Tools/Blender/validate_calder_exports.py
           test -s "$HOME/SUPERCELL_Character_Exports/SUPERCELL_Asset_Validation.json"
           cat "$HOME/SUPERCELL_Character_Exports/SUPERCELL_Asset_Validation.json"
+
+      - name: Prepare Unity-ready folder layout
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 Tools/Blender/prepare_unity_import.py
+          test -s "$HOME/SUPERCELL_Character_Exports/UnityImport/README.txt"
+          test "$(find "$HOME/SUPERCELL_Character_Exports/UnityImport/Assets/ThirdParty/Characters/GameReady" -maxdepth 1 -name '*.fbx' | wc -l)" -eq 9
+          test "$(find "$HOME/SUPERCELL_Character_Exports/UnityImport/Assets/ThirdParty/Environment/StreetProps" -maxdepth 1 -name '*.fbx' | wc -l)" -eq 6
 
       - name: Upload generated and validated 3D source assets
         uses: actions/upload-artifact@v4

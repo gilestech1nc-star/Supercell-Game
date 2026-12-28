@@ -100,6 +100,8 @@ Before importing final art, test the generated greybox systems:
 - Memory echo appears after the pulse.
 - Shield and dash inputs respond and do not cause movement glitches.
 - Checkpoint and Continue behaviour are tested after restarting Play Mode.
+- After the first checkpoint, later objective progress is automatically saved; closing and relaunching restores the latest progress and player position.
+- While Diamond's dialogue is open, Emerson cannot move; held touch input is cleared until the dialogue ends.
 - Pause/resume and application focus changes do not leave controls stuck.
 
 If any test fails, record the exact steps and Console error. Do not label the build playable yet.

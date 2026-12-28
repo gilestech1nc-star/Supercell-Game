@@ -117,3 +117,10 @@ This document does **not** mean that external asset packs have already been down
 4. **Audio library:** city ambience, interiors, footsteps, UI feedback and original music themes.
 5. **VFX and materials:** restrained signal glow, pulse response, rain/wet surfaces, atmospheric fog and readable mobile-friendly effects.
 6. **Android validation:** import, build, profile, visual review and iterate before accepting any pack into the production scene.
+
+
+## Automated asset screening
+
+- Added the Unity Editor command **Tools → SUPERCELL → Audit Third-Party Assets** in `Assets/Editor/SupercellThirdPartyAssetAudit.cs`.
+- The tool scans `Assets/ThirdParty` and generates `Assets/ThirdParty/ASSET_AUDIT_REPORT.md` with asset counts, imported mesh vertex totals, large-texture warnings and detected licence/readme files.
+- The report is a technical screening aid only. It cannot establish licence compliance, visual quality, shader compatibility or real-device performance; manual checks remain mandatory.

@@ -135,6 +135,9 @@ namespace GilesTech.Supercell.EditorTools
                     SerializedObject echoSo = new SerializedObject(echo);
                     if (echoSo.FindProperty("visualRoot").objectReferenceValue == null)
                         errors.Add("The resonance memory echo has no reveal visual assigned.");
+                    SphereCollider detection = memoryEcho.GetComponent<SphereCollider>();
+                    if (detection == null || !detection.isTrigger || detection.radius <= 0f)
+                        errors.Add("The resonance memory echo needs an active trigger collider so pulse overlap can discover it.");
                 }
             }
             if (FindSceneObject("Signal Clue Revealed Marker") == null)

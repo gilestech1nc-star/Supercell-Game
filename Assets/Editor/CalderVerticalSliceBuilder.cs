@@ -294,7 +294,13 @@ namespace GilesTech.Supercell.EditorTools
             player.AddComponent<MobileInputReset>();
 
             SupercellPulse pulse = player.AddComponent<SupercellPulse>();
-            player.AddComponent<ResonanceCombatController>();
+            ResonanceCombatController combat = player.AddComponent<ResonanceCombatController>();
+            GameObject shieldVisual = Sphere("Emerson Energy Shield Visual", player.transform.position + new Vector3(0f, 0.9f, 0f),
+                2.2f, MakeMaterial("M_Emerson_Shield", new Color(0.08f, 0.72f, 1f), true), false);
+            shieldVisual.transform.SetParent(player.transform, false);
+            shieldVisual.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+            SetObject(combat, "shieldVisual", shieldVisual);
+            shieldVisual.SetActive(false);
             SetFloat(pulse, "radius", 7f);
             SetFloat(pulse, "cooldown", 4f);
             SetFloat(pulse, "maximumCharge", 100f);

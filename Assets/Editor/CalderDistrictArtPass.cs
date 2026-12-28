@@ -73,6 +73,13 @@ namespace GilesTech.Supercell.EditorTools
             BuildUtilityCables(root.transform, dark, metal);
             BuildRoadAndPavementDetails(root.transform, road, pale, dark);
             BuildDistrictSignage(root.transform, dark, pale, cyan, warm);
+            // Use committed original models where available; retain procedural fallbacks otherwise.
+            PlaceImportedProp("Calder_Kiosk_07", root.transform, new Vector3(5.4f, 0f, 33f),
+                Quaternion.identity, new Vector3(0.82f, 0.82f, 0.82f));
+            PlaceImportedProp("Calder_Rooftop_AC", root.transform, new Vector3(-11f, 8.05f, 12f),
+                Quaternion.identity, Vector3.one);
+            PlaceImportedProp("Calder_Water_Tank", root.transform, new Vector3(12f, 10.05f, 21f),
+                Quaternion.identity, Vector3.one);
 
             foreach (KeyValuePair<Material, List<CombineInstance>> pair in Batches)
             {
@@ -175,18 +182,25 @@ namespace GilesTech.Supercell.EditorTools
         }
 
         private static void BuildStreetLayer(Transform root, Material leaves, Material planter, Material metal,
-            Material warm, Material cyan)
+            Material warm, Material cyan, Material road)
         {
             // Repeated but varied planters and street trees.
             Vector3[] treePositions = {
                 new Vector3(-8.4f,0f,7.5f), new Vector3(8.8f,0f,12.5f),
                 new Vector3(-8.8f,0f,20.5f), new Vector3(8.2f,0f,29f)
             };
+            bool hasImportedPlanter = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Prefabs/Environment/Calder_Planter.prefab") != null;
             for (int i = 0; i < treePositions.Length; i++)
             {
                 Vector3 p = treePositions[i];
-                AddBox(p.x, 0.38f, p.z, 1.65f, 0.76f, 1.35f, planter);
-                AddBox(p.x, 0.82f, p.z, 1.38f, 0.10f, 1.10f, metal);
+                if (hasImportedPlanter)
+                    PlaceImportedProp("Calder_Planter", root, p, Quaternion.identity, Vector3.one);
+                else
+                {
+                    AddBox(p.x, 0.38f, p.z, 1.65f, 0.76f, 1.35f, planter);
+                    AddBox(p.x, 0.82f, p.z, 1.38f, 0.10f, 1.10f, metal);
+                }
                 AddCylinder(p.x, 2.1f, p.z, 0.17f, 2.5f, metal);
                 AddSphere(p.x, 3.65f, p.z, 1.0f, leaves);
                 AddSphere(p.x - 0.48f, 3.35f, p.z + 0.18f, 0.65f, leaves);
@@ -198,10 +212,17 @@ namespace GilesTech.Supercell.EditorTools
             {
                 float x = i % 2 == 0 ? -6.2f : 6.2f;
                 float z = 10f + i * 7.5f;
-                AddBox(x, 0.58f, z, 1.65f, 0.14f, 0.48f, metal);
-                AddBox(x, 0.94f, z + 0.18f, 1.65f, 0.62f, 0.12f, metal);
-                AddBox(x - 0.62f, 0.28f, z, 0.12f, 0.55f, 0.12f, planter);
-                AddBox(x + 0.62f, 0.28f, z, 0.12f, 0.55f, 0.12f, planter);
+                bool hasImportedBench = AssetDatabase.LoadAssetAtPath<GameObject>(
+                    "Assets/Prefabs/Environment/Calder_Transit_Bench.prefab") != null;
+                if (hasImportedBench)
+                    PlaceImportedProp("Calder_Transit_Bench", root, new Vector3(x, 0f, z), Quaternion.identity, Vector3.one);
+                else
+                {
+                    AddBox(x, 0.58f, z, 1.65f, 0.14f, 0.48f, metal);
+                    AddBox(x, 0.94f, z + 0.18f, 1.65f, 0.62f, 0.12f, metal);
+                    AddBox(x - 0.62f, 0.28f, z, 0.12f, 0.55f, 0.12f, planter);
+                    AddBox(x + 0.62f, 0.28f, z, 0.12f, 0.55f, 0.12f, planter);
+                }
                 AddBox(x + 1.45f, 0.65f, z + 0.25f, 0.55f, 1.30f, 0.55f, metal);
                 AddBox(x + 1.45f, 1.34f, z - 0.04f, 0.32f, 0.12f, 0.04f, cyan);
             }
@@ -211,10 +232,36 @@ namespace GilesTech.Supercell.EditorTools
             {
                 float x = i % 2 == 0 ? -7.5f : 7.5f;
                 float z = 8f + i * 7f;
-                AddBox(x, 4.25f, z, 0.13f, 4.5f, 0.13f, metal);
-                AddBox(x + (x < 0 ? 0.42f : -0.42f), 4.35f, z, 0.95f, 0.10f, 0.12f, metal);
-                AddBox(x + (x < 0 ? 0.80f : -0.80f), 4.24f, z, 0.22f, 0.12f, 0.22f, warm);
+                bool hasImportedStreetlight = AssetDatabase.LoadAssetAtPath<GameObject>(
+                    "Assets/Prefabs/Environment/Calder_Streetlight.prefab") != null;
+                if (hasImportedStreetlight)
+                    PlaceImportedProp("Calder_Streetlight", root, new Vector3(x, 0f, z),
+                        Quaternion.Euler(0f, x > 0f ? 180f : 0f, 0f), Vector3.one);
+                else
+                {
+                    AddBox(x, 4.25f, z, 0.13f, 4.5f, 0.13f, metal);
+                    AddBox(x + (x < 0 ? 0.42f : -0.42f), 4.35f, z, 0.95f, 0.10f, 0.12f, metal);
+                    AddBox(x + (x < 0 ? 0.80f : -0.80f), 4.24f, z, 0.22f, 0.12f, 0.22f, warm);
+                }
             }
+        }
+
+        private static void PlaceImportedProp(string prefabName, Transform parent, Vector3 position,
+            Quaternion rotation, Vector3 scale)
+        {
+            string path = "Assets/Prefabs/Environment/" + prefabName + ".prefab";
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null) return;
+
+            GameObject instance = PrefabUtility.InstantiatePrefab(prefab) as GameObject;
+            if (instance == null) return;
+            instance.name = prefabName + "_Imported";
+            instance.transform.SetParent(parent, false);
+            instance.transform.localPosition = position;
+            instance.transform.localRotation = rotation;
+            instance.transform.localScale = scale;
+            instance.isStatic = true;
+            Undo.RegisterCreatedObjectUndo(instance, "Place imported Calder prop");
         }
 
         private static void BuildTransitShelterDetails(Transform root, Material dark, Material pale,

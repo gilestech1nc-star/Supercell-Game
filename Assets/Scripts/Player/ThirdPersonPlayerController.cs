@@ -8,6 +8,8 @@ namespace GilesTech.Supercell.Player
     {
         [Header("References")]
         [SerializeField] private Transform cameraTransform;
+        [SerializeField] private Animator animator;
+        [SerializeField] private string jumpTrigger = "Jump";
 
         [Header("Movement")]
         [SerializeField, Min(0.1f)] private float walkSpeed = 3.8f;
@@ -17,6 +19,7 @@ namespace GilesTech.Supercell.Player
         [SerializeField, Min(0f)] private float jumpHeight = 1.1f;
 
         private CharacterController characterController;
+        private int jumpHash;
         private float verticalVelocity;
 
         private void Awake()
@@ -24,6 +27,8 @@ namespace GilesTech.Supercell.Player
             characterController = GetComponent<CharacterController>();
             if (cameraTransform == null && Camera.main != null)
                 cameraTransform = Camera.main.transform;
+            if (animator == null) animator = GetComponentInChildren<Animator>();
+            jumpHash = Animator.StringToHash(jumpTrigger);
         }
 
         private void Update()
@@ -36,7 +41,7 @@ namespace GilesTech.Supercell.Player
                 ? Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized
                 : Vector3.right;
 
-            Vector3 moveDirection = (forward * input.y + right * input.x);
+            Vector3 moveDirection = forward * input.y + right * input.x;
             if (moveDirection.sqrMagnitude > 1f) moveDirection.Normalize();
 
             float speed = MobileInputState.SprintHeld ? sprintSpeed : walkSpeed;
@@ -44,7 +49,10 @@ namespace GilesTech.Supercell.Player
             {
                 if (verticalVelocity < 0f) verticalVelocity = -2f;
                 if (MobileInputState.ConsumeJump())
+                {
                     verticalVelocity = Mathf.Sqrt(jumpHeight * 2f * gravity);
+                    if (animator != null) animator.SetTrigger(jumpHash);
+                }
             }
             else
             {

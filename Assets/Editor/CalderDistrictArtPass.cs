@@ -157,6 +157,7 @@ namespace GilesTech.Supercell.EditorTools
             AddBox(x, 0.24f, z - 0.42f, 4.5f, 0.22f, 0.85f, dark);
             AddBox(x - 1.35f, 3.02f, z - 0.46f, 0.06f, 0.34f, 0.06f, warm);
             AddBox(x + 1.35f, 3.02f, z - 0.46f, 0.06f, 0.34f, 0.06f, warm);
+            AddSignText("KIOSK 07", new Vector3(x, 2.80f, z - 0.755f), Quaternion.identity, 0.20f, new Color(0.78f, 0.91f, 0.94f));
         }
 
         private static void BuildStreetLayer(Transform root, Material leaves, Material planter, Material metal,
@@ -214,6 +215,7 @@ namespace GilesTech.Supercell.EditorTools
             AddBox(1f, 2.8f, 24.55f, 2.4f, 0.07f, 0.04f, cyan);
             AddBox(4.1f, 2.0f, 24.58f, 0.65f, 1.0f, 0.08f, dark);
             AddBox(4.1f, 2.0f, 24.50f, 0.52f, 0.78f, 0.035f, cyan);
+            AddSignText("CALDER TRANSIT", new Vector3(1f, 2.79f, 24.48f), Quaternion.identity, 0.15f, new Color(0.78f, 0.91f, 0.94f));
         }
 
         private static void BuildRooftopSilhouette(Transform root, Material dark, Material metal, Material pale)
@@ -268,6 +270,22 @@ namespace GilesTech.Supercell.EditorTools
             AddBox(-7.4f, 2.1f, 23.7f, 0.12f, 3.8f, 0.12f, dark);
             AddBox(-7.4f, 3.75f, 23.7f, 2.2f, 0.75f, 0.14f, dark);
             AddBox(-7.4f, 3.75f, 23.58f, 1.75f, 0.07f, 0.04f, cyan);
+            AddSignText("MARKET 07", new Vector3(-7.4f, 3.72f, 23.49f), Quaternion.identity, 0.17f, new Color(0.82f, 0.88f, 0.84f));
+        }
+
+        private static void AddSignText(string value, Vector3 position, Quaternion rotation, float size, Color color)
+        {
+            GameObject label = new GameObject("Calder Sign — " + value);
+            label.transform.position = position;
+            label.transform.rotation = rotation;
+            TextMesh text = label.AddComponent<TextMesh>();
+            text.text = value;
+            text.characterSize = size;
+            text.fontSize = 64;
+            text.anchor = TextAnchor.MiddleCenter;
+            text.alignment = TextAlignment.Center;
+            text.color = color;
+            text.richText = false;
         }
 
         private static void AddBox(float x, float y, float z, float sx, float sy, float sz, Material material)

@@ -139,20 +139,34 @@ namespace GilesTech.Supercell.EditorTools
             if (Object.FindObjectOfType<StandaloneInputModule>(true) == null)
                 errors.Add("StandaloneInputModule is missing; generated legacy UI touch controls need an active input module.");
 
-            GameObject diamondObject = GameObject.Find("Diamond_NPC_Placeholder");
+            GameObject diamondObject = GameObject.Find("Diamond_NPC");
             if (diamondObject == null)
-                errors.Add("Diamond placeholder is missing.");
+                errors.Add("Diamond NPC root is missing.");
             else
             {
+                if (diamondObject.GetComponent<CapsuleCollider>() == null)
+                    errors.Add("Diamond NPC root needs a capsule interaction collider.");
                 InteractableTarget diamondTarget = diamondObject.GetComponent<InteractableTarget>();
                 if (diamondTarget == null)
-                    errors.Add("Diamond placeholder is missing its InteractableTarget component.");
+                    errors.Add("Diamond NPC root is missing its InteractableTarget component.");
+                else
+                {
+                    GameObject diamondPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Characters/Diamond.prefab");
+                    if (diamondPrefab != null && diamondObject.transform.Find("Diamond_Visual") == null)
+                        errors.Add("Diamond prefab exists but was not instantiated under Diamond_NPC. Rebuild the Calder scene.");
+                }
                 else
                 {
                     SerializedObject diamondSo = new SerializedObject(diamondTarget);
                     if (diamondSo.FindProperty("dialogue").objectReferenceValue == null)
                         errors.Add("Diamond's first-meeting dialogue sequence is not assigned.");
                 }
+            }
+            if (player != null)
+            {
+                GameObject emersonPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Characters/Emerson.prefab");
+                if (emersonPrefab != null && player.transform.Find("Emerson_Visual") == null)
+                    errors.Add("Emerson prefab exists but was not instantiated under Emerson_PlayerRoot. Rebuild the Calder scene.");
             }
             if (GameObject.Find("Reactive Signal Clue") == null)
                 errors.Add("Reactive signal receiver is missing.");

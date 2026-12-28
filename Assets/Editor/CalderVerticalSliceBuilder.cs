@@ -327,6 +327,51 @@ namespace GilesTech.Supercell.EditorTools
             SetObject(hud, "objectiveText", objective);
             SetObject(hud, "progressText", progress);
 
+            GameObject abilityPanel = new GameObject("Ability Charge HUD", typeof(RectTransform));
+            abilityPanel.transform.SetParent(canvasObject.transform, false);
+            RectTransform abilityRect = abilityPanel.GetComponent<RectTransform>();
+            abilityRect.anchorMin = new Vector2(1f, 1f);
+            abilityRect.anchorMax = new Vector2(1f, 1f);
+            abilityRect.pivot = new Vector2(1f, 1f);
+            abilityRect.anchoredPosition = new Vector2(-42f, -42f);
+            abilityRect.sizeDelta = new Vector2(260f, 72f);
+            Text abilityLabel = MakeText(abilityPanel.transform, "Ability Label", "SUPERCELL CHARGE", 16, TextAnchor.UpperRight,
+                new Vector2(0f, 0.52f), new Vector2(1f, 1f), Vector2.zero, Vector2.zero);
+            GameObject sliderObject = new GameObject("Charge Slider", typeof(RectTransform), typeof(Slider));
+            sliderObject.transform.SetParent(abilityPanel.transform, false);
+            RectTransform sliderRect = sliderObject.GetComponent<RectTransform>();
+            sliderRect.anchorMin = new Vector2(0f, 0.22f);
+            sliderRect.anchorMax = new Vector2(1f, 0.48f);
+            sliderRect.offsetMin = Vector2.zero;
+            sliderRect.offsetMax = Vector2.zero;
+            Slider chargeSlider = sliderObject.GetComponent<Slider>();
+            chargeSlider.minValue = 0f;
+            chargeSlider.maxValue = 100f;
+            chargeSlider.value = 100f;
+            GameObject sliderBackground = MakeImage(sliderObject.transform, "Background", Vector2.zero, Vector2.one,
+                Vector2.zero, Vector2.zero, new Color(0.04f, 0.09f, 0.13f, 0.95f));
+            GameObject sliderFillArea = new GameObject("Fill Area", typeof(RectTransform));
+            sliderFillArea.transform.SetParent(sliderObject.transform, false);
+            RectTransform fillAreaRect = sliderFillArea.GetComponent<RectTransform>();
+            fillAreaRect.anchorMin = new Vector2(0.02f, 0.12f);
+            fillAreaRect.anchorMax = new Vector2(0.98f, 0.88f);
+            fillAreaRect.offsetMin = Vector2.zero;
+            fillAreaRect.offsetMax = Vector2.zero;
+            GameObject sliderFill = MakeImage(sliderFillArea.transform, "Fill", Vector2.zero, Vector2.one,
+                Vector2.zero, Vector2.zero, new Color(0.05f, 0.75f, 1f, 1f));
+            chargeSlider.fillRect = sliderFill.GetComponent<RectTransform>();
+            chargeSlider.targetGraphic = sliderFill.GetComponent<Image>();
+            Text chargeText = MakeText(abilityPanel.transform, "Charge Percentage", "100%", 15, TextAnchor.LowerLeft,
+                new Vector2(0f, 0f), new Vector2(0.45f, 0.2f), Vector2.zero, Vector2.zero);
+            Text chargeState = MakeText(abilityPanel.transform, "Charge State", "READY", 15, TextAnchor.LowerRight,
+                new Vector2(0.55f, 0f), new Vector2(1f, 0.2f), Vector2.zero, Vector2.zero);
+            AbilityChargeHUD abilityHud = abilityPanel.AddComponent<AbilityChargeHUD>();
+            GameObject playerForPulse = GameObject.Find("Emerson_PlayerRoot");
+            if (playerForPulse != null) SetObject(abilityHud, "pulse", playerForPulse.GetComponent<SupercellPulse>());
+            SetObject(abilityHud, "chargeSlider", chargeSlider);
+            SetObject(abilityHud, "chargeText", chargeText);
+            SetObject(abilityHud, "stateText", chargeState);
+
             GameObject promptPanel = new GameObject("Interaction Prompt", typeof(RectTransform), typeof(CanvasGroup));
             promptPanel.transform.SetParent(canvasObject.transform, false);
             RectTransform promptRect = promptPanel.GetComponent<RectTransform>();
@@ -373,6 +418,28 @@ namespace GilesTech.Supercell.EditorTools
             SetObject(dialogueUI, "dialogueText", line);
             SetObject(dialogueUI, "counterText", counter);
             SetObject(dialogueUI, "subtitleBackground", panelImage);
+
+            GameObject completionPanel = new GameObject("Mission Completion Panel", typeof(RectTransform), typeof(Image));
+            completionPanel.transform.SetParent(canvasObject.transform, false);
+            RectTransform completionRect = completionPanel.GetComponent<RectTransform>();
+            completionRect.anchorMin = new Vector2(0.25f, 0.3f);
+            completionRect.anchorMax = new Vector2(0.75f, 0.7f);
+            completionRect.offsetMin = Vector2.zero;
+            completionRect.offsetMax = Vector2.zero;
+            completionPanel.GetComponent<Image>().color = new Color(0.02f, 0.04f, 0.07f, 0.96f);
+            Text completeTitle = MakeText(completionPanel.transform, "Completion Title", "MISSION COMPLETE", 32, TextAnchor.MiddleCenter,
+                new Vector2(0.05f, 0.55f), new Vector2(0.95f, 0.9f), Vector2.zero, Vector2.zero);
+            Text completeDetail = MakeText(completionPanel.transform, "Completion Detail", "You uncovered another piece of the signal.", 20, TextAnchor.MiddleCenter,
+                new Vector2(0.08f, 0.28f), new Vector2(0.92f, 0.58f), Vector2.zero, Vector2.zero);
+            Button completeContinue = MakeButton(completionPanel.transform, "Completion Continue", "CONTINUE",
+                new Vector2(0.32f, 0.06f), new Vector2(0.68f, 0.24f));
+            MissionCompletionPanel completion = completionPanel.AddComponent<MissionCompletionPanel>();
+            SetObject(completion, "mission", mission);
+            SetObject(completion, "panel", completionPanel);
+            SetObject(completion, "titleText", completeTitle);
+            SetObject(completion, "detailText", completeDetail);
+            completeContinue.onClick.AddListener(() => completion.ContinuePressed());
+            completionPanel.SetActive(false);
         }
 
         private static void CreateTouchControls(Transform parent)

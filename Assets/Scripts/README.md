@@ -25,3 +25,8 @@ Scripts are developed in small, testable units. Scene and prefab wiring must be 
 
 - `Interaction/PlayerInteraction.cs` uses a reusable non-allocating raycast buffer, skips colliders under the assigned player root and selects the nearest valid interactable.
 - Assign `playerRoot` explicitly in the Inspector. See `Docs/Opening_Mission_Dialogue_And_Interaction.md` for complete setup and validation.
+
+
+## Mission progression
+
+MissionManager accepts progress only for the current incomplete objective, preserving the configured objective order. See `Docs/Opening_Mission_Dialogue_And_Interaction.md` for setup and validation.

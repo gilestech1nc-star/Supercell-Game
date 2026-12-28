@@ -58,8 +58,8 @@ This checklist is the gate between the source-code foundation and a playable ver
 - [ ] Add a settings panel for graphics quality, audio, and control sensitivity.
 - [ ] Verify scene navigation and back behaviour.
 
-### Calder_Prototype
-- [ ] Create a real Unity scene named `Calder_Prototype`.
+### Calder_Vertical_Slice
+- [ ] Run **Tools → SUPERCELL → Build Calder Vertical Slice** to generate Assets/Scenes/Calder_Vertical_Slice.unity.
 - [ ] Add a temporary blockout of Emerson's apartment exterior and the first street route.
 - [ ] Add a player capsule or approved placeholder model with a CharacterController.
 - [ ] Add a camera rig and verify collision/obstruction behaviour.
@@ -70,12 +70,35 @@ This checklist is the gate between the source-code foundation and a playable ver
 - [ ] Add the mission HUD, dialogue UI, ability charge HUD, and completion panel.
 - [ ] Add lighting and a basic environment that can be profiled on Android.
 
+## 5A. Current generated-scene build order
+
+The current source uses these exact Editor menu commands and scene names. Follow this sequence after the Unity project compiles:
+
+1. **Tools → SUPERCELL → Build Main Menu** — creates Assets/Scenes/MainMenu.unity.
+2. **Tools → SUPERCELL → Validate Main Menu** — checks menu wiring.
+3. **Tools → SUPERCELL → Build Calder Vertical Slice** — creates Assets/Scenes/Calder_Vertical_Slice.unity.
+4. **Tools → SUPERCELL → Build Calder District Art Pass** — adds procedural district details to the generated Calder scene.
+5. **Tools → SUPERCELL → Validate Calder Vertical Slice** and **Validate Calder Art Pass** — run structural checks.
+6. Add both scenes to the active Build Profile, with MainMenu first.
+
+Do not run the district art pass before the Calder scene builder. Re-run scene validators after any later rebuild or manual scene edit.
+
+## 5B. Known visual-production limitation
+
+The generated player and Diamond are still placeholders. PlayerAnimatorDriver discovers an Animator on the player or its children, but the current builder does not provide a finished character rig or Animator Controller. The validator reports this as a warning. It is not a playable-character animation pass until approved character models, Humanoid Avatars, animation clips and matching Animator parameters are imported and assigned.
+
 ## 6. First playable acceptance test
 
 The first vertical slice is not accepted until all of the following are verified in Play Mode:
 
 - [ ] Main menu opens without Console errors.
-- [ ] Play loads Calder_Prototype.
+- [ ] Run **Tools → SUPERCELL → Build Main Menu** to generate Assets/Scenes/MainMenu.unity.
+- [ ] Run **Tools → SUPERCELL → Validate Main Menu** and resolve all errors.
+- [ ] Run **Tools → SUPERCELL → Build Calder Vertical Slice**.
+- [ ] Run **Tools → SUPERCELL → Build Calder District Art Pass** after the base scene exists.
+- [ ] Run **Tools → SUPERCELL → Validate Calder Vertical Slice** and **Validate Calder Art Pass**.
+- [ ] Add MainMenu first and Calder_Vertical_Slice second to the active Android Build Profile's scene list.
+- [ ] Play loads Calder_Vertical_Slice.
 - [ ] Player movement works with touch controls.
 - [ ] Camera look works without interfering with joystick input.
 - [ ] Player animation parameters update correctly.

@@ -23,9 +23,28 @@ namespace Supercell.Save
             if (mission == null) mission = FindObjectOfType<MissionManager>();
         }
 
+        private void OnEnable()
+        {
+            if (mission != null) mission.ObjectiveChanged += HandleObjectiveChanged;
+        }
+
+        private void OnDisable()
+        {
+            if (mission != null) mission.ObjectiveChanged -= HandleObjectiveChanged;
+        }
+
         private void Start()
         {
+            if (mission != null) mission.ObjectiveChanged += HandleObjectiveChanged;
             if (loadCheckpointOnStart) LoadCheckpoint();
+        }
+
+        private void HandleObjectiveChanged(MissionObjective objective, int completed, int total)
+        {
+            // Once a checkpoint exists, persist each newly completed objective so
+            // progress is not lost if the app closes before another checkpoint.
+            if (PlayerPrefs.GetInt(Prefix + "has_checkpoint", 0) == 1)
+                SaveCheckpoint();
         }
 
         public void SetCheckpoint(Transform checkpoint)

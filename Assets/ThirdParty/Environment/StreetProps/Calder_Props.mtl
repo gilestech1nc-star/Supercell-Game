@@ -1,0 +1,76 @@
+# Original Giles Tech Calder prop materials
+newmtl Kiosk_Concrete
+Kd 0.22 0.26 0.29
+Ka 0.10 0.10 0.10
+Ks 0.08 0.08 0.08
+Ns 24
+newmtl Kiosk_Blue
+Kd 0.035 0.22 0.32
+Ka 0.02 0.04 0.05
+Ks 0.12 0.12 0.12
+Ns 40
+newmtl Kiosk_Glass
+Kd 0.12 0.34 0.40
+Ka 0.03 0.06 0.07
+Ks 0.35 0.35 0.35
+Ns 90
+newmtl Kiosk_Warm
+Kd 0.85 0.48 0.16
+Ka 0.12 0.07 0.02
+Ks 0.15 0.15 0.15
+Ns 32
+newmtl Bench_Wood
+Kd 0.34 0.19 0.105
+Ka 0.06 0.04 0.02
+Ks 0.05 0.05 0.05
+Ns 12
+newmtl Bench_Metal
+Kd 0.075 0.095 0.12
+Ka 0.02 0.025 0.03
+Ks 0.55 0.55 0.55
+Ns 90
+newmtl Streetlight_Metal
+Kd 0.10 0.13 0.16
+Ka 0.02 0.025 0.03
+Ks 0.65 0.65 0.65
+Ns 100
+newmtl Streetlight_Lens
+Kd 0.72 0.82 0.78
+Ka 0.15 0.18 0.16
+Ks 0.15 0.15 0.15
+Ns 35
+newmtl Planter_Stone
+Kd 0.26 0.30 0.30
+Ka 0.05 0.06 0.06
+Ks 0.08 0.08 0.08
+Ns 18
+newmtl Planter_Soil
+Kd 0.11 0.075 0.045
+Ka 0.025 0.02 0.015
+Ks 0.01 0.01 0.01
+Ns 8
+newmtl Planter_Leaves
+Kd 0.12 0.28 0.16
+Ka 0.025 0.06 0.025
+Ks 0.08 0.08 0.08
+Ns 20
+newmtl AC_Casing
+Kd 0.55 0.59 0.61
+Ka 0.10 0.10 0.10
+Ks 0.18 0.18 0.18
+Ns 28
+newmtl AC_Vent
+Kd 0.12 0.15 0.17
+Ka 0.02 0.025 0.03
+Ks 0.25 0.25 0.25
+Ns 45
+newmtl Tank_Polymer
+Kd 0.28 0.38 0.42
+Ka 0.04 0.06 0.07
+Ks 0.12 0.12 0.12
+Ns 25
+newmtl Tank_Support
+Kd 0.12 0.15 0.17
+Ka 0.02 0.025 0.03
+Ks 0.55 0.55 0.55
+Ns 85

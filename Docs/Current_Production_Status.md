@@ -334,3 +334,11 @@ The repository still is not a complete Unity project. The builder source has not
 - PlayerAnimatorDriver now normalises the Animator MoveSpeed parameter from the CharacterController's actual horizontal velocity rather than raw touch-stick input.
 - This makes the locomotion blend respond to real movement, including phase-dash motion and movement blocked by collisions.
 - Sprint state and grounded state remain separate Animator parameters. This remains unverified until a real Humanoid Animator Controller and character rig are assigned and tested in Unity.
+
+
+## Memory Echo presentation and animation
+
+- Added a short authored reveal animation to ResonanceMemoryEcho: the hidden visual scales into view, then gently floats and rotates after the pulse discovers it.
+- Reveal timing and motion amplitude/frequency are Inspector-configurable; the reveal audio remains optional.
+- Corrected a stale variable reference in PlayerAnimatorDriver's sprint-state calculation after the locomotion speed refactor.
+- These changes are committed source only. The effect, animation parameters and scene wiring still require Unity Editor compilation and Play Mode review.

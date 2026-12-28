@@ -5,7 +5,7 @@ import json
 import os
 
 OUT = os.path.join(os.path.expanduser("~"), "SUPERCELL_Character_Exports")
-CHARACTERS = ("Emerson", "Diamond")
+CHARACTERS = ("Emerson", "Diamond", "Lawrencia", "Mary-Ann", "Tony", "Patrick", "Patrice", "Hubert", "Harrison")
 PROPS = (
     "Calder_Kiosk_07",
     "Calder_Transit_Bench",

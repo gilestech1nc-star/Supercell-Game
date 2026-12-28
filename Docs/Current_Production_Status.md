@@ -433,3 +433,11 @@ The repository still is not a complete Unity project. The builder source has not
 - Blender has not been run in this environment; Emerson/Diamond FBX and Calder prop FBX files do not yet exist in the repository.
 - Unity Editor has not been run here; no imported assets, generated scenes, compilation results or APK have been verified.
 - The generated character meshes are starter models, not final cinematic character art; they still need visual polish, facial details and authored animation clips.
+
+## Original 3D prop models now committed
+
+- Added six original Y-up OBJ models directly under `Assets/ThirdParty/Environment/StreetProps/`: Calder kiosk, transit bench, streetlight, planter, rooftop AC unit and water tank.
+- Added the shared `Calder_Props.mtl` material library and an asset readme.
+- These are genuine importable model source files in GitHub. They have not yet been imported or visually checked by Unity.
+- Added Editor tooling to configure imported model/texture settings, generate environment prop prefabs and validate the import inventory.
+- The Blender generator remains the route for rigged Emerson and Diamond starter models and optional FBX source variants.

@@ -226,7 +226,8 @@ Added a procedural district art pass for residential facade details, balconies, 
 
 ## 3D asset generation and Unity import
 
-- `Tools/Blender/generate_calder_characters.py` generates original rigged Emerson and Diamond starter models plus six Calder prop FBX files using Blender 4.2+.
+- Six original Calder static prop models (kiosk, bench, streetlight, planter, rooftop AC and water tank) are committed as OBJ/MTL under `Assets/ThirdParty/Environment/StreetProps/` and import directly in Unity.
+- `Tools/Blender/generate_calder_characters.py` generates original rigged Emerson and Diamond starter models with blocking Idle/Walk/Run/Jump/Pulse/Talk clips using Blender 4.2+. It also exports optional FBX prop variants.
 - `Assets/Editor/SupercellAssetImportPipeline.cs` configures model/texture import, builds Humanoid character prefabs and validates the imports.
 - The Calder scene builder now automatically uses the imported character prefabs when present, while retaining safe capsule fallbacks.
 - See `Docs/3D_Asset_Import_And_Character_Production.md`.

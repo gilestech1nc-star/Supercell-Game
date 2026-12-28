@@ -1,0 +1,115 @@
+# Unity Editor Validation Checklist
+
+This checklist is the gate between the source-code foundation and a playable vertical slice. It is intentionally Editor-driven: Unity must generate and validate project metadata, scenes, prefabs, import settings, and Android build configuration.
+
+## 1. Create the project
+
+- [ ] Install Unity Hub.
+- [ ] Install Unity Editor **6000.6.12f1 (Unity 6.7 LTS)**.
+- [ ] Include Android Build Support, Android SDK & NDK Tools, and OpenJDK.
+- [ ] Create a new **3D (URP)** project named `SUPERCELL`.
+- [ ] Set the project location in a stable local development folder.
+- [ ] Open the project once and allow the initial import to finish.
+- [ ] Confirm Unity generated `ProjectSettings/`, `Packages/manifest.json`, and `Packages/packages-lock.json`.
+- [ ] Do not replace Unity-generated package versions with guessed versions. Use the URP release offered as compatible by this Editor installation.
+
+## 2. Configure the target platform
+
+- [ ] Open Build Profiles (or Build Settings, depending on the installed Editor UI) and add Android.
+- [ ] Switch the active build target to Android.
+- [ ] Set orientation to Landscape Left or Auto Rotation restricted to landscape.
+- [ ] Set a unique application identifier before producing distributable builds.
+- [ ] Use IL2CPP and ARM64 for the release profile when supported by the selected Unity version and device requirements.
+- [ ] Keep development builds separate from release builds.
+- [ ] Confirm the Android SDK, NDK, and JDK paths are supplied by Unity Hub's installed modules.
+
+## 3. Import the repository source
+
+- [ ] Copy or clone the repository's `Assets/Scripts/` content into the Unity project's `Assets/Scripts/` folder.
+- [ ] Keep the repository's `Docs/` folder available alongside the project.
+- [ ] Wait for Unity compilation and asset import to complete.
+- [ ] Open the Console and resolve every red compiler error before scene assembly.
+- [ ] Record warnings separately; do not hide warnings as a substitute for resolving them.
+- [ ] Check every script's namespace and serialized field dependencies against its actual source.
+
+## 4. Compile and dependency checks
+
+- [ ] Confirm all scripts compile in the selected Editor.
+- [ ] Confirm all referenced types exist and use matching namespaces.
+- [ ] Confirm Unity UI dependencies are available for scripts using `UnityEngine.UI.Text`.
+- [ ] Confirm Animator parameter names match the character Animator Controller:
+  - `MoveSpeed`
+  - `IsGrounded`
+  - `IsSprinting`
+  - `Jump`
+  - `Pulse`
+- [ ] Confirm the ability HUD is wired to the actual pulse charge API.
+- [ ] Confirm the mission HUD, manager, objective list, and completion panel references are assigned.
+- [ ] Confirm the player GameObject uses the expected Player tag where checkpoint logic requires it.
+- [ ] Confirm mobile input state is reset safely when the app loses focus or pauses.
+
+## 5. Build the first scenes
+
+### MainMenu
+- [ ] Create a real Unity scene named `MainMenu`.
+- [ ] Add the SUPERCELL title treatment and Giles Tech studio credit.
+- [ ] Add Play, Continue (only when a valid save exists), Settings, and Quit/Exit where supported.
+- [ ] Ensure buttons have visible focus/pressed feedback and safe touch targets.
+- [ ] Add a settings panel for graphics quality, audio, and control sensitivity.
+- [ ] Verify scene navigation and back behaviour.
+
+### Calder_Prototype
+- [ ] Create a real Unity scene named `Calder_Prototype`.
+- [ ] Add a temporary blockout of Emerson's apartment exterior and the first street route.
+- [ ] Add a player capsule or approved placeholder model with a CharacterController.
+- [ ] Add a camera rig and verify collision/obstruction behaviour.
+- [ ] Add the mobile joystick, look pad, and contextual action buttons.
+- [ ] Add mission services, objective triggers, dialogue services, and checkpoint services.
+- [ ] Add one test interactable and one pulse-reactive clue.
+- [ ] Add a temporary Diamond stand-in at the first meeting point.
+- [ ] Add the mission HUD, dialogue UI, ability charge HUD, and completion panel.
+- [ ] Add lighting and a basic environment that can be profiled on Android.
+
+## 6. First playable acceptance test
+
+The first vertical slice is not accepted until all of the following are verified in Play Mode:
+
+- [ ] Main menu opens without Console errors.
+- [ ] Play loads Calder_Prototype.
+- [ ] Player movement works with touch controls.
+- [ ] Camera look works without interfering with joystick input.
+- [ ] Player animation parameters update correctly.
+- [ ] Mission objectives update in the intended order.
+- [ ] Dialogue starts, advances, and closes correctly.
+- [ ] Interactions select the intended nearby target.
+- [ ] Pulse ability consumes and restores charge correctly.
+- [ ] A pulse-reactive clue responds once per pulse event.
+- [ ] Checkpoint progress survives an application restart.
+- [ ] Mission completion appears only when all required objectives are complete.
+- [ ] Pause/resume and Android app focus changes do not leave controls stuck.
+- [ ] No missing references, pink materials, or broken UI layouts remain.
+
+## 7. Android performance and build verification
+
+- [ ] Test on a physical Android device, not only the Editor Game view.
+- [ ] Start with the Balanced graphics preset.
+- [ ] Profile CPU, GPU, memory, thermal behaviour, and frame pacing.
+- [ ] Treat 30 FPS as the initial baseline; enable 60 FPS only where profiling supports it.
+- [ ] Test Low, Balanced, and High presets on representative devices.
+- [ ] Confirm touch controls remain usable across supported aspect ratios and safe areas.
+- [ ] Build and install a development APK.
+- [ ] Run the complete first-mission acceptance test on-device.
+- [ ] Record device model, Android version, average frame rate, memory observations, and any crashes.
+- [ ] Only call the vertical slice playable after the on-device checks pass.
+
+## 8. Release hygiene
+
+- [ ] Keep generated folders such as `Library/`, `Temp/`, `Obj/`, and local build outputs out of Git.
+- [ ] Commit Unity project metadata and assets required to reproduce the project.
+- [ ] Never commit signing passwords, private keys, access tokens, or personal credentials.
+- [ ] Confirm asset licences and attribution requirements before including third-party models, textures, audio, or fonts.
+- [ ] Keep the working title subject to trademark clearance before commercial release.
+
+## Important status rule
+
+A script committed to GitHub is not proof that the game runs. A scene is not validated until opened in the selected Unity Editor. An Android build is not verified until it installs and runs on a physical device. Record each milestone only after its corresponding test has passed.

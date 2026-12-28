@@ -327,3 +327,10 @@ The repository still is not a complete Unity project. The builder source has not
 - Added a dedicated trigger SphereCollider to the memory echo anchor while keeping the reveal visual hidden until discovered.
 - Corrected the authored caption line break and added a validator check for the receiver collider.
 - This is a source-level correction only. The generated scene must still be rebuilt and validated in Unity, then tested in Play Mode for pulse range and visibility.
+
+
+## Character locomotion animation source refinement
+
+- PlayerAnimatorDriver now normalises the Animator MoveSpeed parameter from the CharacterController's actual horizontal velocity rather than raw touch-stick input.
+- This makes the locomotion blend respond to real movement, including phase-dash motion and movement blocked by collisions.
+- Sprint state and grounded state remain separate Animator parameters. This remains unverified until a real Humanoid Animator Controller and character rig are assigned and tested in Unity.

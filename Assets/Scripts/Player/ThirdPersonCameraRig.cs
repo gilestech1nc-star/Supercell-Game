@@ -1,8 +1,9 @@
 using UnityEngine;
+using GilesTech.Supercell.Input;
 
 namespace GilesTech.Supercell.Player
 {
-    /// <summary>Simple collision-aware follow camera. Assign a head/chest target on the player.</summary>
+    /// <summary>Collision-aware third-person follow camera with touch-driven orbit.</summary>
     public sealed class ThirdPersonCameraRig : MonoBehaviour
     {
         [SerializeField] private Transform target;
@@ -11,23 +12,28 @@ namespace GilesTech.Supercell.Player
         [SerializeField, Min(0.1f)] private float followSharpness = 12f;
         [SerializeField, Range(-20f, 80f)] private float pitch = 12f;
         [SerializeField] private float yaw;
-        [SerializeField] private float lookSensitivity = 150f;
-        [SerializeField] private float minDistance = 0.7f;
+        [SerializeField] private float lookSensitivity = 0.12f;
+        [SerializeField, Min(0.1f)] private float minDistance = 0.7f;
         [SerializeField] private LayerMask collisionMask = ~0;
 
         private void LateUpdate()
         {
-            if (target == null) return;
+            if (target == null)
+            {
+                MobileInputState.ConsumeLookDelta();
+                return;
+            }
 
-            Vector2 look = GilesTech.Supercell.Input.MobileInputState.Look;
-            yaw += look.x * lookSensitivity * Time.deltaTime;
-            pitch = Mathf.Clamp(pitch - look.y * lookSensitivity * Time.deltaTime, -10f, 65f);
+            Vector2 look = MobileInputState.ConsumeLookDelta();
+            yaw += look.x * lookSensitivity;
+            pitch = Mathf.Clamp(pitch - look.y * lookSensitivity, -10f, 65f);
 
             Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
             Vector3 pivot = target.position + targetOffset;
             Vector3 desiredPosition = pivot - rotation * Vector3.forward * distance;
+            Vector3 castDirection = desiredPosition - pivot;
 
-            if (Physics.SphereCast(pivot, 0.22f, desiredPosition - pivot,
+            if (Physics.SphereCast(pivot, 0.22f, castDirection.normalized,
                     out RaycastHit hit, distance, collisionMask, QueryTriggerInteraction.Ignore))
             {
                 float safeDistance = Mathf.Max(minDistance, hit.distance - 0.12f);

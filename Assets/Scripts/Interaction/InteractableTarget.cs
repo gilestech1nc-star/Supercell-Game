@@ -12,14 +12,30 @@ namespace Supercell.Interaction
         [SerializeField] private string objectiveIdOnUse = "";
         [SerializeField, Min(1)] private int objectiveProgress = 1;
         [SerializeField] private bool oneShot = true;
+        [SerializeField] private bool requireObjectiveActive = false;
         [Header("Optional Story Choice Effect")]
         [SerializeField] private CharacterRelationship relationship;
         [SerializeField, Range(-25, 25)] private int trustChange;
 
         private bool used;
+        private Supercell.Gameplay.MissionManager mission;
+
+        private void Awake()
+        {
+            mission = FindObjectOfType<Supercell.Gameplay.MissionManager>();
+        }
 
         public string Prompt => prompt;
-        public bool CanInteract => !used && (dialogue != null || !string.IsNullOrWhiteSpace(objectiveIdOnUse));
+        public bool CanInteract
+        {
+            get
+            {
+                if (used || (dialogue == null && string.IsNullOrWhiteSpace(objectiveIdOnUse))) return false;
+                if (!requireObjectiveActive || string.IsNullOrWhiteSpace(objectiveIdOnUse)) return true;
+                return mission != null && mission.CurrentObjective != null &&
+                    string.Equals(mission.CurrentObjective.Id, objectiveIdOnUse, System.StringComparison.Ordinal);
+            }
+        }
 
         public bool Interact()
         {
@@ -36,8 +52,6 @@ namespace Supercell.Interaction
 
             if (!string.IsNullOrWhiteSpace(objectiveIdOnUse))
             {
-                Supercell.Gameplay.MissionManager mission =
-                    FindObjectOfType<Supercell.Gameplay.MissionManager>();
                 if (mission != null)
                     mission.AddProgress(objectiveIdOnUse, objectiveProgress);
             }

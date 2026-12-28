@@ -108,6 +108,10 @@ The first vertical slice is not accepted until all of the following are verified
 - [ ] Pulse ability consumes and restores charge correctly.
 - [ ] A pulse-reactive clue responds once per pulse event.
 - [ ] Checkpoint progress survives an application restart.
+- [ ] CheckpointSystem restores saved position and mission progress when Continue loads Calder.
+- [ ] After checkpoint activation, each later objective update is saved without requiring another checkpoint.
+- [ ] Dialogue locks player movement and clears any held touch input until the conversation ends.
+- [ ] Run the Calder validator and confirm it checks checkpoint references, restore-on-start, the dialogue asset, and the legacy UI input module.
 - [ ] Mission completion appears only when all required objectives are complete.
 - [ ] Pause/resume and Android app focus changes do not leave controls stuck.
 - [ ] No missing references, pink materials, or broken UI layouts remain.

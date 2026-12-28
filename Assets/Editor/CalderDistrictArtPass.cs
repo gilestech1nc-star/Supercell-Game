@@ -17,6 +17,7 @@ namespace GilesTech.Supercell.EditorTools
         private const string ScenePath = "Assets/Scenes/Calder_Vertical_Slice.unity";
         private const string MaterialFolder = "Assets/Art/Materials/Calder";
         private static GameObject sourceCubeObject;
+        private static readonly List<Mesh> TemporaryMeshes = new List<Mesh>();
         private static readonly Dictionary<Material, List<CombineInstance>> Batches = new Dictionary<Material, List<CombineInstance>>();
         private static Mesh sourceCube;
 
@@ -41,6 +42,7 @@ namespace GilesTech.Supercell.EditorTools
             }
 
             Batches.Clear();
+            TemporaryMeshes.Clear();
             EnsureFolder("Assets", "Art");
             EnsureFolder("Assets/Art", "Materials");
             EnsureFolder("Assets/Art/Materials", "Calder");
@@ -86,6 +88,9 @@ namespace GilesTech.Supercell.EditorTools
                 batch.isStatic = true;
             }
 
+            for (int i = 0; i < TemporaryMeshes.Count; i++)
+                if (TemporaryMeshes[i] != null) Object.DestroyImmediate(TemporaryMeshes[i]);
+            TemporaryMeshes.Clear();
             DestroyImmediate(sourceCubeObject);
             sourceCubeObject = null;
             sourceCube = null;
@@ -244,7 +249,7 @@ namespace GilesTech.Supercell.EditorTools
             AddBox(0f, 0.025f, 20.5f, 15.6f, 0.05f, 31f, dark);
             for (int i = 0; i < 8; i++)
             {
-                float z = 1f + i * 4.2f;
+                float z = 6f + i * 3.8f;
                 AddBox(0f, 0.015f, z, 0.12f, 0.025f, 1.7f, marking);
             }
             AddBox(-8.0f, 0.10f, 20.5f, 0.34f, 0.20f, 31f, curb);
@@ -291,7 +296,7 @@ namespace GilesTech.Supercell.EditorTools
             m.SetTriangles(triangles, 0);
             m.RecalculateNormals();
             AddMesh(m, new Vector3(x, y, z), Quaternion.identity, Vector3.one, material);
-            Object.DestroyImmediate(m);
+            TemporaryMeshes.Add(m);
         }
 
         private static void AddSphere(float x, float y, float z, float diameter, Material material)

@@ -30,3 +30,12 @@ Scripts are developed in small, testable units. Scene and prefab wiring must be 
 ## Mission progression
 
 MissionManager accepts progress only for the current incomplete objective, preserving the configured objective order. See `Docs/Opening_Mission_Dialogue_And_Interaction.md` for setup and validation.
+
+
+## Editor automation
+
+Editor-only generation and validation tools are under `Assets/Editor`:
+- `CalderVerticalSliceBuilder.cs` generates the first primitive greybox scene and connects core gameplay systems.
+- `CalderSceneValidator.cs` checks the generated scene's core components and references.
+
+See `Docs/Unity_Editor_First_Playable_Run.md` for the required Unity project setup and test sequence.

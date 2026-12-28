@@ -57,7 +57,8 @@ Exit criteria: first mission communicates the mystery and player understands the
 ## Phase 5 — Menus, accessibility and polish
 - [x] Add offline audio routing foundation for music, ambience and one-shot SFX.
 - [ ] Main menu, pause menu, settings and credits.
-- [ ] Wire music, effects and ambience sliders to `GameAudioManager`.
+- [x] Add `AudioSettingsUI` source to bind music, effects and ambience sliders to `GameAudioManager`.
+- [ ] Attach the component and assign sliders in the Unity settings scene.
 - [ ] Validate master volume and channel-volume persistence on Android.
 - [ ] Subtitle sizing and background options.
 - [ ] Adjustable touch controls.

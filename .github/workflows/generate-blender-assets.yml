@@ -8,11 +8,6 @@ on:
       - "Tools/Blender/generate_calder_characters.py"
       - "Tools/Blender/validate_calder_exports.py"
       - "Tools/Blender/prepare_unity_import.py"
-      - "Tools/Validation/validate_repository.py"
-      - "Assets/Editor/**"
-      - "Assets/Scripts/**"
-      - "Packages/manifest.json"
-      - "ProjectSettings/ProjectVersion.txt"
       - ".github/workflows/generate-blender-assets.yml"
   workflow_dispatch:
 

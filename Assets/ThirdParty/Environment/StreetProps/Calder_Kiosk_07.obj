@@ -1,0 +1,128 @@
+mtllib Calder_Props.mtl
+o Calder_Kiosk_07
+v -1.40000 0.00000 -1.00000
+v 1.40000 0.00000 -1.00000
+v 1.40000 0.00000 1.00000
+v -1.40000 0.00000 1.00000
+v -1.40000 2.50000 -1.00000
+v 1.40000 2.50000 -1.00000
+v 1.40000 2.50000 1.00000
+v -1.40000 2.50000 1.00000
+v -1.52500 2.50000 -1.10000
+v 1.52500 2.50000 -1.10000
+v 1.52500 2.50000 1.10000
+v -1.52500 2.50000 1.10000
+v -1.52500 2.66000 -1.10000
+v 1.52500 2.66000 -1.10000
+v 1.52500 2.66000 1.10000
+v -1.52500 2.66000 1.10000
+v -1.12500 0.96500 -1.15000
+v 1.12500 0.96500 -1.15000
+v 1.12500 0.96500 -0.99000
+v -1.12500 0.96500 -0.99000
+v -1.12500 1.09500 -1.15000
+v 1.12500 1.09500 -1.15000
+v 1.12500 1.09500 -0.99000
+v -1.12500 1.09500 -0.99000
+v -1.10000 1.39000 -1.03250
+v 1.10000 1.39000 -1.03250
+v 1.10000 1.39000 -0.99750
+v -1.10000 1.39000 -0.99750
+v -1.10000 2.17000 -1.03250
+v 1.10000 2.17000 -1.03250
+v 1.10000 2.17000 -0.99750
+v -1.10000 2.17000 -0.99750
+v 1.26000 0.17500 -0.57500
+v 1.38000 0.17500 -0.57500
+v 1.38000 0.17500 0.47500
+v 1.26000 0.17500 0.47500
+v 1.26000 2.32500 -0.57500
+v 1.38000 2.32500 -0.57500
+v 1.38000 2.32500 0.47500
+v 1.26000 2.32500 0.47500
+v -0.77500 2.23000 -1.16000
+v 0.77500 2.23000 -1.16000
+v 0.77500 2.23000 -1.10000
+v -0.77500 2.23000 -1.10000
+v -0.77500 2.45000 -1.16000
+v 0.77500 2.45000 -1.16000
+v 0.77500 2.45000 -1.10000
+v -0.77500 2.45000 -1.10000
+g KioskBody
+usemtl Kiosk_Concrete
+f 1 4 3 2
+usemtl Kiosk_Concrete
+f 5 6 7 8
+usemtl Kiosk_Concrete
+f 1 2 6 5
+usemtl Kiosk_Concrete
+f 2 3 7 6
+usemtl Kiosk_Concrete
+f 3 4 8 7
+usemtl Kiosk_Concrete
+f 4 1 5 8
+g KioskRoof
+usemtl Kiosk_Blue
+f 9 12 11 10
+usemtl Kiosk_Blue
+f 13 14 15 16
+usemtl Kiosk_Blue
+f 9 10 14 13
+usemtl Kiosk_Blue
+f 10 11 15 14
+usemtl Kiosk_Blue
+f 11 12 16 15
+usemtl Kiosk_Blue
+f 12 9 13 16
+g ServingCounter
+usemtl Kiosk_Warm
+f 17 20 19 18
+usemtl Kiosk_Warm
+f 21 22 23 24
+usemtl Kiosk_Warm
+f 17 18 22 21
+usemtl Kiosk_Warm
+f 18 19 23 22
+usemtl Kiosk_Warm
+f 19 20 24 23
+usemtl Kiosk_Warm
+f 20 17 21 24
+g FrontGlass
+usemtl Kiosk_Glass
+f 25 28 27 26
+usemtl Kiosk_Glass
+f 29 30 31 32
+usemtl Kiosk_Glass
+f 25 26 30 29
+usemtl Kiosk_Glass
+f 26 27 31 30
+usemtl Kiosk_Glass
+f 27 28 32 31
+usemtl Kiosk_Glass
+f 28 25 29 32
+g SideDoor
+usemtl Kiosk_Blue
+f 33 36 35 34
+usemtl Kiosk_Blue
+f 37 38 39 40
+usemtl Kiosk_Blue
+f 33 34 38 37
+usemtl Kiosk_Blue
+f 34 35 39 38
+usemtl Kiosk_Blue
+f 35 36 40 39
+usemtl Kiosk_Blue
+f 36 33 37 40
+g SignPanel
+usemtl Kiosk_Warm
+f 41 44 43 42
+usemtl Kiosk_Warm
+f 45 46 47 48
+usemtl Kiosk_Warm
+f 41 42 46 45
+usemtl Kiosk_Warm
+f 42 43 47 46
+usemtl Kiosk_Warm
+f 43 44 48 47
+usemtl Kiosk_Warm
+f 44 41 45 48

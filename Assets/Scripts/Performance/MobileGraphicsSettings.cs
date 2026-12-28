@@ -22,7 +22,9 @@ namespace Supercell.Performance
 
         private void Awake()
         {
-            int fallback = Mathf.Clamp(balancedQualityIndex, 0, Mathf.Max(0, QualitySettings.names.Length - 1));
+            int fallback = balancedQualityIndex;
+            if (QualitySettings.names != null && QualitySettings.names.Length > 0)
+                fallback = Mathf.Clamp(balancedQualityIndex, 0, QualitySettings.names.Length - 1);
             int savedQualityIndex = PlayerPrefs.GetInt(QualityPreferenceKey, fallback);
             ApplyQualityIndex(savedQualityIndex, false);
         }

@@ -3,6 +3,7 @@ using System;
 using System.IO;
 using System.Linq;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEngine;
 
 namespace GilesTech.Supercell.EditorTools
@@ -43,7 +44,7 @@ namespace GilesTech.Supercell.EditorTools
                 bool character = path.StartsWith(CharacterFolder + "/", StringComparison.OrdinalIgnoreCase);
                 importer.importCameras = false;
                 importer.importLights = false;
-                importer.importAnimation = false;
+                importer.importAnimation = character;
                 importer.meshCompression = ModelImporterMeshCompression.Medium;
                 importer.isReadable = false;
 
@@ -131,12 +132,96 @@ namespace GilesTech.Supercell.EditorTools
             animator.avatar = avatar;
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
+            AnimatorController controller = BuildAnimatorController(characterName, modelPath);
+            if (controller != null)
+                animator.runtimeAnimatorController = controller;
+            else
+                Debug.LogWarning("[SUPERCELL] No imported animation clips found for " + characterName +
+                    ". The Humanoid model will remain in its bind pose until clips are supplied.");
 
             string prefabPath = PrefabFolder + "/" + characterName + ".prefab";
             PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
             UnityEngine.Object.DestroyImmediate(instance);
             Debug.Log("[SUPERCELL] Created " + prefabPath + " with Humanoid Avatar " + avatar.name);
             return 1;
+        }
+
+        private static AnimatorController BuildAnimatorController(string characterName, string modelPath)
+        {
+            AnimationClip[] clips = AssetDatabase.LoadAllAssetsAtPath(modelPath)
+                .OfType<AnimationClip>()
+                .Where(clip => clip != null && !clip.name.StartsWith("__preview__", StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+
+            AnimationClip FindClip(string keyword)
+            {
+                return clips.FirstOrDefault(clip =>
+                    clip.name.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0);
+            }
+
+            AnimationClip idle = FindClip("Idle") ?? clips.FirstOrDefault();
+            if (idle == null) return null;
+
+            string folder = "Assets/Animation/Controllers";
+            EnsureFolder("Assets", "Animation");
+            EnsureFolder("Assets/Animation", "Controllers");
+            string controllerPath = folder + "/" + characterName + ".controller";
+            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath) != null)
+                AssetDatabase.DeleteAsset(controllerPath);
+
+            AnimatorController controller = AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
+            controller.AddParameter("MoveSpeed", AnimatorControllerParameterType.Float);
+            controller.AddParameter("IsGrounded", AnimatorControllerParameterType.Bool);
+            controller.AddParameter("IsSprinting", AnimatorControllerParameterType.Bool);
+            controller.AddParameter("Jump", AnimatorControllerParameterType.Trigger);
+            controller.AddParameter("Pulse", AnimatorControllerParameterType.Trigger);
+
+            BlendTree locomotion = new BlendTree
+            {
+                name = characterName + "_Locomotion",
+                blendType = BlendTreeType.Simple1D,
+                blendParameter = "MoveSpeed",
+                useAutomaticThresholds = false
+            };
+            locomotion.AddChild(idle, 0f);
+            AnimationClip walk = FindClip("Walk");
+            AnimationClip run = FindClip("Run");
+            if (walk != null) locomotion.AddChild(walk, 0.4f);
+            if (run != null) locomotion.AddChild(run, 1f);
+            AssetDatabase.AddObjectToAsset(locomotion, controller);
+
+            AnimatorStateMachine stateMachine = controller.layers[0].stateMachine;
+            AnimatorState locomotionState = stateMachine.defaultState;
+            if (locomotionState == null) locomotionState = stateMachine.AddState("Locomotion");
+            locomotionState.name = "Locomotion";
+            locomotionState.motion = locomotion;
+            stateMachine.defaultState = locomotionState;
+
+            AddActionState(stateMachine, locomotionState, FindClip("Jump"), "Jump", "Jump");
+            AddActionState(stateMachine, locomotionState, FindClip("Pulse"), "Pulse", "Pulse");
+
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[SUPERCELL] Created " + controllerPath + " from " + clips.Length +
+                " imported animation clip(s).");
+            return controller;
+        }
+
+        private static void AddActionState(AnimatorStateMachine machine, AnimatorState locomotion,
+            AnimationClip clip, string stateName, string triggerName)
+        {
+            if (clip == null) return;
+            AnimatorState actionState = machine.AddState(stateName);
+            actionState.motion = clip;
+            AnimatorStateTransition enter = locomotion.AddTransition(actionState);
+            enter.hasExitTime = false;
+            enter.duration = 0.08f;
+            enter.AddCondition(AnimatorConditionMode.If, 0f, triggerName);
+
+            AnimatorStateTransition exit = actionState.AddTransition(locomotion);
+            exit.hasExitTime = true;
+            exit.exitTime = 0.9f;
+            exit.duration = 0.08f;
         }
 
         [MenuItem("Tools/SUPERCELL/Validate Character Imports")]

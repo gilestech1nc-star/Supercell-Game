@@ -39,3 +39,6 @@ Editor-only generation and validation tools are under `Assets/Editor`:
 - `CalderSceneValidator.cs` checks the generated scene's core components and references.
 
 See `Docs/Unity_Editor_First_Playable_Run.md` for the required Unity project setup and test sequence.
+
+
+- `UI/InteractionPromptUI.cs`: displays and hides the current camera-targeted interaction prompt using PlayerInteraction.PromptChanged.

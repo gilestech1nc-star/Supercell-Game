@@ -52,6 +52,66 @@ def make_capsule(name, a, b, radius, mat, group, parts, depth_scale=1.0):
     # capsule-like and vertical; the rig controls limb motion after export.
     return obj
 
+def create_character_actions(rig):
+    # Simple authored starter motion on the generated humanoid rig.
+    # These are blocking clips for integration, not final performance animation.
+    def action(name, frames, pose_map):
+        rig.animation_data_create()
+        act = bpy.data.actions.new(name=name)
+        rig.animation_data.action = act
+        for pb in rig.pose.bones:
+            pb.rotation_mode = 'XYZ'
+            pb.rotation_euler = (0.0, 0.0, 0.0)
+            pb.keyframe_insert(data_path="rotation_euler", frame=frames[0], group=pb.name)
+            pb.keyframe_insert(data_path="rotation_euler", frame=frames[-1], group=pb.name)
+        for frame, values in pose_map.items():
+            for bone_name, rotation in values.items():
+                pb = rig.pose.bones.get(bone_name)
+                if pb:
+                    pb.rotation_euler = rotation
+                    pb.keyframe_insert(data_path="rotation_euler", frame=frame, group=bone_name)
+        act.use_fake_user = True
+        act.frame_range = (frames[0], frames[-1])
+        return act
+
+    action("Idle", [1, 30, 60], {
+        30: {"Chest": (0.015, 0.0, 0.0), "Head": (0.0, 0.012, 0.0)}
+    })
+    action("Walk", [1, 11, 21, 31, 41], {
+        11: {"LeftUpperLeg": (0.42,0,0), "RightUpperLeg": (-0.42,0,0),
+             "LeftUpperArm": (-0.28,0,0), "RightUpperArm": (0.28,0,0),
+             "LeftLowerLeg": (-0.16,0,0), "RightLowerLeg": (0.10,0,0)},
+        21: {},
+        31: {"LeftUpperLeg": (-0.42,0,0), "RightUpperLeg": (0.42,0,0),
+             "LeftUpperArm": (0.28,0,0), "RightUpperArm": (-0.28,0,0),
+             "LeftLowerLeg": (0.10,0,0), "RightLowerLeg": (-0.16,0,0)}
+    })
+    action("Run", [1, 9, 17, 25, 33], {
+        9: {"LeftUpperLeg": (0.72,0,0), "RightUpperLeg": (-0.72,0,0),
+            "LeftUpperArm": (-0.58,0,0), "RightUpperArm": (0.58,0,0),
+            "LeftLowerLeg": (-0.32,0,0), "RightLowerLeg": (0.18,0,0)},
+        17: {},
+        25: {"LeftUpperLeg": (-0.72,0,0), "RightUpperLeg": (0.72,0,0),
+             "LeftUpperArm": (0.58,0,0), "RightUpperArm": (-0.58,0,0),
+             "LeftLowerLeg": (0.18,0,0), "RightLowerLeg": (-0.32,0,0)}
+    })
+    action("Jump", [1, 8, 18], {
+        8: {"LeftUpperLeg": (-0.25,0,0), "RightUpperLeg": (-0.25,0,0),
+            "LeftUpperArm": (0.55,0,0), "RightUpperArm": (0.55,0,0),
+            "LeftLowerArm": (-0.35,0,0), "RightLowerArm": (-0.35,0,0)},
+        18: {}
+    })
+    action("Pulse", [1, 6, 16], {
+        6: {"Chest": (-0.12,0,0), "LeftUpperArm": (-0.38,0,0),
+            "RightUpperArm": (-0.38,0,0), "Head": (-0.05,0,0)},
+        16: {}
+    })
+    action("Talk", [1, 12, 24], {
+        12: {"RightUpperArm": (0.0,0.0,0.28), "RightLowerArm": (-0.18,0,0),
+             "Head": (0.0,0.04,0.0)},
+        24: {}
+    })
+
 def make_character(label, palette):
     clear_scene()
     skin = material(label+"_Skin", palette["skin"])
@@ -138,6 +198,7 @@ def make_character(label, palette):
     rig.name = label+"_Armature"
     rig.data.name = label+"_HumanoidAvatar"
     rig.show_in_front = True
+    create_character_actions(rig)
     rig["Character"] = label
     rig["RigType"] = "Humanoid"
     mesh["AssetStatus"] = "Original procedural starter model; requires artistic polish and animation."
@@ -149,7 +210,10 @@ def make_character(label, palette):
     fbx_path = os.path.join(OUT, label+".fbx")
     bpy.ops.export_scene.fbx(filepath=fbx_path, use_selection=True, apply_unit_scale=True,
         apply_scale_options='FBX_SCALE_ALL', axis_forward='-Z', axis_up='Y',
-        add_leaf_bones=False, bake_anim=False, object_types={'ARMATURE','MESH'})
+        add_leaf_bones=False, bake_anim=True, bake_anim_use_nla_strips=False,
+        bake_anim_use_all_actions=True, bake_anim_force_startend_keying=True,
+        bake_anim_step=1.0, bake_anim_simplify_factor=0.0,
+        object_types={'ARMATURE','MESH'})
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, label+"_Source.blend"))
     print("Exported character:", fbx_path)
 

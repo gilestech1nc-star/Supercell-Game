@@ -291,9 +291,12 @@ namespace GilesTech.Supercell.EditorTools
             BoxCollider box = trigger.AddComponent<BoxCollider>();
             box.isTrigger = true;
             box.size = new Vector3(5f, 2f, 3f);
+
+            GameObject respawn = new GameObject("Checkpoint Respawn Point");
+            respawn.transform.position = new Vector3(0f, 0.15f, 9f);
             CheckpointTrigger checkpointTrigger = trigger.AddComponent<CheckpointTrigger>();
             SetObject(checkpointTrigger, "checkpointSystem", checkpoint);
-            SetObject(checkpointTrigger, "respawnPoint", trigger.transform);
+            SetObject(checkpointTrigger, "respawnPoint", respawn.transform);
         }
 
         private static void CreateGameplayUI(MissionManager mission)

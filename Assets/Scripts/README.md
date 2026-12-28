@@ -13,3 +13,9 @@ Runtime modules:
 - Save: versioned local save data
 
 Scripts are developed in small, testable units. Scene and prefab wiring must be completed and validated in the Unity Editor.
+
+## Characters and world
+
+- `Characters/CharacterRelationship.cs`: offline trust state for named story characters.
+- `World/WorldAtmosphereController.cs`: scene-level clear, overcast and light-rain atmosphere presets.
+- `Interaction/InteractableTarget.cs`: optional relationship trust effect after a successful interaction.

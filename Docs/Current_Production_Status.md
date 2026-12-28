@@ -199,3 +199,9 @@ The repository still is not a complete Unity project. The builder source has not
 - Updated `Assets/Editor/CalderVerticalSliceBuilder.cs` to attach the controller to Emerson, create a sentinel encounter target, and add SHIELD and DASH touch controls.
 - Added `Docs/Character_Animation_Free_Training_Pipeline.md` describing a no-subscription character animation workflow using Blender, Unity Animator and carefully licence-checked optional animation sources.
 - The new scripts and builder integration are source changes only. They have not been compiled or played in Unity. Final character rigs, authored animation clips, visual effects and Android validation are still required.
+
+
+## App icon artwork
+
+- Added original editable vector master `Assets/Art/Branding/SUPERCELL_AppIcon_Source.svg` with the radar-ring / metallic signal emblem.
+- Export a 512 × 512 PNG in free Inkscape for device-size review, then create Android adaptive icon foreground/background variants. The SVG source is committed; no PNG import or Android launcher validation has yet occurred.

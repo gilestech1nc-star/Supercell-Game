@@ -131,3 +131,12 @@ The repository still is not a complete Unity project. The builder source has not
 - Added `GameMenuActionButton` runtime bindings and `GameMenuController.RestartCurrentScene()` so pause actions survive scene serialization.
 - Extended the Editor validator to require the menu controller and all three action buttons.
 - The generated slice currently has no MainMenu scene; the restart action is wired, while return-to-main-menu remains outside this generated scene milestone.
+
+
+## Calder visual identity and pulse-reactive environment
+
+- Added a District 07 gateway, raised transit silhouette and repeated street-light landmarks to the generated Calder scene.
+- Added three cyan signal pylons with `SupercellPulseReactiveProp`, which respond to the non-combat pulse using a short emission and scale resonance.
+- The response uses a `MaterialPropertyBlock` to avoid instantiating a separate material per prop.
+- Extended the Editor validator to check the gateway and all three reactive pylons.
+- This is a distinctive greybox art-direction pass, not final destruction simulation or final environment art. Final meshes, lighting, materials, VFX and Android performance still require Unity production and testing.

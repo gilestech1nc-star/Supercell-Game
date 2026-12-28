@@ -47,9 +47,23 @@ Accessibility is part of the core game experience, not a late polish pass. The f
 9. A player can complete Mission 01 with audio muted.
 10. App interruption and resume do not leave controls stuck or dialogue input active.
 
+## Subtitle presenter source implementation
+
+`Assets/Scripts/Dialogue/DialogueUI.cs` now provides:
+- Standard, Large and Extra Large subtitle presets (1.0x, 1.2x and 1.4x).
+- Persistent preset selection using `supercell_subtitle_scale`.
+- Adjustable subtitle background alpha, clamped to 0.55–1.0 and persisted using `supercell_subtitle_background_alpha`.
+- Optional background Image reference so the subtitle panel's visibility CanvasGroup can remain separate from its backing opacity.
+
+Unity Editor wiring still required:
+1. Assign the subtitle backing Image to `Subtitle Background` on the DialogueUI component.
+2. Add three settings controls that call `SetSubtitleScale(0)`, `SetSubtitleScale(1)` and `SetSubtitleScale(2)`.
+3. Connect an opacity slider to `SetSubtitleBackgroundAlpha(float)`, with a range of 0.55–1.0.
+4. Confirm the Text components use sensible baseline font sizes and that larger presets fit all supported landscape layouts.
+
 ## Implementation boundary
 
-This document defines the intended behaviour. It does not claim that subtitle scaling, screen-shake settings or all accessibility options are already implemented. Each option must be connected to the actual Unity UI, persisted, and validated in Play Mode and on Android hardware before being marked complete.
+The subtitle presenter source now contains the scaling and backing-opacity controls, but the settings UI is not yet wired in a Unity scene. Screen-shake settings and the remaining accessibility options are still planned. All options must be validated in Play Mode and on Android hardware before being marked complete.
 
 ## Recommended implementation order
 

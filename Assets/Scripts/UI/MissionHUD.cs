@@ -15,7 +15,12 @@ namespace Supercell.UI
 
         private void OnEnable()
         {
-            if (mission == null) return;
+            if (mission == null) mission = FindObjectOfType<MissionManager>();
+            if (mission == null)
+            {
+                Debug.LogWarning("MissionHUD could not find a MissionManager.", this);
+                return;
+            }
             mission.ObjectiveChanged += Refresh;
             mission.MissionCompleted += ShowComplete;
             Refresh(mission.CurrentObjective, mission.CompletedCount, mission.Objectives.Count);
@@ -33,7 +38,7 @@ namespace Supercell.UI
             if (hudGroup == null) return;
             hudGroup.alpha = visible ? 1f : 0f;
             hudGroup.interactable = visible;
-            hudGroup.blocksRaycasts = visible;
+            hudGroup.blocksRaycasts = false;
         }
 
         private void Refresh(MissionObjective objective, int completed, int total)

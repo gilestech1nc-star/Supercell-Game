@@ -1,0 +1,42 @@
+name: SUPERCELL Source Checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Assets/Editor/**"
+      - "Assets/Scripts/**"
+      - "Assets/Tests/**"
+      - "Tools/Validation/**"
+      - "Packages/manifest.json"
+      - "ProjectSettings/ProjectVersion.txt"
+      - ".github/workflows/source-checks.yml"
+  pull_request:
+    paths:
+      - "Assets/Editor/**"
+      - "Assets/Scripts/**"
+      - "Assets/Tests/**"
+      - "Tools/Validation/**"
+      - "Packages/manifest.json"
+      - "ProjectSettings/ProjectVersion.txt"
+      - ".github/workflows/source-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  source-checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Python, JSON and C# source structure
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile Tools/Validation/validate_repository.py
+          python3 Tools/Validation/validate_repository.py
+          python3 -m json.tool Packages/manifest.json > /dev/null
+          python3 -m json.tool Assets/Tests/PlayMode/SUPERCELL.PlayModeTests.asmdef > /dev/null
+          git diff --check

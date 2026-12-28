@@ -120,13 +120,40 @@ namespace GilesTech.Supercell.EditorTools
                 errors.Add("AbilityChargeHUD is missing.");
             if (Object.FindObjectOfType<MissionCompletionPanel>(true) == null)
                 errors.Add("MissionCompletionPanel is missing.");
-            if (Object.FindObjectOfType<CheckpointSystem>(true) == null)
+            CheckpointSystem checkpointSystem = Object.FindObjectOfType<CheckpointSystem>(true);
+            if (checkpointSystem == null)
                 errors.Add("CheckpointSystem is missing.");
+            else
+            {
+                SerializedObject checkpointSo = new SerializedObject(checkpointSystem);
+                if (player != null && checkpointSo.FindProperty("player").objectReferenceValue != player.transform)
+                    errors.Add("CheckpointSystem.player must reference Emerson_PlayerRoot.");
+                if (mission != null && checkpointSo.FindProperty("mission").objectReferenceValue != mission)
+                    errors.Add("CheckpointSystem.mission must reference the opening MissionManager.");
+                if (!checkpointSo.FindProperty("loadCheckpointOnStart").boolValue)
+                    errors.Add("CheckpointSystem must load an existing save when the Calder scene starts, so Continue can restore progress.");
+            }
+
             if (Object.FindObjectOfType<EventSystem>(true) == null)
                 errors.Add("EventSystem is missing.");
+            if (Object.FindObjectOfType<StandaloneInputModule>(true) == null)
+                errors.Add("StandaloneInputModule is missing; generated legacy UI touch controls need an active input module.");
 
-            if (GameObject.Find("Diamond_NPC_Placeholder") == null)
+            GameObject diamondObject = GameObject.Find("Diamond_NPC_Placeholder");
+            if (diamondObject == null)
                 errors.Add("Diamond placeholder is missing.");
+            else
+            {
+                InteractableTarget diamondTarget = diamondObject.GetComponent<InteractableTarget>();
+                if (diamondTarget == null)
+                    errors.Add("Diamond placeholder is missing its InteractableTarget component.");
+                else
+                {
+                    SerializedObject diamondSo = new SerializedObject(diamondTarget);
+                    if (diamondSo.FindProperty("dialogue").objectReferenceValue == null)
+                        errors.Add("Diamond's first-meeting dialogue sequence is not assigned.");
+                }
+            }
             if (GameObject.Find("Reactive Signal Clue") == null)
                 errors.Add("Reactive signal receiver is missing.");
             GameObject memoryEcho = FindSceneObject("Resonance Memory Echo — First Fragment");

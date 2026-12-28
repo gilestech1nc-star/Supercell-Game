@@ -52,3 +52,14 @@ An asset is not accepted merely because it is free. It must:
 - Be technically sound and mobile-optimised.
 - Have a documented licence and provenance.
 - Pass in-scene visual review and Android performance testing.
+
+
+## Candidate asset shortlist (not imported)
+
+See `Docs/Initial_Free_Asset_Shortlist.md` for the exact candidate pages and evaluation notes. Current candidates include modular urban apartment facades, a CC0 tenement streetwall, selected city props, a curated environment repository, character/animation foundations and CC0 Foley. All candidate rows remain pending original-page licence verification, acquisition, import, adaptation, Unity review and Android profiling.
+
+## Staging and audit tools
+
+- `Assets/Editor/SupercellAssetStagingSetup.cs` creates organised staging folders and intake README files.
+- `Assets/Editor/SupercellThirdPartyAssetAudit.cs` creates a technical inventory and screening report.
+- These tools are source committed but have not yet been run in Unity.

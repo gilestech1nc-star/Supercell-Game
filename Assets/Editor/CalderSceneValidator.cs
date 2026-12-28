@@ -73,6 +73,8 @@ namespace GilesTech.Supercell.EditorTools
                 }
                 if (player.GetComponent<Supercell.Abilities.SupercellPulse>() == null)
                     errors.Add("SupercellPulse is missing from the player.");
+                if (player.GetComponent<Supercell.Abilities.ResonanceCombatController>() == null)
+                    errors.Add("ResonanceCombatController is missing; primary mobile pulse input must have one owner.");
             }
 
             Camera camera = Camera.main;
@@ -119,6 +121,22 @@ namespace GilesTech.Supercell.EditorTools
                 errors.Add("Diamond placeholder is missing.");
             if (GameObject.Find("Reactive Signal Clue") == null)
                 errors.Add("Reactive signal receiver is missing.");
+            GameObject memoryEcho = FindSceneObject("Resonance Memory Echo — First Fragment");
+            if (memoryEcho == null)
+                errors.Add("The signature resonance memory echo is missing.");
+            else
+            {
+                Supercell.Abilities.ResonanceMemoryEcho echo =
+                    memoryEcho.GetComponent<Supercell.Abilities.ResonanceMemoryEcho>();
+                if (echo == null)
+                    errors.Add("The resonance memory echo is missing its reactive component.");
+                else
+                {
+                    SerializedObject echoSo = new SerializedObject(echo);
+                    if (echoSo.FindProperty("visualRoot").objectReferenceValue == null)
+                        errors.Add("The resonance memory echo has no reveal visual assigned.");
+                }
+            }
             if (FindSceneObject("Signal Clue Revealed Marker") == null)
                 errors.Add("Signal clue reveal marker is missing.");
             if (GameObject.Find("Supercell Charge Cache") == null)

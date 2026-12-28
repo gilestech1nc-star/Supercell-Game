@@ -23,13 +23,26 @@ namespace Supercell.Abilities
         public int ResonanceHits { get; private set; }
         public bool IsDisabled { get; private set; }
 
+        private Vector3 basePosition;
+        private float phase;
+
         private void Awake()
         {
+            basePosition = transform.position;
+            phase = UnityEngine.Random.Range(0f, 6.28f);
             if (visualRenderers == null || visualRenderers.Length == 0)
                 visualRenderers = GetComponentsInChildren<Renderer>();
             if (collidersToDisable == null || collidersToDisable.Length == 0)
                 collidersToDisable = GetComponentsInChildren<Collider>();
             SetStatusColour(activeColour);
+        }
+
+        private void Update()
+        {
+            if (IsDisabled) return;
+            float t = Time.time + phase;
+            transform.position = basePosition + Vector3.up * (Mathf.Sin(t * 1.15f) * 0.12f);
+            transform.Rotate(Vector3.up, 28f * Time.deltaTime, Space.World);
         }
 
         public void ReceiveResonance(Vector3 sourcePosition)

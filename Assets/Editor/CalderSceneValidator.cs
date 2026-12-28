@@ -17,6 +17,20 @@ namespace GilesTech.Supercell.EditorTools
     /// <summary>Checks the generated Calder scene wiring and reports actionable issues.</summary>
     public static class CalderSceneValidator
     {
+        private static GameObject FindSceneObject(string objectName)
+        {
+            var activeScene = EditorSceneManager.GetActiveScene();
+            GameObject[] allObjects = Resources.FindObjectsOfTypeAll<GameObject>();
+            for (int i = 0; i < allObjects.Length; i++)
+            {
+                GameObject candidate = allObjects[i];
+                if (candidate != null && candidate.scene == activeScene &&
+                    string.Equals(candidate.name, objectName, System.StringComparison.Ordinal))
+                    return candidate;
+            }
+            return null;
+        }
+
         [MenuItem("Tools/SUPERCELL/Validate Calder Vertical Slice")]
         public static void Validate()
         {
@@ -96,7 +110,7 @@ namespace GilesTech.Supercell.EditorTools
                 errors.Add("Diamond placeholder is missing.");
             if (GameObject.Find("Reactive Signal Clue") == null)
                 errors.Add("Reactive signal receiver is missing.");
-            if (GameObject.Find("Signal Clue Revealed Marker") == null)
+            if (FindSceneObject("Signal Clue Revealed Marker") == null)
                 errors.Add("Signal clue reveal marker is missing.");
             if (GameObject.Find("Supercell Charge Cache") == null)
                 errors.Add("Supercell charge cache is missing.");

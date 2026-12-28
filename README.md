@@ -212,3 +212,6 @@ Added a procedural district art pass for residential facade details, balconies, 
 
 
 - Added Docs/Production_Readiness_Audit.md with evidence-based repository checks and explicit Unity/Android release gates. The repository still lacks Unity-generated project settings and scene files; source is not yet compiled or tested in Unity.
+
+
+- Added `Docs/USER_COMPLETION_TASKS.md`, a step-by-step handoff for Unity project creation, source import, scene generation, validation, Android setup, Play Mode checks, character assets and APK testing. These steps require the local Unity Editor and device; they are not marked complete until evidence is supplied.

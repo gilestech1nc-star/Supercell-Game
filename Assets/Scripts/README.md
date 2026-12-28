@@ -53,3 +53,7 @@ See `Docs/Unity_Editor_First_Playable_Run.md` for the required Unity project set
 
 - `UI/GameMenuActionButton.cs`: runtime binding for pause toggle, resume and current-scene restart actions.
 - `GameMenuController.RestartCurrentScene()` safely resumes time before reloading the active scene.
+
+
+- `Abilities/SupercellPulseReactiveProp.cs`: stylised pulse-reactive environment prop using emission and a brief scale envelope without per-instance material creation.
+- The Calder scene builder creates a District 07 gateway, raised transit beam, street lights and three reactive signal pylons.

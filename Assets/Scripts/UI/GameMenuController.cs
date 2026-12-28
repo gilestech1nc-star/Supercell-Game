@@ -90,6 +90,14 @@ namespace Supercell.UI
                 mainMenuPanel.SetActive(true);
         }
 
+        public void RestartCurrentScene()
+        {
+            SetPaused(false);
+            string currentScene = SceneManager.GetActiveScene().name;
+            if (!string.IsNullOrWhiteSpace(currentScene))
+                LoadScene(currentScene);
+        }
+
         public void ReturnToMainMenu()
         {
             SetPaused(false);

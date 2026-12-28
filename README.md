@@ -3,44 +3,61 @@
 
 > Working title. Before public commercial release, the name and branding must undergo trademark clearance because a major existing game publisher uses the name Supercell.
 
-SUPERCELL is a planned Android-first, single-player cinematic action-adventure set in the fictional near-future city of Calder (2038).
+SUPERCELL is an Android-first, single-player cinematic action-adventure set in the fictional near-future city of Calder (2038).
 
-## Current development status
-This repository is the source of truth for the project. The first milestone is a polished, playable vertical slice—not a large unfinished open world.
+## Creative direction
+- Grounded near-future African urban science fiction.
+- Character-led mystery about trust, family, responsibility and power.
+- Premium cinematic presentation, clear mobile controls and restrained energy effects.
+- Emerson is the playable protagonist; Diamond is a central ally.
+- ECHO is a fictional in-world archive AI companion with authored offline dialogue.
+- The fictional Supercell phenomenon is separate from real sickle cell disease. Real sickle cell disease does not grant supernatural abilities and is not cured by fictional powers.
 
-**Engine direction:** Unity + C# + Universal Render Pipeline (URP). The exact Unity LTS version will be selected when the build environment is established.
+## Technical direction
+- Engine: Unity + C# + Universal Render Pipeline (URP).
+- Platform: Android, landscape orientation, offline-first.
+- Performance goal: 30 FPS baseline on supported mid-range devices; 60 FPS on capable devices after profiling.
+- Exact Unity LTS version and Android build environment remain to be selected and validated.
 
-**Target:** Android, landscape orientation, offline-first.
-**Performance goals:** 30 FPS baseline on supported mid-range devices; 60 FPS target on capable devices.
+## Repository structure
+- `Docs/` — design, story, art, UX and integration specifications.
+- `Assets/Scripts/Input/` — mobile joystick, look pad and action input.
+- `Assets/Scripts/Player/` — third-person movement and camera foundations.
+- `Assets/Scripts/Missions/` — objective progression.
+- `Assets/Scripts/Dialogue/` — dialogue data, playback and UI presenter.
+- `Assets/Scripts/Interaction/` — NPC and world-object interaction.
+- `Assets/Scripts/Abilities/` — non-combat Supercell pulse foundation.
+- `Assets/Scripts/Companion/` — ECHO authored hint system.
+- `Assets/Scripts/UI/` — mission HUD, interaction prompt, safe-area and menu foundations.
+- `Assets/Scenes/`, `Assets/Prefabs/`, `Assets/Art/`, `Assets/Audio/` — planned Unity content folders.
 
-## First playable milestone
-- Branded main menu and settings
-- Third-person playable protagonist
-- Responsive touchscreen movement and action controls
-- One polished Calder neighbourhood
-- One NPC interaction and dialogue sequence
-- One complete mission with objectives and checkpoint
-- Pause menu and local save/load
-- Android build pipeline and device testing
+## Implemented source foundations
+- Mobile movement, look, jump, sprint, interact and ability input bridge.
+- Third-person player controller and camera rig.
+- Mission objective and trigger progression.
+- Dialogue sequence assets, runtime manager and UI presenter.
+- Interaction targeting and prompt presenter.
+- ECHO companion hint routing.
+- Supercell pulse charge/cooldown and environmental receiver interface.
+- Main menu/pause/settings controller and mobile safe-area helper.
+- Mobile graphics preset foundation.
 
-## Project structure
-- `Docs/` — game design, narrative and UX specifications
-- `Assets/Scripts/` — gameplay systems and UI scripts
-- `Assets/Scenes/` — Unity scenes (to be created in the Unity project)
-- `Assets/Prefabs/` — reusable game objects
-- `Assets/Art/` — original or properly licensed art assets
-- `Assets/Audio/` — original or properly licensed audio
-- `ProjectSettings/` — Unity project settings (generated/maintained by Unity)
+## First playable vertical slice (still in production)
+- Main menu and settings scene.
+- Emerson character model, rig and animation controller.
+- One compact Calder neighbourhood.
+- Diamond character, dialogue and facial/gesture animation.
+- ECHO voice and archive-device presentation.
+- Mission 01 from opening cinematic to mission completion.
+- Supercell pulse VFX and environmental clues.
+- Pause flow, checkpoint/save behaviour and Android device validation.
 
-## Important story distinction
-The fictional Supercell phenomenon is a separate science-fiction concept. Real sickle cell disease does not grant supernatural abilities, and the story must never imply that it does or that it can be cured by fictional powers.
+## Production truth
+The scripts and documents are committed source foundations, not a finished game. Unity scenes, prefabs, original 3D characters, environments, animation clips, audio, scene wiring, compilation and Android builds still need to be produced and validated. No playable APK is currently verified.
 
 ## Development principles
-1. Build and test one complete playable slice before expanding scope.
-2. Prioritize readable controls, camera comfort, accessibility and performance.
-3. Use original or properly licensed character, environment, animation and audio assets.
+1. Finish and test one polished vertical slice before expanding into a large open world.
+2. Prioritize readable controls, camera comfort, accessibility and measured performance.
+3. Use original or properly licensed art, animation, audio and fonts.
 4. Never commit passwords, signing keys, API keys or Unity license credentials.
-5. Document what is implemented versus what is still planned.
-
-## Build status
-No playable APK has been built yet. Unity editor installation/licensing and Android build automation remain setup tasks.
+5. Document the difference between implemented, planned and tested work.

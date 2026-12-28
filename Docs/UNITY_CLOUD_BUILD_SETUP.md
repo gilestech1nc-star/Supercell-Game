@@ -5,7 +5,7 @@ The cloud workflow is `.github/workflows/unity-cloud-production.yml`. It is manu
 ## What the workflow does
 
 1. Runs repository source checks.
-2. Generates the nine character FBXs and six environment prop FBXs using Blender.
+2. Downloads the latest successful Blender artifact, containing the nine character FBXs and six environment prop FBXs, then stages those files in the Unity project.
 3. Round-trip validates the generated assets and stages them in the Unity project.
 4. Starts the matching Unity Editor in a cloud worker through GameCI.
 5. Imports the models, creates all character and prop prefabs, generates the main menu and Calder scene, applies the district art pass, and runs structural validators.
@@ -45,3 +45,17 @@ It does **not** prove final visual quality, touch-control feel, sustained frame 
 ## Cost and privacy
 
 The workflow uses GitHub-hosted Actions and the free GameCI Unity actions. GitHub usage limits still apply. The Unity Personal licence and credentials are supplied only as GitHub Actions secrets; they are not stored in source files or printed by this workflow.
+
+
+## Local Windows development route
+
+If Unity Hub and the matching Editor are available on a Windows development computer, the project can also be opened locally:
+
+1. Download the repository from GitHub and extract it to a normal folder.
+2. In Unity Hub, choose **Add** and select the extracted project folder.
+3. Open it with Editor revision `6000.6.12f1`. Let Unity resolve the packages before changing files.
+4. If using the generated character/prop models locally, download the `supercell-blender-assets` artifact from the repository's Actions page and copy the contents of `UnityImport/Assets/ThirdParty/Characters/GameReady` and `UnityImport/Assets/ThirdParty/Environment/StreetProps` into the matching folders in the Unity project.
+5. Resolve all compiler errors before using the Tools > SUPERCELL scene-building commands.
+6. Generate and validate the menu and Calder scenes, then run Play Mode tests and build an Android development APK.
+
+Do not download the Unity Editor or Android modules repeatedly if the connection is unstable. First check whether the exact Editor revision or Android Build Support is already installed in Unity Hub. The project has not yet passed a real Editor compile or device test.

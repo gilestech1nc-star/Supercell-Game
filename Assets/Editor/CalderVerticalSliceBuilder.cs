@@ -421,7 +421,8 @@ namespace GilesTech.Supercell.EditorTools
                 new Vector2(0.7f, 0.02f), new Vector2(0.96f, 0.2f), Vector2.zero, Vector2.zero);
             Button continueButton = MakeButton(panel.transform, "Continue Button", "CONTINUE",
                 new Vector2(0.72f, 0.02f), new Vector2(0.96f, 0.2f));
-            continueButton.onClick.AddListener(() => dialogueManager.Advance());
+            DialogueContinueButton dialogueContinue = continueButton.gameObject.AddComponent<DialogueContinueButton>();
+            SetObject(dialogueContinue, "dialogue", dialogueManager);
             DialogueUI dialogueUI = panel.AddComponent<DialogueUI>();
             SetObject(dialogueUI, "dialogue", dialogueManager);
             SetObject(dialogueUI, "panel", group);
@@ -449,7 +450,8 @@ namespace GilesTech.Supercell.EditorTools
             SetObject(completion, "panel", completionPanel);
             SetObject(completion, "titleText", completeTitle);
             SetObject(completion, "detailText", completeDetail);
-            completeContinue.onClick.AddListener(() => completion.ContinuePressed());
+            MissionCompletionContinueButton completionContinue = completeContinue.gameObject.AddComponent<MissionCompletionContinueButton>();
+            SetObject(completionContinue, "completionPanel", completion);
             completionPanel.SetActive(false);
         }
 

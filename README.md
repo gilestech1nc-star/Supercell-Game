@@ -183,3 +183,6 @@ Added a procedural district art pass for residential facade details, balconies, 
 - Calder art-pass source review corrected combined-mesh index selection and tree-canopy sizing.
 - Android profiling documentation now includes device-by-device graphics API comparisons, ARM64/IL2CPP, Graphics Jobs, texture compression, GPU frame-time and thermal testing.
 - These are committed source and workflow improvements. Unity Editor execution, visual review, physical-device profiling and APK validation remain outstanding.
+
+
+- Expanded the Calder art-pass validator with mesh statistics, bounds, submesh and index-format checks. Unity execution and visual/device validation remain outstanding.

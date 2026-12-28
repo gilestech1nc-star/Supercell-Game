@@ -166,3 +166,10 @@ Added a procedural district art pass for residential facade details, balconies, 
 
 - Added `Assets/Editor/SupercellThirdPartyAssetAudit.cs`. In Unity, run **Tools → SUPERCELL → Audit Third-Party Assets** to generate an inventory and technical screening report for imported content under `Assets/ThirdParty`.
 - The audit highlights large textures, high-vertex meshes and missing licence/readme files. It does not certify licences or runtime performance.
+
+
+## Asset sourcing and staging
+
+- See `Docs/Initial_Free_Asset_Shortlist.md` for candidate CC0 environment/prop packs, a character foundation source and a Foley candidate. Candidate links are not proof of import or final approval; each exact asset needs licence and quality review.
+- Added `Assets/Editor/SupercellAssetStagingSetup.cs`, which creates organised third-party asset staging folders and intake README files from **Tools → SUPERCELL → Prepare Asset Staging Folders**.
+- Added `Assets/Editor/SupercellThirdPartyAssetAudit.cs` to inventory imported content and generate a technical screening report.

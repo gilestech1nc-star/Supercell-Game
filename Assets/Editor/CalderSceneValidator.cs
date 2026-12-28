@@ -123,6 +123,17 @@ namespace GilesTech.Supercell.EditorTools
                 errors.Add("Signal clue reveal marker is missing.");
             if (GameObject.Find("Supercell Charge Cache") == null)
                 errors.Add("Supercell charge cache is missing.");
+            if (FindSceneObject("Calder Gateway Header") == null)
+                errors.Add("Calder District 07 gateway is missing.");
+            string[] pylonNames = { "Signal Pylon A", "Signal Pylon B", "Signal Pylon C" };
+            for (int i = 0; i < pylonNames.Length; i++)
+            {
+                GameObject pylon = FindSceneObject(pylonNames[i]);
+                if (pylon == null)
+                    errors.Add(pylonNames[i] + " is missing.");
+                else if (pylon.GetComponent<Supercell.Abilities.SupercellPulseReactiveProp>() == null)
+                    errors.Add(pylonNames[i] + " is missing its pulse-reactive visual component.");
+            }
 
             if (errors.Count == 0)
                 Debug.Log("SUPERCELL Calder validation passed with " + warnings.Count + " warning(s).");

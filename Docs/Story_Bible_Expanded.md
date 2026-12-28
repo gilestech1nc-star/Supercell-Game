@@ -141,3 +141,29 @@ The first playable release of this story is deliberately limited to:
 8. Pause, settings and subtitle controls.
 
 Everything beyond this is planned content, not a claim that it is already implemented.
+
+
+## Signature discovery mechanic — Resonance Memory Echoes
+
+The Supercell pulse is not only a reveal button. It is the player's way of discovering that Calder's environment retains fragments of events connected to the signal.
+
+### Player experience
+1. The player notices a quiet environmental anomaly: a faint hum, a small visual disturbance or an object that does not quite fit.
+2. A pulse sends a clean cyan resonance wave through nearby space.
+3. A hidden memory echo becomes visible for a short authored discovery beat. Its fragment may be a symbol, a few words, a silhouette-like impression or a sound.
+4. The player connects the fragment to a person, location or contradiction in the story.
+5. Later echoes can recontextualise earlier discoveries; the story should reward attention rather than simply placing glowing collectibles everywhere.
+
+### Distinctiveness rules
+- Echoes are rare and placed with narrative intent, not scattered as generic loot.
+- The signal has a consistent visual grammar: restrained cyan-white light, a brief harmonic audio signature and geometric traces.
+- Each echo must add information, emotion or a useful clue. Do not use meaningless hologram text.
+- Some discoveries may be incomplete or contradictory, so the player is invited to investigate rather than being told the full answer.
+- Keep effects brief and readable on mobile, with reduced-intensity support.
+- Echo content is authored offline; no network connection or paid AI generation is required.
+
+### First vertical-slice implementation
+The first Calder scene includes one pulse-revealed memory fragment near the signal investigation route. It is an initial proof of the mechanic, not the full memory system. Additional fragments, camera presentation, sound and story-state tracking remain future integration work.
+
+### Input ownership
+The primary mobile PULSE button is routed by ResonanceCombatController to SupercellPulse.TryPulse(). SupercellPulse no longer independently consumes the same shared one-frame input. This gives the button one input owner and avoids an Update-order race between the pulse and encounter ability systems. Resonance Burst remains callable as a separate encounter ability pending a dedicated player-facing control decision.

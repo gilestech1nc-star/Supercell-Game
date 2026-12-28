@@ -202,3 +202,7 @@ Added a procedural district art pass for residential facade details, balconies, 
 
 
 - PlayerAnimatorDriver now derives locomotion blend speed from actual CharacterController velocity, so the eventual Animator can reflect dashes and collision-limited movement rather than only touch input. A real rig and Animator Controller are still required for visual verification.
+
+
+- Resonance Memory Echo now has an authored reveal animation with configurable scale-in, gentle float and rotation, plus optional reveal audio.
+- Fixed a stale variable reference in PlayerAnimatorDriver's sprint animation state. Unity compilation and Play Mode validation remain outstanding.

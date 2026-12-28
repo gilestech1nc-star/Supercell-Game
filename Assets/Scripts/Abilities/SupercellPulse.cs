@@ -38,11 +38,9 @@ namespace Supercell.Abilities
             pulseHash = Animator.StringToHash(pulseTrigger);
         }
 
-        private void Update()
-        {
-            if (GilesTech.Supercell.Input.MobileInputState.ConsumeAbility())
-                TryPulse();
-        }
+        // The shared mobile ability input is routed by ResonanceCombatController.
+        // Keeping input ownership in one component prevents two systems consuming
+        // the same one-frame button press in an order-dependent race.
 
         public bool TryPulse()
         {

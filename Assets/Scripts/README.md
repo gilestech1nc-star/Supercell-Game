@@ -42,3 +42,7 @@ See `Docs/Unity_Editor_First_Playable_Run.md` for the required Unity project set
 
 
 - `UI/InteractionPromptUI.cs`: displays and hides the current camera-targeted interaction prompt using PlayerInteraction.PromptChanged.
+
+
+- `Abilities/SupercellChargePickup.cs`: one-use world pickup that restores pulse charge when a player enters while below maximum charge.
+- The generated HUD now wires `AbilityChargeHUD` and `MissionCompletionPanel`; see the Editor first-playable run guide.

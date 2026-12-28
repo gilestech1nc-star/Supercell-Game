@@ -3,10 +3,7 @@ using Supercell.Gameplay;
 
 namespace Supercell.Save
 {
-    /// <summary>
-    /// Stores a local checkpoint and mission objective progress. This is a simple
-    /// single-device save foundation, not cloud sync or tamper-proof storage.
-    /// </summary>
+    /// <summary>Local checkpoint and mission progress storage for the first vertical slice.</summary>
     public sealed class CheckpointSystem : MonoBehaviour
     {
         [SerializeField] private Transform player;
@@ -20,8 +17,8 @@ namespace Supercell.Save
         {
             if (player == null)
             {
-                ThirdPersonPlayerControllerRef found = FindObjectOfType<ThirdPersonPlayerControllerRef>();
-                if (found != null) player = found.transform;
+                GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+                if (playerObject != null) player = playerObject.transform;
             }
             if (mission == null) mission = FindObjectOfType<MissionManager>();
         }
@@ -41,9 +38,9 @@ namespace Supercell.Save
         public void SaveCheckpoint()
         {
             if (player == null) return;
-
             Vector3 p = player.position;
             Vector3 r = player.eulerAngles;
+
             PlayerPrefs.SetFloat(Prefix + "px", p.x);
             PlayerPrefs.SetFloat(Prefix + "py", p.y);
             PlayerPrefs.SetFloat(Prefix + "pz", p.z);
@@ -86,13 +83,7 @@ namespace Supercell.Save
         }
     }
 
-    /// <summary>
-    /// Marker component used to identify a player root without hard-coding a project namespace.
-    /// Add this to the same object as the CharacterController.
-    /// </summary>
-    public sealed class ThirdPersonPlayerControllerRef : MonoBehaviour { }
-
-    /// <summary>Attach to a trigger volume to save a checkpoint when the player enters.</summary>
+    /// <summary>Save the assigned checkpoint when the player enters this trigger.</summary>
     public sealed class CheckpointTrigger : MonoBehaviour
     {
         [SerializeField] private CheckpointSystem checkpointSystem;

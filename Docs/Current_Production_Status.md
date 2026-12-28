@@ -18,7 +18,7 @@ Last reviewed: 2026-12-28
 - Mobile graphics quality settings foundation.
 - Offline music, ambience and one-shot SFX manager.
 - Audio channel settings slider-binding component.
-- Persistent third-person camera sensitivity setting and slider-binding component.
+- Persistent third-person camera sensitivity setting and slider-binding component.\n- Reduced screen-shake camera impulse API and settings Toggle binding component.
 
 ### Production documentation
 - Story and visual production bibles.

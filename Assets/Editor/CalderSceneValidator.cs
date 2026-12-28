@@ -10,6 +10,7 @@ using Supercell.Interaction;
 using Supercell.Save;
 using Supercell.UI;
 using GilesTech.Supercell.Player;
+using GilesTech.Supercell.Input;
 
 namespace GilesTech.Supercell.EditorTools
 {
@@ -47,6 +48,7 @@ namespace GilesTech.Supercell.EditorTools
                 if (player.GetComponent<CharacterController>() == null) errors.Add("Player CharacterController is missing.");
                 if (player.GetComponent<ThirdPersonPlayerController>() == null) errors.Add("ThirdPersonPlayerController is missing.");
                 if (player.GetComponent<PlayerAnimatorDriver>() == null) warnings.Add("PlayerAnimatorDriver is missing.");
+                if (player.GetComponent<MobileInputReset>() == null) errors.Add("MobileInputReset is missing from the player.");
                 PlayerInteraction interaction = player.GetComponent<PlayerInteraction>();
                 if (interaction == null) errors.Add("PlayerInteraction is missing.");
                 else

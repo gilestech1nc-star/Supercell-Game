@@ -171,3 +171,17 @@ A script committed to GitHub is not proof that the game runs. A scene is not val
 - [ ] Run **Tools → SUPERCELL → Validate Environment Prop Imports**.
 - [ ] Open each prefab and inspect front/back orientation, metre scale, pivot, normals, material assignments and collider needs.
 - [ ] Place props deliberately in the Calder scene and check they do not intersect the route, interactables or camera.
+
+### Updated asset-first order
+
+Before running the Calder district art pass, import the committed OBJ props and create their prefabs:
+
+1. Run **Tools → SUPERCELL → Prepare Asset Staging Folders**.
+2. Confirm the committed OBJ and MTL files appear under `Assets/ThirdParty/Environment/StreetProps/`.
+3. Run **Tools → SUPERCELL → Import And Configure Staged Assets**.
+4. Run **Tools → SUPERCELL → Build Environment Prop Prefabs**.
+5. Run **Tools → SUPERCELL → Validate Environment Prop Imports**.
+6. Generate and import Emerson/Diamond using the Blender/character steps in `Docs/3D_Asset_Import_And_Character_Production.md`.
+7. Run **Tools → SUPERCELL → Build Character Prefabs** and **Validate Character Imports**.
+8. Build/rebuild the MainMenu and Calder scenes, then run the Calder art pass. The art pass will use imported prop prefabs where available and use its procedural fallback for missing prefabs.
+9. Run all scene and art-pass validators. Inspect the scene visually before Play Mode.

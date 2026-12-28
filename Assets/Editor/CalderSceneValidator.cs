@@ -123,6 +123,11 @@ namespace GilesTech.Supercell.EditorTools
                 errors.Add("Signal clue reveal marker is missing.");
             if (GameObject.Find("Supercell Charge Cache") == null)
                 errors.Add("Supercell charge cache is missing.");
+            GameObject barrier = GameObject.Find("Pulse-Responsive Barrier");
+            if (barrier == null)
+                errors.Add("Pulse-responsive barrier is missing.");
+            else if (barrier.GetComponent<Supercell.Abilities.DestructibleEnvironmentProp>() == null)
+                errors.Add("Pulse-responsive barrier is missing its DestructibleEnvironmentProp component.");
             if (FindSceneObject("Calder Gateway Header") == null)
                 errors.Add("Calder District 07 gateway is missing.");
             string[] pylonNames = { "Signal Pylon A", "Signal Pylon B", "Signal Pylon C" };

@@ -8,7 +8,6 @@ namespace Supercell.Abilities
     {
         [SerializeField, Min(1f)] private float chargeAmount = 25f;
         [SerializeField] private string playerTag = "Player";
-        [SerializeField] private bool hideWhenChargeIsFull = false;
 
         private bool collected;
 

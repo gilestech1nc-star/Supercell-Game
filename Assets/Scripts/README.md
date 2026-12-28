@@ -7,7 +7,7 @@ Runtime modules:
 - Core: game bootstrap, scene flow and service ownership
 - Player: third-person movement, camera and ability state
 - Input: mobile input abstraction and virtual controls
-- UI: main menu, HUD, pause, settings and audio channel slider binding
+- UI: main menu, HUD, pause, settings, audio channel sliders and camera sensitivity slider
 - Gameplay: mission objectives, checkpoints and interactions
 - Dialogue: conversation data and presentation
 - Save: versioned local save data

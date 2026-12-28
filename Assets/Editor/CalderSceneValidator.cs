@@ -151,16 +151,14 @@ namespace GilesTech.Supercell.EditorTools
                     errors.Add("Diamond NPC root is missing its InteractableTarget component.");
                 else
                 {
-                    GameObject diamondPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Characters/Diamond.prefab");
-                    if (diamondPrefab != null && diamondObject.transform.Find("Diamond_Visual") == null)
-                        errors.Add("Diamond prefab exists but was not instantiated under Diamond_NPC. Rebuild the Calder scene.");
-                }
-                else
-                {
                     SerializedObject diamondSo = new SerializedObject(diamondTarget);
                     if (diamondSo.FindProperty("dialogue").objectReferenceValue == null)
                         errors.Add("Diamond's first-meeting dialogue sequence is not assigned.");
                 }
+
+                GameObject diamondPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Characters/Diamond.prefab");
+                if (diamondPrefab != null && diamondObject.transform.Find("Diamond_Visual") == null)
+                    errors.Add("Diamond prefab exists but was not instantiated under Diamond_NPC. Rebuild the Calder scene.");
             }
             if (player != null)
             {

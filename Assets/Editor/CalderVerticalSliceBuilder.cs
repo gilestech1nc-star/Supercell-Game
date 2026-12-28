@@ -453,6 +453,42 @@ namespace GilesTech.Supercell.EditorTools
             MissionCompletionContinueButton completionContinue = completeContinue.gameObject.AddComponent<MissionCompletionContinueButton>();
             SetObject(completionContinue, "completionPanel", completion);
             completionPanel.SetActive(false);
+
+            GameMenuController menu = canvasObject.AddComponent<GameMenuController>();
+            SetString(menu, "gameplaySceneName", "Calder_Vertical_Slice");
+            SetString(menu, "mainMenuSceneName", "");
+            GameObject pausePanel = new GameObject("Pause Panel", typeof(RectTransform), typeof(Image));
+            pausePanel.transform.SetParent(canvasObject.transform, false);
+            RectTransform pauseRect = pausePanel.GetComponent<RectTransform>();
+            pauseRect.anchorMin = Vector2.zero;
+            pauseRect.anchorMax = Vector2.one;
+            pauseRect.offsetMin = Vector2.zero;
+            pauseRect.offsetMax = Vector2.zero;
+            pausePanel.GetComponent<Image>().color = new Color(0.015f, 0.025f, 0.045f, 0.94f);
+            Text pauseTitle = MakeText(pausePanel.transform, "Pause Title", "PAUSED", 38, TextAnchor.MiddleCenter,
+                new Vector2(0.25f, 0.68f), new Vector2(0.75f, 0.84f), Vector2.zero, Vector2.zero);
+            Button resumeButton = MakeButton(pausePanel.transform, "Resume Button", "RESUME",
+                new Vector2(0.36f, 0.52f), new Vector2(0.64f, 0.63f));
+            Button restartButton = MakeButton(pausePanel.transform, "Restart Button", "RESTART MISSION",
+                new Vector2(0.36f, 0.36f), new Vector2(0.64f, 0.47f));
+            GameMenuActionButton resumeAction = resumeButton.gameObject.AddComponent<GameMenuActionButton>();
+            SetObject(resumeAction, "menu", menu);
+            SetEnum(resumeAction, "actionType", (int)GameMenuActionButton.ActionType.Resume);
+            GameMenuActionButton restartAction = restartButton.gameObject.AddComponent<GameMenuActionButton>();
+            SetObject(restartAction, "menu", menu);
+            SetEnum(restartAction, "actionType", (int)GameMenuActionButton.ActionType.RestartCurrentScene);
+            SetObject(menu, "pausePanel", pausePanel);
+
+            Button pauseButton = MakeButton(canvasObject.transform, "Pause Button", "PAUSE",
+                new Vector2(1f, 1f), new Vector2(1f, 1f));
+            RectTransform pauseButtonRect = pauseButton.GetComponent<RectTransform>();
+            pauseButtonRect.pivot = new Vector2(1f, 1f);
+            pauseButtonRect.anchoredPosition = new Vector2(-42f, -135f);
+            pauseButtonRect.sizeDelta = new Vector2(140f, 48f);
+            GameMenuActionButton pauseAction = pauseButton.gameObject.AddComponent<GameMenuActionButton>();
+            SetObject(pauseAction, "menu", menu);
+            SetEnum(pauseAction, "actionType", (int)GameMenuActionButton.ActionType.TogglePause);
+            pausePanel.SetActive(false);
         }
 
         private static void CreateTouchControls(Transform parent)
@@ -621,6 +657,13 @@ namespace GilesTech.Supercell.EditorTools
             SerializedObject so = new SerializedObject(target);
             SerializedProperty p = so.FindProperty(property);
             if (p != null) { p.intValue = value; so.ApplyModifiedPropertiesWithoutUndo(); }
+        }
+
+        private static void SetEnum(Object target, string property, int value)
+        {
+            SerializedObject so = new SerializedObject(target);
+            SerializedProperty p = so.FindProperty(property);
+            if (p != null) { p.enumValueIndex = value; so.ApplyModifiedPropertiesWithoutUndo(); }
         }
 
         private static void SetFloat(Object target, string property, float value)

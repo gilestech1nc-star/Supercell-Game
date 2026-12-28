@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>SUPERCELL game icon master</title>
+<desc>Minimal geometric signal crest in cyan and ice blue on a deep navy field.</desc>
+<defs>
+<linearGradient id="field" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#102b49"/><stop offset="1" stop-color="#050d1a"/></linearGradient>
+<linearGradient id="crest" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#b8f5ff"/><stop offset=".48" stop-color="#39c8f5"/><stop offset="1" stop-color="#0878bd"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" rx="224" fill="url(#field)"/>
+<rect x="34" y="34" width="956" height="956" rx="198" fill="none" stroke="#2476a8" stroke-width="4" opacity=".5"/>
+<path d="M512 148 812 322v380L512 876 212 702V322Z" fill="none" stroke="#1a5278" stroke-width="8" opacity=".8"/>
+<path d="M650 300H470c-100 0-172 68-172 164 0 92 70 150 174 150h102c40 0 62 19 62 49 0 31-25 51-66 51H365v92h211c100 0 171-61 171-151 0-92-69-151-173-151H472c-40 0-62-18-62-48 0-31 25-50 64-50h176Z" fill="url(#crest)"/>
+<path d="M512 225v574" stroke="#e6fbff" stroke-width="8" opacity=".18"/>
+<circle cx="512" cy="512" r="18" fill="#f2fdff"/>
+<path d="M512 184v74M512 766v74" stroke="#50d8ff" stroke-width="12" stroke-linecap="round"/>
+</svg>

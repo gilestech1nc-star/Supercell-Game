@@ -32,7 +32,7 @@ The runtime component is `Assets/Scripts/UI/RadarSplashAnimator.cs`. Add it to a
 - `titleGroup`: SUPERCELL title CanvasGroup.
 - `studioGroup`: small Giles Tech / Creative Innovation CanvasGroup.
 
-The component uses unscaled time so the animation works while gameplay time is paused. It disables its overlay after the reveal. Keep the full sequence short (roughly 3–4 seconds), allow reduced-motion users to skip it, and never replay it on every scene load. A future accessibility pass should add a persisted skip-intro preference and a reduced-motion path.
+The component uses unscaled time so the animation works while gameplay time is paused. It disables its overlay after the reveal. Keep the full sequence short (roughly 3–4 seconds), allow reduced-motion users to skip it, and never replay it on every scene load. The component exposes a `Skip()` method for a menu button or accessibility prompt. A persisted skip-intro preference and a reduced-motion path remain follow-up accessibility work.
 
 ## Audio identity
 

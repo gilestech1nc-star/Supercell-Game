@@ -285,9 +285,9 @@ namespace GilesTech.Supercell.EditorTools
             capsule.stepOffset = 0.3f;
             capsule.slopeLimit = 45f;
 
-            GameObject visual = Capsule("Emerson Placeholder Model", player.transform, new Vector3(0f, 0.9f, 0f),
-                new Vector3(0.55f, 0.9f, 0.4f), MakeMaterial("M_Emerson_Greybox", new Color(0.2f, 0.55f, 0.72f)));
-            visual.GetComponent<Collider>().enabled = false;
+            CreateCharacterVisual("Emerson", player.transform,
+                MakeMaterial("M_Emerson_Greybox", new Color(0.2f, 0.55f, 0.72f)),
+                new Vector3(0.55f, 0.9f, 0.4f));
 
             ThirdPersonPlayerController controller = player.AddComponent<ThirdPersonPlayerController>();
             SetObject(controller, "cameraTransform", null);
@@ -311,6 +311,37 @@ namespace GilesTech.Supercell.EditorTools
             SetObject(interaction, "playerRoot", player.transform);
             SetFloat(interaction, "interactionRange", 3.2f);
             return player;
+        }
+
+        private static GameObject CreateCharacterVisual(string characterName, Transform parent,
+            Material fallbackMaterial, Vector3 fallbackScale)
+        {
+            string prefabPath = "Assets/Prefabs/Characters/" + characterName + ".prefab";
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            if (prefab != null)
+            {
+                GameObject visual = PrefabUtility.InstantiatePrefab(prefab) as GameObject;
+                if (visual != null)
+                {
+                    visual.name = characterName + "_Visual";
+                    visual.transform.SetParent(parent, false);
+                    visual.transform.localPosition = Vector3.zero;
+                    visual.transform.localRotation = Quaternion.identity;
+                    visual.transform.localScale = Vector3.one;
+                    foreach (Collider childCollider in visual.GetComponentsInChildren<Collider>(true))
+                        UnityEngine.Object.DestroyImmediate(childCollider);
+                    Debug.Log("[SUPERCELL] Using imported " + characterName + " character prefab.");
+                    return visual;
+                }
+            }
+
+            GameObject placeholder = Capsule(characterName + " Placeholder Model", parent,
+                new Vector3(0f, 0.9f, 0f), fallbackScale, fallbackMaterial);
+            Collider placeholderCollider = placeholder.GetComponent<Collider>();
+            if (placeholderCollider != null) placeholderCollider.enabled = false;
+            Debug.LogWarning("[SUPERCELL] " + characterName + " prefab not found at " +
+                prefabPath + ". Using the capsule fallback.");
+            return placeholder;
         }
 
         private static void CreateCamera(Transform player)
@@ -350,9 +381,13 @@ namespace GilesTech.Supercell.EditorTools
         private static void CreateDiamond(DialogueSequence dialogue, MissionManager mission)
         {
             Material diamondMaterial = MakeMaterial("M_Diamond_Greybox", new Color(0.62f, 0.35f, 0.82f));
-            GameObject diamond = Capsule("Diamond Placeholder Character", null, new Vector3(1f, 1f, 27f),
-                new Vector3(0.55f, 1f, 0.45f), diamondMaterial);
-            diamond.name = "Diamond_NPC_Placeholder";
+            GameObject diamond = new GameObject("Diamond_NPC");
+            diamond.transform.position = new Vector3(1f, 0.15f, 27f);
+            CapsuleCollider bodyCollider = diamond.AddComponent<CapsuleCollider>();
+            bodyCollider.height = 1.8f;
+            bodyCollider.radius = 0.34f;
+            bodyCollider.center = new Vector3(0f, 0.9f, 0f);
+            CreateCharacterVisual("Diamond", diamond.transform, diamondMaterial, new Vector3(0.55f, 1f, 0.45f));
             InteractableTarget target = diamond.AddComponent<InteractableTarget>();
             SetObject(target, "dialogue", dialogue);
             SetString(target, "prompt", "TALK TO DIAMOND");

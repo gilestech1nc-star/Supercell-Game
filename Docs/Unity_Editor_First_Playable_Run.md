@@ -1,0 +1,80 @@
+# Unity Editor — First Playable Calder Run
+
+## What this adds
+
+The repository now includes an Editor automation tool that creates a first greybox scene from the existing runtime scripts. It creates:
+- A basic apartment exit, street, courtyard and transit shelter blockout using Unity primitives.
+- Emerson's placeholder player object, CharacterController, third-person movement, camera rig, interaction scan and pulse ability.
+- A four-step Mission 01 sequence and its objective triggers.
+- Diamond's placeholder character and an authored five-line dialogue asset.
+- A hidden signal receiver that reveals an interactable marker after a pulse.
+- Checkpoint service and a street checkpoint.
+- A mission HUD, subtitle panel, EventSystem, virtual joystick, camera look surface and action buttons.
+- Basic scene lighting, fog and placeholder materials.
+
+This is a greybox intended to prove the core loop and scene wiring. It is not final art, final animation, a finished level or a release-ready mobile build.
+
+## Important repository structure note
+
+The GitHub repository is a source-and-documentation repository, not yet a complete Unity project. It does not contain Unity-generated ProjectSettings, Packages manifest/lock files or a verified Unity scene. Do not try to open the repository root directly in Unity Hub as though it were already a complete Unity project.
+
+## Create the Unity project
+
+1. Install Unity Hub and the Unity 6.7 LTS Editor revision selected in the project engine decision.
+2. Include Android Build Support, Android SDK & NDK Tools and OpenJDK in the Editor installation.
+3. In Unity Hub, create a new project using the Universal 3D template.
+4. Name it `SUPERCELL`.
+5. Let Unity finish generating the project and importing URP.
+6. Clone or download the SUPERCELL GitHub repository separately.
+7. Copy the repository's `Assets/Scripts` and `Assets/Editor` folders into the new Unity project's `Assets` folder. Merge folders if Unity already created any; do not overwrite Unity's `ProjectSettings` or `Packages` files.
+8. Wait for Unity to compile. Resolve any errors before running the builder.
+
+## Generate the scene
+
+1. In Unity, open the menu **Tools → SUPERCELL → Build Calder Vertical Slice**.
+2. Confirm the generated scene replacement prompt.
+3. Unity creates `Assets/Scenes/Calder_Vertical_Slice.unity`, the dialogue asset and placeholder materials.
+4. Open the generated scene if it is not already active.
+5. Run **Tools → SUPERCELL → Validate Calder Vertical Slice**.
+6. Resolve any reported errors before entering Play Mode.
+7. Press Play and test the first mission sequence.
+
+## Expected first-slice sequence
+
+1. Move Emerson through the apartment exit trigger.
+2. Follow the street to the signal zone.
+3. Approach Diamond and use the interaction button.
+4. Advance through the opening dialogue.
+5. Use the pulse ability near the hidden signal receiver.
+6. Approach the revealed cyan marker and investigate it.
+
+The generated touch UI uses Unity's EventSystem and StandaloneInputModule. Confirm the project's active input handling supports the legacy UI input module. If using Input System only, install/configure the matching UI input module and update the generated EventSystem accordingly.
+
+## Important limitations
+
+- Character meshes are primitive placeholders; no final Emerson or Diamond model is included.
+- No production animation clips or Animator Controller are generated. The animator driver remains safely inactive when no Animator is assigned.
+- The greybox has no final textures, props, traffic, pedestrians, voice acting, music or cinematic camera timeline.
+- The scene is not guaranteed to be free of compile or runtime issues until opened in the exact Unity Editor version and tested.
+- The generated scene is not an APK. Android build settings, device permissions, touch behaviour and performance still require Editor/device validation.
+- URP material shader availability is checked with a Standard shader fallback, but the final visual output must be reviewed in the target URP project.
+
+## Validation checklist
+
+- [ ] Unity compiles all project scripts with no errors.
+- [ ] Builder menu appears.
+- [ ] Scene is generated and saved.
+- [ ] Validator reports no blocking wiring errors.
+- [ ] Player moves and camera follows.
+- [ ] Joystick, look pad and action buttons respond.
+- [ ] Mission objectives advance in order.
+- [ ] Diamond dialogue opens, advances and closes.
+- [ ] Pulse reveals the signal marker.
+- [ ] The signal marker is only interactable after reveal and when its objective is active.
+- [ ] Checkpoint restores the player to floor height and restores mission progress.
+- [ ] No console exceptions occur during a complete Play Mode run.
+- [ ] Android build and physical-device tests are completed before claiming a playable mobile milestone.
+
+## Current truth
+
+The Editor builder and validator source have been committed. The generated scene does not exist in the repository until the builder is run inside Unity. No Unity compile, Play Mode or Android build is claimed at this stage.

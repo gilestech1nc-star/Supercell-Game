@@ -40,8 +40,9 @@ jobs:
         run: |
           set -euo pipefail
           "$BLENDER_BIN" --background --python Tools/Blender/generate_calder_characters.py
-          test -s "$HOME/SUPERCELL_Character_Exports/Emerson.fbx"
-          test -s "$HOME/SUPERCELL_Character_Exports/Diamond.fbx"
+          for character in Emerson Diamond Lawrencia Mary-Ann Tony Patrick Patrice Hubert Harrison; do
+            test -s "$HOME/SUPERCELL_Character_Exports/$character.fbx"
+          done
           ls -lh "$HOME/SUPERCELL_Character_Exports"
 
       - name: Round-trip validate character rigs and animations

@@ -165,6 +165,7 @@ namespace GilesTech.Supercell.EditorTools
 
             // A small pulse-reactive barrier introduces a readable environmental puzzle.
             CreateDestructibleBarrier();
+            CreateResonanceSentinel();
 
             // Layered street lights and a raised transit line make the skyline read as Calder.
             Cube("Elevated Transit Beam", new Vector3(13f, 7.2f, 30f), new Vector3(0.7f, 0.55f, 28f), dark);
@@ -197,6 +198,18 @@ namespace GilesTech.Supercell.EditorTools
             SetObject(prop, "blockingCollider", barrier.GetComponent<Collider>());
             SetInt(prop, "pulsesRequired", 2);
             SetBool(prop, "oneTimeBreak", true);
+        }
+
+        private static void CreateResonanceSentinel()
+        {
+            Material shell = MakeMaterial("M_Sentinel_Shell", new Color(0.08f, 0.20f, 0.29f), true);
+            GameObject sentinel = Sphere("Resonance Sentinel", new Vector3(1.8f, 1.25f, 24f), 1.05f, shell, true);
+            sentinel.AddComponent<ResonanceSentinel>();
+            Light glow = sentinel.AddComponent<Light>();
+            glow.color = new Color(0.08f, 0.72f, 1f);
+            glow.intensity = 1.4f;
+            glow.range = 5f;
+            sentinel.GetComponent<Collider>().isTrigger = false;
         }
 
         private static void CreateResonancePylon(string name, Vector3 position, Material accent)
@@ -281,6 +294,7 @@ namespace GilesTech.Supercell.EditorTools
             player.AddComponent<MobileInputReset>();
 
             SupercellPulse pulse = player.AddComponent<SupercellPulse>();
+            player.AddComponent<ResonanceCombatController>();
             SetFloat(pulse, "radius", 7f);
             SetFloat(pulse, "cooldown", 4f);
             SetFloat(pulse, "maximumCharge", 100f);
@@ -590,6 +604,8 @@ namespace GilesTech.Supercell.EditorTools
             MakeAction(parent, "PULSE", MobileActionButton.ActionType.Ability, new Vector2(1f, 0f), new Vector2(-280f, 115f));
             MakeAction(parent, "SPRINT", MobileActionButton.ActionType.Sprint, new Vector2(0f, 0f), new Vector2(350f, 120f));
             MakeAction(parent, "INTERACT", MobileActionButton.ActionType.Interact, new Vector2(1f, 0f), new Vector2(-150f, 320f));
+            MakeAction(parent, "SHIELD", MobileActionButton.ActionType.Shield, new Vector2(1f, 0f), new Vector2(-285f, 245f));
+            MakeAction(parent, "DASH", MobileActionButton.ActionType.Dash, new Vector2(1f, 0f), new Vector2(-285f, 375f));
         }
 
         private static void MakeAction(Transform parent, string label, MobileActionButton.ActionType action,

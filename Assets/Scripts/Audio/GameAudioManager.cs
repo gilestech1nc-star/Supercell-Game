@@ -42,6 +42,8 @@ namespace Supercell.Audio
             }
 
             instance = this;
+            // Unity only preserves root GameObjects across scene loads.
+            if (transform.parent != null) transform.SetParent(null, true);
             DontDestroyOnLoad(gameObject);
 
             EnsureSources();

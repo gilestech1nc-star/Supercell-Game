@@ -52,6 +52,14 @@ SUPERCELL is an Android-first, single-player cinematic action-adventure set in t
 - `Docs/Camera_Sensitivity_Settings.md` — camera sensitivity slider wiring and validation.\n- `Docs/Screen_Shake_Settings.md` — reduced screen-shake toggle wiring and validation.\n- `Docs/Accessibility_UX_Spec.md` — subtitle readability, visual comfort, controls and first-slice accessibility acceptance checks.
 - `Docs/Current_Production_Status.md` — verified implemented source, remaining production work and next gate.
 
+## Offline player profile
+
+SUPERCELL creates a local guest profile automatically and does not require online registration to play. The initial profile foundation stores a random device-local identifier and display name; it does not collect email addresses, phone numbers or passwords. The main-menu builder displays the guest profile badge. This is not cloud account sync, and the badge is currently read-only. See `Docs/Offline_Player_Profile_And_Registration.md`.
+
+## Free asset intake
+
+See `Docs/Free_Asset_Intake_First_Batch.md` for the reviewed CC0 urban-prop and character-foundation candidates, licensing checks and Unity import gates. Candidate assets are not counted as imported until the actual files are added, audited and tested in Unity.
+
 ## First playable vertical slice (still in production)
 - Main menu and settings scene.
 - Emerson character model, rig and animation controller.

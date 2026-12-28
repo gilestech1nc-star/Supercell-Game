@@ -369,6 +369,6 @@ The repository still is not a complete Unity project. The builder source has not
 ## Pause and touch-input safety refinement
 
 - Updated the gameplay scene fallback in GameMenuController from the obsolete `Calder_Prototype` name to the generated `Calder_Vertical_Slice` scene.
-- GameMenuController now clears shared mobile input state whenever pause state changes. This prevents a held movement/sprint/action input from remaining active across the pause and resume flow.
+- GameMenuController now clears shared mobile input state whenever pause state changes and immediately before scene transitions. This prevents held movement/sprint/action input from leaking across pause/resume or scene loading.
 - Re-fetched the committed controller and verified the scene fallback, input namespace and reset call are present.
 - This is a source-level verification only. Unity compilation, scene execution and device behaviour remain untested.

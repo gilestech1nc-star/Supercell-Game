@@ -8,6 +8,11 @@ on:
       - "Tools/Blender/generate_calder_characters.py"
       - "Tools/Blender/validate_calder_exports.py"
       - "Tools/Blender/prepare_unity_import.py"
+      - "Tools/Validation/validate_repository.py"
+      - "Assets/Editor/**"
+      - "Assets/Scripts/**"
+      - "Packages/manifest.json"
+      - "ProjectSettings/ProjectVersion.txt"
       - ".github/workflows/generate-blender-assets.yml"
   workflow_dispatch:
 
@@ -21,6 +26,14 @@ jobs:
     steps:
       - name: Checkout production source
         uses: actions/checkout@v4
+
+      - name: Run repository static checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile Tools/Blender/generate_calder_characters.py Tools/Blender/validate_calder_exports.py Tools/Blender/prepare_unity_import.py Tools/Validation/validate_repository.py
+          python3 Tools/Validation/validate_repository.py
+          git diff --check
 
       - name: Download official Blender 4.2.0
         shell: bash

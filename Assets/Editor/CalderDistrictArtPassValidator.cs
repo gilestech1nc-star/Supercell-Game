@@ -20,6 +20,9 @@ namespace GilesTech.Supercell.EditorTools
             MeshFilter[] filters = root.GetComponentsInChildren<MeshFilter>(true);
             MeshRenderer[] renderers = root.GetComponentsInChildren<MeshRenderer>(true);
             int errors = 0;
+            int warnings = 0;
+            long totalVertices = 0;
+            long totalTriangles = 0;
             if (filters.Length == 0) { Debug.LogError("[SUPERCELL] Art pass contains no combined meshes."); errors++; }
             if (filters.Length != renderers.Length) { Debug.LogError("[SUPERCELL] MeshFilter and MeshRenderer counts do not match."); errors++; }
 
@@ -33,6 +36,28 @@ namespace GilesTech.Supercell.EditorTools
                     continue;
                 }
 
+                Mesh mesh = filter.sharedMesh;
+                totalVertices += mesh.vertexCount;
+                totalTriangles += mesh.triangles.LongLength / 3;
+
+                if (mesh.subMeshCount != 1)
+                {
+                    Debug.LogWarning("[SUPERCELL] Expected one merged submesh on " + filter.name + "; found " + mesh.subMeshCount + ".");
+                    warnings++;
+                }
+
+                if (mesh.vertexCount > 65535 && mesh.indexFormat != UnityEngine.Rendering.IndexFormat.UInt32)
+                {
+                    Debug.LogError("[SUPERCELL] Mesh exceeds the 16-bit vertex range but does not use 32-bit indices: " + filter.name);
+                    errors++;
+                }
+
+                if (mesh.bounds.size.sqrMagnitude <= 0.0001f)
+                {
+                    Debug.LogWarning("[SUPERCELL] Mesh has zero/negligible bounds: " + filter.name);
+                    warnings++;
+                }
+
                 MeshRenderer renderer = filter.GetComponent<MeshRenderer>();
                 if (renderer == null || renderer.sharedMaterial == null)
                 {
@@ -42,14 +67,18 @@ namespace GilesTech.Supercell.EditorTools
             }
 
             TextMesh[] signs = root.GetComponentsInChildren<TextMesh>(true);
-            if (signs.Length < 2)
+            if (signs.Length < 3)
             {
-                Debug.LogWarning("[SUPERCELL] Expected local shop/transit signage was not found.");
+                Debug.LogWarning("[SUPERCELL] Expected kiosk, transit and market sign labels; found " + signs.Length + ".");
+                warnings++;
             }
 
             string summary = errors == 0
-                ? "Calder art pass structure looks valid. Combined mesh groups: " + filters.Length + ". Sign labels: " + signs.Length + ". Visual quality and Android performance still require manual testing."
-                : "Found " + errors + " art-pass structural errors. Check the Console.";
+                ? "Calder art pass structure looks valid. Mesh groups: " + filters.Length +
+                  ". Vertices: " + totalVertices + ". Triangles: " + totalTriangles +
+                  ". Sign labels: " + signs.Length + ". Warnings: " + warnings +
+                  ". Visual quality and Android performance still require manual testing."
+                : "Found " + errors + " art-pass structural errors and " + warnings + " warnings. Check the Console.";
             Debug.Log("[SUPERCELL] " + summary);
             EditorUtility.DisplayDialog("Calder Art Pass Validation", summary, "OK");
         }

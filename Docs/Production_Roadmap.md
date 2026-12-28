@@ -55,8 +55,10 @@ Exit criteria: Mission 01 can be completed from start to finish and progress sur
 Exit criteria: first mission communicates the mystery and player understands the first ability without confusing the fictional phenomenon with real medical conditions.
 
 ## Phase 5 — Menus, accessibility and polish
+- [x] Add offline audio routing foundation for music, ambience and one-shot SFX.
 - [ ] Main menu, pause menu, settings and credits.
-- [ ] Audio mixer and local settings persistence.
+- [ ] Wire music, effects and ambience sliders to `GameAudioManager`.
+- [ ] Validate master volume and channel-volume persistence on Android.
 - [ ] Subtitle sizing and background options.
 - [ ] Adjustable touch controls.
 - [ ] Reduced camera shake and high-contrast prompts.

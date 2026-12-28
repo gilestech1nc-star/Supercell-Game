@@ -52,6 +52,14 @@ namespace Supercell.UI
             sequence = StartCoroutine(PlaySequence());
         }
 
+        /// <summary>Allows a menu button or accessibility prompt to dismiss the intro.</summary>
+        public void Skip()
+        {
+            if (sequence != null) StopCoroutine(sequence);
+            sequence = null;
+            gameObject.SetActive(false);
+        }
+
         private IEnumerator PlaySequence()
         {
             if (canvasGroup != null) canvasGroup.alpha = 0f;

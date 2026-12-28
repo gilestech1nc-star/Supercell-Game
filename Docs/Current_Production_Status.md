@@ -301,3 +301,11 @@ The repository still is not a complete Unity project. The builder source has not
 
 - Strengthened the Calder art-pass validator to report mesh-group, vertex, triangle and signage totals, and to check merged submeshes, mesh bounds and 32-bit index requirements. Warnings are reported separately from structural errors.
 - The validator itself remains unexecuted in Unity; these checks have not yet been observed against an Editor-generated scene.
+
+
+## Phase Dash movement integration
+
+- Centralised CharacterController.Move usage: ResonanceCombatController now exposes dash velocity, while ThirdPersonPlayerController applies it during its existing movement step.
+- This avoids competing movement calls from two components in the same frame and leaves gravity/vertical movement under the player controller.
+- Added integration notes and outstanding Unity checks for frame-rate consistency, collision behaviour, slopes/steps and animation timing.
+- Source committed; no Unity compile or physical-device test has yet been performed.

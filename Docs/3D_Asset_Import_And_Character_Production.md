@@ -69,3 +69,7 @@ After Unity imports the OBJ files, run **Tools → SUPERCELL → Import And Conf
 When the environment prefabs exist, **Tools → SUPERCELL → Build Calder District Art Pass** uses the imported planter, bench and streetlight models in their repeated street positions. It also places the kiosk, rooftop AC unit and water tank at authored district positions. If a prefab is missing, the art pass retains its procedural fallback for the repeated planter/bench/streetlight details. Run **Validate Calder Art Pass** after rebuilding; it checks expected imported prop instance counts for every prefab that is present.
 
 Build environment prop prefabs before running the art pass. If you create the art pass first, rerun it after the prefab import so the imported assets replace the matching procedural details.
+
+## Dialogue gesture integration
+
+The Blender generator creates a simple `Talk` blocking clip for both characters. The Unity import pipeline includes it as a Talk-trigger state when present. `DialogueAnimationCue` listens to `DialogueManager.LineChanged` and triggers only the character whose configured speaker ID matches the active line (`EMERSON` or `DIAMOND`). This is a simple gesture cue, not lip-sync or facial performance animation. The character import validator checks for the Talk clip, Humanoid Avatar, Animator Controller and cue component.

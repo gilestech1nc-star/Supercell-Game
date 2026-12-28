@@ -1,0 +1,68 @@
+using UnityEngine;
+using GilesTech.Supercell.Input;
+
+namespace GilesTech.Supercell.Player
+{
+    [RequireComponent(typeof(CharacterController))]
+    public sealed class ThirdPersonPlayerController : MonoBehaviour
+    {
+        [Header("References")]
+        [SerializeField] private Transform cameraTransform;
+
+        [Header("Movement")]
+        [SerializeField, Min(0.1f)] private float walkSpeed = 3.8f;
+        [SerializeField, Min(0.1f)] private float sprintSpeed = 5.8f;
+        [SerializeField, Min(0f)] private float rotationSharpness = 14f;
+        [SerializeField, Min(0f)] private float gravity = 22f;
+        [SerializeField, Min(0f)] private float jumpHeight = 1.1f;
+
+        private CharacterController characterController;
+        private float verticalVelocity;
+
+        private void Awake()
+        {
+            characterController = GetComponent<CharacterController>();
+            if (cameraTransform == null && Camera.main != null)
+                cameraTransform = Camera.main.transform;
+        }
+
+        private void Update()
+        {
+            Vector2 input = Vector2.ClampMagnitude(MobileInputState.Move, 1f);
+            Vector3 forward = cameraTransform != null
+                ? Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized
+                : Vector3.forward;
+            Vector3 right = cameraTransform != null
+                ? Vector3.ProjectOnPlane(cameraTransform.right, Vector3.up).normalized
+                : Vector3.right;
+
+            Vector3 moveDirection = (forward * input.y + right * input.x);
+            if (moveDirection.sqrMagnitude > 1f) moveDirection.Normalize();
+
+            float speed = MobileInputState.SprintHeld ? sprintSpeed : walkSpeed;
+            if (characterController.isGrounded)
+            {
+                if (verticalVelocity < 0f) verticalVelocity = -2f;
+                if (MobileInputState.ConsumeJump())
+                    verticalVelocity = Mathf.Sqrt(jumpHeight * 2f * gravity);
+            }
+            else
+            {
+                verticalVelocity -= gravity * Time.deltaTime;
+                MobileInputState.ConsumeJump();
+            }
+
+            Vector3 velocity = moveDirection * speed;
+            velocity.y = verticalVelocity;
+            characterController.Move(velocity * Time.deltaTime);
+
+            if (moveDirection.sqrMagnitude > 0.001f)
+            {
+                Quaternion targetRotation = Quaternion.LookRotation(moveDirection, Vector3.up);
+                transform.rotation = Quaternion.Slerp(
+                    transform.rotation, targetRotation,
+                    rotationSharpness * Time.deltaTime);
+            }
+        }
+    }
+}

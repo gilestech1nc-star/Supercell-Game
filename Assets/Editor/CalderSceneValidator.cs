@@ -83,6 +83,10 @@ namespace GilesTech.Supercell.EditorTools
                 errors.Add("MissionHUD is missing.");
             if (Object.FindObjectOfType<InteractionPromptUI>(true) == null)
                 errors.Add("InteractionPromptUI is missing.");
+            if (Object.FindObjectOfType<AbilityChargeHUD>(true) == null)
+                errors.Add("AbilityChargeHUD is missing.");
+            if (Object.FindObjectOfType<MissionCompletionPanel>(true) == null)
+                errors.Add("MissionCompletionPanel is missing.");
             if (Object.FindObjectOfType<CheckpointSystem>(true) == null)
                 errors.Add("CheckpointSystem is missing.");
             if (Object.FindObjectOfType<EventSystem>(true) == null)
@@ -94,6 +98,8 @@ namespace GilesTech.Supercell.EditorTools
                 errors.Add("Reactive signal receiver is missing.");
             if (GameObject.Find("Signal Clue Revealed Marker") == null)
                 errors.Add("Signal clue reveal marker is missing.");
+            if (GameObject.Find("Supercell Charge Cache") == null)
+                errors.Add("Supercell charge cache is missing.");
 
             if (errors.Count == 0)
                 Debug.Log("SUPERCELL Calder validation passed with " + warnings.Count + " warning(s).");

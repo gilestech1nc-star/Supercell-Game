@@ -387,3 +387,10 @@ The repository still is not a complete Unity project. The builder source has not
 - This closes the gap where later mission progress could be lost if the app closed before another checkpoint was reached.
 - The event is subscribed once in OnEnable and removed in OnDisable; the committed source was re-fetched to verify the single subscription and checkpoint guard.
 - Unity Play Mode verification remains required, especially relaunch, checkpoint restoration and objective progression.
+
+### Continue-game restore and startup ordering
+
+- Enabled checkpoint restoration in the generated Calder scene, so the main-menu Continue action can restore the saved player position and mission progress.
+- Added a startup readiness guard to CheckpointSystem. ObjectiveChanged events emitted during scene startup or checkpoint restoration cannot overwrite the saved location before the restore completes.
+- Re-fetched both files and verified that restore is enabled, the readiness guard is present and the mission event has one subscription.
+- This closes a source-level ordering issue; only a real Unity relaunch test can confirm the complete flow.

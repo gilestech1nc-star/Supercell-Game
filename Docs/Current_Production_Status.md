@@ -9,12 +9,14 @@ Last reviewed: 2026-12-28
 - Mobile joystick, look-pad and action-button input bridge with multi-touch pointer ownership guards.
 - Mission objective progression, local progress persistence and checkpoint foundation.
 - Dialogue data, dialogue manager and subtitle presenter with accessibility scaling/background controls.
-- Interaction targets and player interaction foundation.
+- Interaction targets and player interaction foundation, with optional relationship trust effects.
 - ECHO companion hint routing through authored offline dialogue.
 - Supercell pulse ability, charge feedback and environmental reaction/VFX hooks.
 - Mission HUD, ability charge HUD and mission completion presenter.
 - Main menu, pause and settings controller foundation, with optional persistent asynchronous scene transitions and loading overlay.
 - Mobile graphics quality settings foundation.
+- Offline character relationship trust component and optional trust changes on successful interactions.
+- Lightweight Inspector-authored Calder atmosphere controller for clear, overcast and light-rain presets.
 - Offline music, ambience and one-shot SFX manager, plus audio channel settings bindings.
 - Persistent camera sensitivity and reduced-screen-shake settings with UI binding components.
 
@@ -45,6 +47,9 @@ The repository is not currently a verified playable Unity project. It still need
 - Added a reduced-screen-shake preference and a bounded camera impulse API.
 - Added SceneTransitionController for optional asynchronous scene loading, progress UI and duplicate-request protection; integrated it into menu scene changes with a direct-load fallback.
 - Designed the Calder opening level route from Emerson's apartment to Diamond's meeting point, with mission gates, environmental clues and mobile art priorities.
+- Added persistent character trust state and optional relationship changes to interaction targets.
+- Added a lightweight weather/atmosphere controller and documented preset setup, mobile constraints and validation.
+- Added story-choice and ability-progression design guides.
 - Added a Toggle binding component and documented the camera/player animation hierarchy, Animator parameter contract and Inspector wiring.
 - Corrected an escaped newline in ThirdPersonCameraRig.cs that would have made the C# source invalid.
 

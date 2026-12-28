@@ -66,6 +66,13 @@ namespace GilesTech.Supercell.EditorTools
                 }
             }
 
+            CheckImportedPlacement(root.transform, "Calder_Planter", 4, ref errors);
+            CheckImportedPlacement(root.transform, "Calder_Transit_Bench", 3, ref errors);
+            CheckImportedPlacement(root.transform, "Calder_Streetlight", 4, ref errors);
+            CheckImportedPlacement(root.transform, "Calder_Kiosk_07", 1, ref errors);
+            CheckImportedPlacement(root.transform, "Calder_Rooftop_AC", 1, ref errors);
+            CheckImportedPlacement(root.transform, "Calder_Water_Tank", 1, ref errors);
+
             TextMesh[] signs = root.GetComponentsInChildren<TextMesh>(true);
             if (signs.Length < 3)
             {
@@ -81,6 +88,29 @@ namespace GilesTech.Supercell.EditorTools
                 : "Found " + errors + " art-pass structural errors and " + warnings + " warnings. Check the Console.";
             Debug.Log("[SUPERCELL] " + summary);
             EditorUtility.DisplayDialog("Calder Art Pass Validation", summary, "OK");
+        }
+
+        private static void CheckImportedPlacement(Transform root, string prefabName, int expectedCount,
+            ref int errors)
+        {
+            string prefabPath = "Assets/Prefabs/Environment/" + prefabName + ".prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) == null) return;
+
+            string instanceName = prefabName + "_Imported";
+            int count = 0;
+            foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+                if (child.name == instanceName) count++;
+
+            if (count < expectedCount)
+            {
+                Debug.LogError("[SUPERCELL] Imported prop placement incomplete for " + prefabName +
+                    ". Expected " + expectedCount + ", found " + count + ". Rebuild the Calder art pass.");
+                errors++;
+            }
+            else
+            {
+                Debug.Log("[SUPERCELL] PASS: " + prefabName + " imported placements = " + count);
+            }
         }
     }
 }

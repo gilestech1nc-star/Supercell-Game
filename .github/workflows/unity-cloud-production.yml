@@ -43,37 +43,31 @@ jobs:
           python3 Tools/Validation/validate_repository.py
           git diff --check
 
-      - name: Install Blender 4.2.0 for reproducible asset generation
+      - name: Download latest successful Blender asset artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 \
-            https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz \
-            --output /tmp/blender.tar.xz
-          mkdir -p /opt/blender
-          tar -xf /tmp/blender.tar.xz -C /opt/blender
-          BLENDER_BIN="$(find /opt/blender -type f -name blender -perm -111 | head -n 1)"
-          test -x "$BLENDER_BIN"
-          "$BLENDER_BIN" --version
-          echo "BLENDER_BIN=$BLENDER_BIN" >> "$GITHUB_ENV"
-
-      - name: Generate and round-trip validate characters and props
-        shell: bash
-        run: |
-          set -euo pipefail
-          "$BLENDER_BIN" --background --python Tools/Blender/generate_calder_characters.py
-          "$BLENDER_BIN" --background --python Tools/Blender/validate_calder_exports.py
-          python3 Tools/Blender/prepare_unity_import.py
-          EXPORT_ROOT="$HOME/SUPERCELL_Character_Exports"
-          test -s "$EXPORT_ROOT/SUPERCELL_Asset_Validation.json"
-          test "$(find "$EXPORT_ROOT/UnityImport/Assets/ThirdParty/Characters/GameReady" -maxdepth 1 -name '*.fbx' | wc -l)" -eq 9
-          test "$(find "$EXPORT_ROOT/UnityImport/Assets/ThirdParty/Environment/StreetProps" -maxdepth 1 -name '*.fbx' | wc -l)" -eq 6
+          ASSET_RUN_ID="$(gh run list --workflow generate-blender-assets.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+          if [ -z "$ASSET_RUN_ID" ] || [ "$ASSET_RUN_ID" = "null" ]; then
+            echo "::error::No successful Blender asset artifact exists. Run Generate SUPERCELL Blender Assets first."
+            exit 1
+          fi
+          ARTIFACT_DIR="$RUNNER_TEMP/supercell-blender-assets"
+          mkdir -p "$ARTIFACT_DIR"
+          gh run download "$ASSET_RUN_ID" --name supercell-blender-assets --dir "$ARTIFACT_DIR"
+          test -s "$ARTIFACT_DIR/SUPERCELL_Asset_Validation.json"
+          test -d "$ARTIFACT_DIR/UnityImport/Assets/ThirdParty/Characters/GameReady"
+          test -d "$ARTIFACT_DIR/UnityImport/Assets/ThirdParty/Environment/StreetProps"
+          test "$(find "$ARTIFACT_DIR/UnityImport/Assets/ThirdParty/Characters/GameReady" -maxdepth 1 -name '*.fbx' | wc -l)" -eq 9
+          test "$(find "$ARTIFACT_DIR/UnityImport/Assets/ThirdParty/Environment/StreetProps" -maxdepth 1 -name '*.fbx' | wc -l)" -eq 6
           mkdir -p Assets/ThirdParty/Characters Assets/ThirdParty/Environment
-          cp -a "$EXPORT_ROOT/UnityImport/Assets/ThirdParty/Characters/GameReady" Assets/ThirdParty/Characters/
-          cp -a "$EXPORT_ROOT/UnityImport/Assets/ThirdParty/Environment/StreetProps" Assets/ThirdParty/Environment/
-          cp "$EXPORT_ROOT/SUPERCELL_Asset_Validation.json" "$EXPORT_ROOT/UnityImport/README.txt" "$GITHUB_WORKSPACE/"
-          echo "Generated nine character FBXs and six environment prop FBXs."
-
+          cp -a "$ARTIFACT_DIR/UnityImport/Assets/ThirdParty/Characters/GameReady" Assets/ThirdParty/Characters/
+          cp -a "$ARTIFACT_DIR/UnityImport/Assets/ThirdParty/Environment/StreetProps" Assets/ThirdParty/Environment/
+          cp "$ARTIFACT_DIR/SUPERCELL_Asset_Validation.json" "$GITHUB_WORKSPACE/"
+          echo "Reused verified asset artifact from workflow run $ASSET_RUN_ID."
+          
       - name: Cache Unity imported assets
         uses: actions/cache@v4
         with:

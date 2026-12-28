@@ -14,33 +14,33 @@ SUPERCELL is an Android-first, single-player cinematic action-adventure set in t
 - The fictional Supercell phenomenon is separate from real sickle cell disease. Real sickle cell disease does not grant supernatural abilities and is not cured by fictional powers.
 
 ## Technical direction
-- Engine: Unity + C# + Universal Render Pipeline (URP).
+- Engine: Unity 6.7 LTS, revision 6000.6.12f1.
+- Render pipeline: Universal Render Pipeline (URP).
 - Platform: Android, landscape orientation, offline-first.
-- Performance goal: 30 FPS baseline on supported mid-range devices; 60 FPS on capable devices after profiling.
-- Exact Unity LTS version and Android build environment remain to be selected and validated.
-
-## Repository structure
-- `Docs/` — design, story, art, UX and integration specifications.
-- `Assets/Scripts/Input/` — mobile joystick, look pad and action input.
-- `Assets/Scripts/Player/` — third-person movement and camera foundations.
-- `Assets/Scripts/Missions/` — objective progression.
-- `Assets/Scripts/Dialogue/` — dialogue data, playback and UI presenter.
-- `Assets/Scripts/Interaction/` — NPC and world-object interaction.
-- `Assets/Scripts/Abilities/` — non-combat Supercell pulse foundation.
-- `Assets/Scripts/Companion/` — ECHO authored hint system.
-- `Assets/Scripts/UI/` — mission HUD, interaction prompt, safe-area and menu foundations.
-- `Assets/Scenes/`, `Assets/Prefabs/`, `Assets/Art/`, `Assets/Audio/` — planned Unity content folders.
+- Performance target: 30 FPS baseline on supported mid-range devices; 60 FPS only on devices validated by profiling.
+- See `Docs/Engine_Version_Decision.md` for the editor/module baseline.
 
 ## Implemented source foundations
-- Mobile movement, look, jump, sprint, interact and ability input bridge.
-- Third-person player controller and camera rig.
-- Mission objective and trigger progression.
-- Dialogue sequence assets, runtime manager and UI presenter.
-- Interaction targeting and prompt presenter.
-- ECHO companion hint routing.
-- Supercell pulse charge/cooldown and environmental receiver interface.
+- Mobile movement, camera look, jump, sprint, interact and ability input bridge.
+- Third-person player controller, camera rig and Animator parameter driver.
+- Mission objectives, objective persistence and checkpoint save foundation.
+- Dialogue sequence assets, runtime manager and subtitle UI presenter.
+- Interaction targeting, NPC/world-object prompts and mission progress triggers.
+- ECHO companion hint routing through authored offline dialogue.
+- Supercell pulse charge/cooldown, animation hook, VFX presenter and environmental clue receiver.
+- Mission HUD, ability charge HUD and mission-complete presenter.
 - Main menu/pause/settings controller and mobile safe-area helper.
-- Mobile graphics preset foundation.
+- Low/Balanced/High mobile graphics preset foundation with saved selection.
+
+## Production documents
+- `Docs/Story_Bible_Expanded.md` — proposed story arc and character development.
+- `Docs/Visual_Production_Bible.md` — visual identity and environment/character art direction.
+- `Docs/Opening_Cinematic_Script.md` — proposed opening cinematic.
+- `Docs/Vertical_Slice_Build_Blueprint.md` — first playable scene and mission assembly.
+- `Docs/Art_And_Animation_Asset_Pipeline.md` — original art and animation pipeline.
+- `Docs/Android_Performance_Profile.md` — quality presets and device profiling plan.
+- `Docs/Engine_Version_Decision.md` — locked Unity editor baseline.
+- `Docs/Dialogue_Interaction_Ability_Setup.md`, `Docs/Save_Checkpoint_Integration.md`, and `Docs/Menu_HUD_Integration.md` — system wiring.
 
 ## First playable vertical slice (still in production)
 - Main menu and settings scene.
@@ -53,7 +53,7 @@ SUPERCELL is an Android-first, single-player cinematic action-adventure set in t
 - Pause flow, checkpoint/save behaviour and Android device validation.
 
 ## Production truth
-The scripts and documents are committed source foundations, not a finished game. Unity scenes, prefabs, original 3D characters, environments, animation clips, audio, scene wiring, compilation and Android builds still need to be produced and validated. No playable APK is currently verified.
+The repository currently contains source foundations and production documentation. It does **not** yet contain a complete Unity project, playable scenes, finished 3D character/environment assets, animation clips, recorded audio or a verified Android build. These must be created/imported, wired and tested in the Unity Editor before the game can be called playable.
 
 ## Development principles
 1. Finish and test one polished vertical slice before expanding into a large open world.

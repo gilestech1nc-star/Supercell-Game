@@ -25,20 +25,21 @@ namespace GilesTech.Supercell.EditorTools
         [MenuItem("Tools/SUPERCELL/Build Calder District Art Pass")]
         public static void Build()
         {
-            if (!EditorUtility.DisplayDialog("Calder District Art Pass",
+            if (!Application.isBatchMode && !EditorUtility.DisplayDialog("Calder District Art Pass",
                 "Add detailed architecture, street dressing, greenery, signage and lighting to the open Calder scene? Run the base Calder builder first. Existing gameplay objects are preserved.",
                 "Build Art Pass", "Cancel")) return;
 
             if (SceneManager.GetActiveScene().path != ScenePath)
             {
-                EditorUtility.DisplayDialog("Open Calder Scene", "Open Assets/Scenes/Calder_Vertical_Slice.unity first, then run the art pass.", "OK");
+                if (!Application.isBatchMode) EditorUtility.DisplayDialog("Open Calder Scene", "Open Assets/Scenes/Calder_Vertical_Slice.unity first, then run the art pass.", "OK");
+                else throw new System.InvalidOperationException("Open the generated Calder scene before the art pass.");
                 return;
             }
 
             GameObject old = GameObject.Find("CALDER DISTRICT ART PASS");
             if (old != null)
             {
-                if (!EditorUtility.DisplayDialog("Replace Existing Art Pass", "An art pass already exists. Replace only its generated decorative objects?", "Replace", "Cancel")) return;
+                if (!Application.isBatchMode && !EditorUtility.DisplayDialog("Replace Existing Art Pass", "An art pass already exists. Replace only its generated decorative objects?", "Replace", "Cancel")) return;
                 Undo.DestroyObjectImmediate(old);
             }
 
@@ -119,7 +120,7 @@ namespace GilesTech.Supercell.EditorTools
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
             AssetDatabase.SaveAssets();
             Debug.Log("[SUPERCELL] Calder district art pass created. Review scale, occlusion and frame time in Unity before Android sign-off.");
-            EditorUtility.DisplayDialog("Calder Art Pass Created",
+            if (!Application.isBatchMode) EditorUtility.DisplayDialog("Calder Art Pass Created",
                 "The detailed district pass has been added while preserving gameplay systems. Inspect the scene in Scene and Game view, then run the Calder validator and Play Mode route test.",
                 "OK");
         }

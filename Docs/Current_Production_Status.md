@@ -465,8 +465,10 @@ The repository still is not a complete Unity project. The builder source has not
 
 ## FBX generation validation gate — 28 December 2026
 
-- Added `Tools/Blender/validate_calder_exports.py`, which re-imports Emerson and Diamond FBX files into clean Blender scenes and checks for an armature, a skinned mesh, a usable bone count and all six expected animation actions (Idle, Walk, Run, Jump, Pulse and Talk).
+- Expanded the Blender generator to produce the complete nine-character roster: Emerson, Diamond, Lawrencia, Mary-Ann, Tony, Patrick, Patrice, Hubert and Harrison. Each receives a distinct starter colour palette and the same six blocking clips (Idle, Walk, Run, Jump, Pulse and Talk).
+- Expanded `Tools/Blender/validate_calder_exports.py` to round-trip validate all nine character FBXs for an armature, skinned mesh, usable bone count and expected animation actions.
 - The validator also checks that all six Calder prop FBX exports exist and writes a JSON validation manifest.
 - Updated the GitHub Actions workflow so the asset artifact is uploaded only after the FBX round-trip checks pass.
-- Committed the validator and workflow changes. The GitHub Actions run has not yet appeared in the repository status lookup; therefore no FBX artifact is claimed as generated or validated.
+- The earlier successful GitHub Actions run validated Emerson and Diamond plus six props. The expanded nine-character workflow is committed separately; its new run and artifact still need confirmation.
+- `SupercellAssetImportPipeline` now builds and validates prefabs for all nine roster characters. The scene builder still places Emerson and Diamond in the opening mission; the other seven are available as character prefabs for later story chapters.
 - The Unity import pipeline and scene builders remain unexecuted. The repository still requires a local Unity 6.7 LTS project before C# compilation, scene generation, Play Mode and Android build testing can happen.

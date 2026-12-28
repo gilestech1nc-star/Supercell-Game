@@ -348,3 +348,13 @@ The repository still is not a complete Unity project. The builder source has not
 
 - Calder scene validation now warns when PlayerAnimatorDriver has no Animator assigned, rather than allowing the placeholder character to appear animation-ready.
 - This is expected for the current generated greybox: no final character rig or Animator Controller has been imported. The warning is an explicit integration gate for the character production phase.
+
+
+## Production readiness audit — 28 December 2026
+
+- Added Docs/Production_Readiness_Audit.md with exact repository checks and release gates.
+- Verified that Packages/manifest.json, ProjectSettings/ProjectVersion.txt, MainMenu.unity and Calder_Vertical_Slice.unity are not currently present in the repository.
+- Verified that no push-triggered GitHub Actions run was returned for the audit commit.
+- The source builders, scene validators, player animation driver and Resonance Memory Echo source are present, but have not been compiled or executed in Unity.
+- Updated the Unity Editor validation checklist to match the actual Calder_Vertical_Slice scene name and current build/validation menu order.
+- Final character rigs, Animator Controllers, animation clips and external game-ready assets remain outstanding. No APK or playable build is verified.

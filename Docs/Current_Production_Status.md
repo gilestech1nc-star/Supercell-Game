@@ -417,3 +417,19 @@ The repository still is not a complete Unity project. The builder source has not
 - Added the 11-prop CC0 City Environment Pack as a selective secondary source.
 - Reconfirmed MPFB as the preferred free character-foundation workflow and Poly Haven as a CC0 PBR/HDRI source.
 - These are candidate sources only. No binary assets have yet been downloaded or imported into a Unity project.
+
+## New 3D asset and build automation
+
+- Added a Blender 4.2+ source generator for original rigged starter characters (Emerson and Diamond) and six Calder street/rooftop prop FBX assets. The script has been committed but has not been executed; no FBX binaries have yet been generated.
+- Added Unity Editor staged-asset import settings for Humanoid character FBX, static environment FBX and mobile texture compression.
+- Added character prefab creation and structural validation for imported Humanoid Avatars.
+- Updated the Calder scene builder to use `Assets/Prefabs/Characters/Emerson.prefab` and `Diamond.prefab` when available, retaining capsule fallbacks if the FBX pipeline has not yet run.
+- Added Android scene-list configuration and a local development APK build command. The build tool requires both generated scenes and a non-default Android package identifier.
+- Added production documentation for asset intake, Blender generation, Unity import, scene compilation and Android build/device acceptance.
+
+## Current asset and build truth
+
+- The Blender generator, Unity import pipeline and Android build pipeline are committed source code.
+- Blender has not been run in this environment; Emerson/Diamond FBX and Calder prop FBX files do not yet exist in the repository.
+- Unity Editor has not been run here; no imported assets, generated scenes, compilation results or APK have been verified.
+- The generated character meshes are starter models, not final cinematic character art; they still need visual polish, facial details and authored animation clips.

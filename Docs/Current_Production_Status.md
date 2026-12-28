@@ -281,3 +281,10 @@ The repository still is not a complete Unity project. The builder source has not
 - Added MPFB (MakeHuman Plugin for Blender) as the preferred open-source human base-mesh and rigging foundation in the asset shortlist.
 - The tool can generate and rig human meshes in Blender. Its add-on source code and bundled graphical assets have separate licensing; verify separately downloaded clothes, hair and asset packs individually.
 - Emerson and Diamond remain original character-design targets. No final character models have been generated or imported yet.
+
+
+## MPFB character creation workflow
+
+- Added `Docs/MPFB_Character_Generation_Workflow.md` with the Blender/MPFB setup, licence separation, original character customisation, export, Unity Humanoid validation, animation integration and Android acceptance checklist.
+- The initial asset shortlist was corrected to remove stale candidate rows and now distinguishes the modular facade listing from the original creator/source verification step.
+- No MPFB installation or character generation has occurred yet. Emerson and Diamond remain unbuilt final assets.

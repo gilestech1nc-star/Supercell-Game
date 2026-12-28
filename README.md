@@ -71,3 +71,13 @@ The repository currently contains source foundations and production documentatio
 3. Use original or properly licensed art, animation, audio and fonts.
 4. Never commit passwords, signing keys, API keys or Unity license credentials.
 5. Document the difference between implemented, planned and tested work.
+
+
+## Latest systems and design additions
+
+- Optional asynchronous scene loading and loading-overlay integration.
+- Offline character trust state and interaction-based relationship changes.
+- Inspector-authored Calder atmosphere presets for clear, overcast and light rain.
+- Character relationship, weather and ability progression design guides.
+
+See `Docs/Current_Production_Status.md` for the exact implementation boundary and outstanding Unity validation.

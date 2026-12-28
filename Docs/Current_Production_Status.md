@@ -249,3 +249,12 @@ The repository still is not a complete Unity project. The builder source has not
 - Added `Assets/Editor/CalderDistrictArtPassValidator.cs` and `Docs/Calder_District_Art_Pass.md` for structure checks and the build/review sequence.
 - Corrected facade detail elevations and road marking placement during source review; signage objects are parented under the generated art-pass root so rebuilding removes only that art pass.
 - This is a procedural environment-detail pass, not final authored PBR art. The Editor script has not been executed or compiled in Unity. Scene inspection, lighting review, camera clearance, Android profiling and final asset replacement remain required.
+
+
+## Asset reuse and open-source integration strategy
+
+- Adopted a reuse-first production policy: search for suitable rights-cleared assets before building replacements, then adapt them to SUPERCELL's original Calder art direction.
+- Added `Docs/Asset_Reuse_And_Integration_Pipeline.md` covering approved discovery sources, reuse-versus-original decisions, character/animation retargeting, mobile optimisation, intake workflow and AI dataset permissions.
+- Expanded `Assets/ThirdParty/ASSET_REGISTER.md` with candidate sources and a mandatory provenance/licence review process.
+- Candidate sources include Poly Haven (CC0 asset library), Kenney, the Unity Asset Store and OpenGameArt. Each exact asset still requires an individual licence and compatibility review.
+- This is a sourcing and integration policy, not a claim that external packs have already been downloaded or imported. No third-party asset is marked production-approved until it is registered, adapted, visually reviewed and Android-profiled.

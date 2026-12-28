@@ -9,6 +9,7 @@ namespace GilesTech.Supercell.Player
     {
         [SerializeField] private Animator animator;
         [SerializeField] private float speedDampTime = 0.12f;
+        [SerializeField, Min(0.1f)] private float maximumMoveSpeed = 5.8f;
         [SerializeField] private string speedParameter = "MoveSpeed";
         [SerializeField] private string groundedParameter = "IsGrounded";
         [SerializeField] private string sprintParameter = "IsSprinting";
@@ -35,8 +36,10 @@ namespace GilesTech.Supercell.Player
         {
             if (animator == null) return;
 
-            Vector2 move = Vector2.ClampMagnitude(MobileInputState.Move, 1f);
-            float speed = move.magnitude * (MobileInputState.SprintHeld ? 1f : 0.65f);
+            // Use actual controller motion so blend trees reflect dash, collisions and blocked input.
+            Vector3 planarVelocity = controller.velocity;
+            planarVelocity.y = 0f;
+            float speed = Mathf.Clamp01(planarVelocity.magnitude / maximumMoveSpeed);
             animator.SetFloat(speedHash, speed, speedDampTime, Time.deltaTime);
             animator.SetBool(groundedHash, controller.isGrounded);
             animator.SetBool(sprintHash, MobileInputState.SprintHeld && move.sqrMagnitude > 0.01f);

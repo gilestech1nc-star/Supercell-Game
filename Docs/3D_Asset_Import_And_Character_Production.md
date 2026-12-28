@@ -73,3 +73,11 @@ Build environment prop prefabs before running the art pass. If you create the ar
 ## Dialogue gesture integration
 
 The Blender generator creates a simple `Talk` blocking clip for both characters. The Unity import pipeline includes it as a Talk-trigger state when present. `DialogueAnimationCue` listens to `DialogueManager.LineChanged` and triggers only the character whose configured speaker ID matches the active line (`EMERSON` or `DIAMOND`). This is a simple gesture cue, not lip-sync or facial performance animation. The character import validator checks for the Talk clip, Humanoid Avatar, Animator Controller and cue component.
+
+## Optional GitHub-hosted Blender generation
+
+The repository includes `.github/workflows/generate-blender-assets.yml`. It downloads the official Blender 4.2.0 archive on a GitHub-hosted runner, runs the committed generator, checks that Emerson and Diamond FBX files exist, and uploads the output as a 14-day artifact named `supercell-blender-assets`.
+
+To run it manually, open the repository's **Actions** tab, choose **Generate SUPERCELL Blender Assets**, and select **Run workflow** on `main`. If the run succeeds, download the artifact and copy only `Emerson.fbx` and `Diamond.fbx` into `Assets/ThirdParty/Characters/GameReady/`. The OBJ environment props are already committed, so the optional FBX prop variants are not required.
+
+No workflow run has been reported by the connected GitHub status check yet. If Actions are disabled for the repository or the workflow does not appear, use the local Blender 4.2+ method above. Do not treat the FBX files as generated until the artifact exists and has been checked.

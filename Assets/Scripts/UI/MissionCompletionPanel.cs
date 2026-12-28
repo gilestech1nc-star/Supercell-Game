@@ -4,7 +4,7 @@ using Supercell.Gameplay;
 
 namespace Supercell.UI
 {
-    /// <summary>Shows the mission-complete panel when all assigned objectives are complete.</summary>
+    /// <summary>Shows mission completion on a fresh finish or when a completed save is restored.</summary>
     public sealed class MissionCompletionPanel : MonoBehaviour
     {
         [SerializeField] private MissionManager mission;
@@ -23,11 +23,21 @@ namespace Supercell.UI
             if (mission == null) mission = FindObjectOfType<MissionManager>();
             if (mission == null) return;
             mission.MissionCompleted += Show;
+            mission.ProgressRestored += RefreshFromRestoredProgress;
+            RefreshFromRestoredProgress();
         }
 
         private void OnDisable()
         {
-            if (mission != null) mission.MissionCompleted -= Show;
+            if (mission == null) return;
+            mission.MissionCompleted -= Show;
+            mission.ProgressRestored -= RefreshFromRestoredProgress;
+        }
+
+        private void RefreshFromRestoredProgress()
+        {
+            if (mission != null && mission.IsComplete) Show();
+            else if (panel != null) panel.SetActive(false);
         }
 
         private void Show()

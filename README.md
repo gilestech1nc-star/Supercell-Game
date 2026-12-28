@@ -186,3 +186,6 @@ Added a procedural district art pass for residential facade details, balconies, 
 
 
 - Expanded the Calder art-pass validator with mesh statistics, bounds, submesh and index-format checks. Unity execution and visual/device validation remain outstanding.
+
+
+- Phase Dash movement is now applied through the main player movement controller, avoiding separate competing CharacterController movement calls. Unity collision/frame-rate validation remains outstanding.

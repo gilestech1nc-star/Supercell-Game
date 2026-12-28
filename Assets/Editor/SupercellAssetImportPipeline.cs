@@ -224,6 +224,70 @@ namespace GilesTech.Supercell.EditorTools
             exit.duration = 0.08f;
         }
 
+        [MenuItem("Tools/SUPERCELL/Build Environment Prop Prefabs")]
+        public static void BuildEnvironmentPropPrefabs()
+        {
+            EnsureFolder("Assets", "Prefabs");
+            EnsureFolder("Assets/Prefabs", "Environment");
+            string sourceFolder = PropFolder + "/StreetProps";
+            string[] guids = AssetDatabase.FindAssets("t:Model", new[] { sourceFolder });
+            int built = 0;
+
+            foreach (string guid in guids)
+            {
+                string modelPath = AssetDatabase.GUIDToAssetPath(guid);
+                GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+                if (model == null) continue;
+
+                string name = Path.GetFileNameWithoutExtension(modelPath);
+                string prefabPath = "Assets/Prefabs/Environment/" + name + ".prefab";
+                GameObject instance = PrefabUtility.InstantiatePrefab(model) as GameObject;
+                if (instance == null) continue;
+                instance.name = name;
+                PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
+                UnityEngine.Object.DestroyImmediate(instance);
+                built++;
+            }
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log("[SUPERCELL] Environment prop prefabs created: " + built);
+            EditorUtility.DisplayDialog("SUPERCELL Environment Prefabs",
+                "Created " + built + " environment prop prefab(s) from imported models in " +
+                sourceFolder + ". Inspect materials, scale, colliders and pivots before scene placement.",
+                "OK");
+        }
+
+        [MenuItem("Tools/SUPERCELL/Validate Environment Prop Imports")]
+        public static void ValidateEnvironmentPropImports()
+        {
+            string sourceFolder = PropFolder + "/StreetProps";
+            string[] guids = AssetDatabase.FindAssets("t:Model", new[] { sourceFolder });
+            int errors = 0;
+            if (guids.Length == 0)
+            {
+                Debug.LogError("[SUPERCELL] No imported environment models found in " + sourceFolder);
+                errors++;
+            }
+
+            foreach (string guid in guids)
+            {
+                string modelPath = AssetDatabase.GUIDToAssetPath(guid);
+                string name = Path.GetFileNameWithoutExtension(modelPath);
+                string prefabPath = "Assets/Prefabs/Environment/" + name + ".prefab";
+                Check(AssetDatabase.LoadAssetAtPath<GameObject>(modelPath) != null,
+                    name + " model imported.", ref errors);
+                Check(AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) != null,
+                    name + " prefab generated.", ref errors);
+            }
+
+            string result = errors == 0
+                ? "Environment model imports and prefabs passed structural checks. Visual and Android profiling remain required."
+                : errors + " issue(s) found. Import the OBJ/FBX models and rebuild environment prefabs.";
+            Debug.Log("[SUPERCELL] " + result);
+            EditorUtility.DisplayDialog("SUPERCELL Environment Import Validation", result, "OK");
+        }
+
         [MenuItem("Tools/SUPERCELL/Validate Character Imports")]
         public static void ValidateCharacterImports()
         {

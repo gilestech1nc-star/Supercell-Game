@@ -155,3 +155,8 @@ The generated MainMenu includes a checkpoint-aware Continue action: it remains d
 
 
 Main menu quality gate: the generated menu now has a Unity Editor validator (**Tools → SUPERCELL → Validate Main Menu**) and a visible master-volume slider handle. The Continue button's save key matches CheckpointSystem. See `Docs/Main_Menu_Validation_And_Playability_Gate.md` for the complete first-playable acceptance criteria. These tools still require Unity Editor execution and Android testing; no playable build is claimed yet.
+
+
+## Calder environment detail pass
+
+Added a procedural district art pass for residential facade details, balconies, rooftop service equipment, a kiosk, transit shelter glazing/signage, street trees, planters, benches, bins, utility lines, curbs and road markings. Decorative meshes are grouped by material and persistent materials are created under `Assets/Art/Materials/Calder`. Run **Tools → SUPERCELL → Build Calder District Art Pass** after generating the base Calder scene, then **Validate Calder Art Pass**. See `Docs/Calder_District_Art_Pass.md`. This is an unexecuted Editor tool and still requires Unity compilation, visual review and Android profiling; it is not yet a verified final environment.

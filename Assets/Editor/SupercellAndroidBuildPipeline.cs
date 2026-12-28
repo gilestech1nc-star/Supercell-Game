@@ -21,7 +21,7 @@ namespace GilesTech.Supercell.EditorTools
             string[] missing = required.Where(path => !File.Exists(path)).ToArray();
             if (missing.Length > 0)
             {
-                EditorUtility.DisplayDialog("SUPERCELL Android Setup",
+                if (!Application.isBatchMode) EditorUtility.DisplayDialog("SUPERCELL Android Setup",
                     "Generate these scenes first:\n" + string.Join("\n", missing), "OK");
                 return;
             }
@@ -50,7 +50,7 @@ namespace GilesTech.Supercell.EditorTools
 
             if (scenes.Length == 0 || !scenes.Contains(MainMenu) || !scenes.Contains(Calder))
             {
-                EditorUtility.DisplayDialog("SUPERCELL Android Build",
+                if (!Application.isBatchMode) EditorUtility.DisplayDialog("SUPERCELL Android Build",
                     "Run Configure Android Build Scenes after generating and validating both scenes.", "OK");
                 return;
             }
@@ -72,7 +72,7 @@ namespace GilesTech.Supercell.EditorTools
                 return;
             }
 
-            if (!EditorUtility.DisplayDialog("Build Android Development APK",
+            if (!Application.isBatchMode && !EditorUtility.DisplayDialog("Build Android Development APK",
                 "Build a local development APK to " + OutputPath +
                 "? This does not sign a public release or verify the game on a device.",
                 "Build APK", "Cancel"))
@@ -101,7 +101,7 @@ namespace GilesTech.Supercell.EditorTools
             else
                 Debug.LogError("[SUPERCELL] Android build did not succeed. " + message);
 
-            EditorUtility.DisplayDialog("SUPERCELL Android Build", message, "OK");
+            if (!Application.isBatchMode) EditorUtility.DisplayDialog("SUPERCELL Android Build", message, "OK");
         }
     }
 }

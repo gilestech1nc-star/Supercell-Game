@@ -160,3 +160,9 @@ Main menu quality gate: the generated menu now has a Unity Editor validator (**T
 ## Calder environment detail pass
 
 Added a procedural district art pass for residential facade details, balconies, rooftop service equipment, a kiosk, transit shelter glazing/signage, street trees, planters, benches, bins, utility lines, curbs and road markings. Decorative meshes are grouped by material and persistent materials are created under `Assets/Art/Materials/Calder`. Run **Tools → SUPERCELL → Build Calder District Art Pass** after generating the base Calder scene, then **Validate Calder Art Pass**. See `Docs/Calder_District_Art_Pass.md`. This is an unexecuted Editor tool and still requires Unity compilation, visual review and Android profiling; it is not yet a verified final environment.
+
+
+## Third-party asset intake tooling
+
+- Added `Assets/Editor/SupercellThirdPartyAssetAudit.cs`. In Unity, run **Tools → SUPERCELL → Audit Third-Party Assets** to generate an inventory and technical screening report for imported content under `Assets/ThirdParty`.
+- The audit highlights large textures, high-vertex meshes and missing licence/readme files. It does not certify licences or runtime performance.

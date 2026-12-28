@@ -116,3 +116,10 @@ The repository still is not a complete Unity project. The builder source has not
 - Added `SupercellChargePickup`, a one-use energy cache that restores charge only when the player has spent some; a full-charge pass does not consume it.
 - The generated Calder scene places the cache on the return route so the player can collect it after using the pulse.
 - Extended the Editor validator to check the ability HUD, completion panel and cache object.
+
+
+## Generated UI event binding hardening
+
+- Added `DialogueContinueButton` and `MissionCompletionContinueButton` runtime binders. The Editor builder no longer relies on transient UnityEvent listeners registered while generating the scene.
+- Moved the mission completion presenter onto the always-active gameplay Canvas while keeping only its visual panel inactive until completion. This ensures the presenter is subscribed before the mission can finish.
+- Updated the scene validator to check both button binders and to detect the initially inactive signal reveal marker.

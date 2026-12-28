@@ -9,6 +9,16 @@ from mathutils import Vector
 OUT = os.path.join(os.path.expanduser("~"), "SUPERCELL_Character_Exports")
 os.makedirs(OUT, exist_ok=True)
 
+def ensure_fbx_exporter():
+    # Blender 4.2+ distributes some IO add-ons through its extension system.
+    try:
+        bpy.ops.preferences.addon_enable(module="io_scene_fbx")
+    except Exception as exc:
+        print("FBX add-on enable note:", exc)
+    if not hasattr(bpy.ops.export_scene, "fbx"):
+        raise RuntimeError("Blender FBX exporter is unavailable. Enable/install the official io_scene_fbx extension and rerun.")
+
+
 def clear_scene():
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.object.delete(use_global=False)
@@ -302,6 +312,7 @@ def water_tank():
     cylinder("Outlet pipe",(0,-0.78,0.5),0.055,0.45,metal,12)
 
 if __name__ == "__main__":
+    ensure_fbx_exporter()
     make_character("Emerson", {
         "skin":(0.39,0.22,0.15), "jacket":(0.045,0.18,0.25),
         "shirt":(0.72,0.72,0.66), "trousers":(0.10,0.13,0.17),

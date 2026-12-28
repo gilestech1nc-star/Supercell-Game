@@ -20,11 +20,7 @@ namespace GilesTech.Supercell.EditorTools
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
-            PlayerSettings.runInBackground = false;
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            EditorUtility.SetDirty(EditorSettings.serializationMode == SerializationMode.ForceText
-                ? (UnityEngine.Object)AssetDatabase.LoadMainAssetAtPath("ProjectSettings/ProjectSettings.asset")
-                : null);
             AssetDatabase.SaveAssets();
 
             Debug.Log("[SUPERCELL] Project identity and landscape Android settings applied. Identifier: " +

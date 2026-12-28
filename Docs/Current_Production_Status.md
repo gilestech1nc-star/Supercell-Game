@@ -189,3 +189,13 @@ The repository still is not a complete Unity project. The builder source has not
 - Added `Docs/Free_Open_Source_Audio_And_Asset_Pipeline.md` with a free workflow using LMMS for composition, Audacity for editing and Blender for original 3D asset production, plus asset licence tracking.
 - ElevenLabs soundtrack generation remains optional; its estimated 3,375 credits / USD 33.75 generation was not run and is not a project dependency.
 - The procedural generator has not yet been executed or auditioned in Unity. Its output is a prototype score bed, not final mastered music.
+
+
+## Fictional resonance encounter and character animation pipeline
+
+- Added `Assets/Scripts/Abilities/ResonanceCombatController.cs` with a resonance burst, timed energy shield and short phase dash. These are fictional game abilities, not real-world combat instruction.
+- Added `Assets/Scripts/Abilities/ResonanceSentinel.cs`, a simple encounter target that reacts to repeated resonance hits and enters a disabled state.
+- Extended the mobile input bridge and touch button enum with shield and dash actions.
+- Updated `Assets/Editor/CalderVerticalSliceBuilder.cs` to attach the controller to Emerson, create a sentinel encounter target, and add SHIELD and DASH touch controls.
+- Added `Docs/Character_Animation_Free_Training_Pipeline.md` describing a no-subscription character animation workflow using Blender, Unity Animator and carefully licence-checked optional animation sources.
+- The new scripts and builder integration are source changes only. They have not been compiled or played in Unity. Final character rigs, authored animation clips, visual effects and Android validation are still required.

@@ -30,7 +30,7 @@ namespace GilesTech.Supercell.EditorTools
         [MenuItem("Tools/SUPERCELL/Build Calder Vertical Slice")]
         public static void Build()
         {
-            if (!EditorUtility.DisplayDialog(
+            if (!Application.isBatchMode && !EditorUtility.DisplayDialog(
                 "Build Calder Vertical Slice",
                 "This creates or replaces the generated Calder_Vertical_Slice scene and its sample dialogue asset. Continue?",
                 "Build Scene", "Cancel"))
@@ -61,7 +61,7 @@ namespace GilesTech.Supercell.EditorTools
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            EditorUtility.DisplayDialog(
+            if (!Application.isBatchMode) EditorUtility.DisplayDialog(
                 "Calder Greybox Created",
                 "The generated scene is saved at " + ScenePath +
                 "\n\nOpen it and press Play. This is a greybox using primitive placeholder geometry; replace it with final art and validate controls on an Android device.",

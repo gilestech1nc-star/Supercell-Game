@@ -130,3 +130,12 @@ See `Docs/Character_Production_Spec.md` for Emerson and Diamond's character dire
 - Calder's generated scene now includes a simple Resonance Sentinel target and SHIELD / DASH mobile controls.
 - See `Docs/Character_Animation_Free_Training_Pipeline.md` for the free Blender-to-Unity character animation workflow and animation parameter contract.
 - This is gameplay source integration, not a finished animated combat presentation; final rigs, clips, effects and Unity/device testing remain outstanding.
+
+
+## Brand identity system
+
+- `Assets/Art/Branding/SUPERCELL_GameIcon_Master.svg` is the preferred clean, text-free launcher icon master.
+- `Assets/Art/Branding/SUPERCELL_Wordmark.svg` is the horizontal game title lockup.
+- `Docs/SUPERCELL_Brand_Identity_Rules.md` defines the separation between the Giles Tech studio bumper and the SUPERCELL game identity, plus visual quality gates.
+- The blue Giles Tech studio mark must remain a separate, approved asset. Do not recreate or alter it as part of the game icon.
+- The earlier `SUPERCELL_AppIcon_Source.svg` is retained as a first-pass exploration, not the preferred launcher icon.

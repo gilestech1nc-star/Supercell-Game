@@ -152,3 +152,6 @@ See `Docs/SUPERCELL_Main_Menu_Production.md`. Run Tools → SUPERCELL → Build 
 
 
 The generated MainMenu includes a checkpoint-aware Continue action: it remains disabled until the local `slot_01` checkpoint exists. See `Docs/SUPERCELL_Main_Menu_Production.md` for scene generation and validation.
+
+
+Main menu quality gate: the generated menu now has a Unity Editor validator (**Tools → SUPERCELL → Validate Main Menu**) and a visible master-volume slider handle. The Continue button's save key matches CheckpointSystem. See `Docs/Main_Menu_Validation_And_Playability_Gate.md` for the complete first-playable acceptance criteria. These tools still require Unity Editor execution and Android testing; no playable build is claimed yet.

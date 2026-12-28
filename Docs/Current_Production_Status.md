@@ -77,3 +77,14 @@ The changes above have been committed through GitHub. They have not been compile
 ## Next Unity validation gate
 
 Create the actual Unity project and scene assets, assign PlayerInteraction.playerRoot explicitly, author the DialogueSequence assets and mission objectives, then run the full Play Mode checklist. Source changes remain uncompiled and unverified in Unity.
+
+
+## Mission flow and player animation integration
+
+- MissionManager now rejects progress for later objectives until the current objective is complete, preserving the authored first-mission sequence.
+- Added player hierarchy, CharacterController, Animator parameter, camera collision and mobile-control setup documentation.
+- Added an opening mission guide for dialogue assets, Diamond interaction, ECHO hints and checkpoint placement.
+
+## Remaining production gate
+
+The source and integration specifications are progressing, but the actual Unity project, character models, animation clips, scenes, lighting, audio assets and Android build are still outstanding. No Unity compilation or Play Mode validation is claimed.

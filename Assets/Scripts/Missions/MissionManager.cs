@@ -12,9 +12,11 @@ namespace Supercell.Gameplay
 
         public event Action<MissionObjective, int, int> ObjectiveChanged;
         public event Action MissionCompleted;
+        public event Action ProgressRestored;
 
         public string MissionTitle => missionTitle;
         public IReadOnlyList<MissionObjective> Objectives => objectives;
+        public bool IsComplete => objectives.Count > 0 && CurrentObjective == null;
         public MissionObjective CurrentObjective
         {
             get
@@ -47,7 +49,7 @@ namespace Supercell.Gameplay
                 if (objective.IsComplete || !objective.AddProgress(amount)) return false;
 
                 ObjectiveChanged?.Invoke(objective, CompletedCount, objectives.Count);
-                if (CurrentObjective == null) MissionCompleted?.Invoke();
+                if (IsComplete) MissionCompleted?.Invoke();
                 return true;
             }
 
@@ -59,6 +61,7 @@ namespace Supercell.Gameplay
         {
             for (int i = 0; i < objectives.Count; i++) objectives[i].ResetProgress();
             ObjectiveChanged?.Invoke(CurrentObjective, 0, objectives.Count);
+            ProgressRestored?.Invoke();
         }
 
         public void SaveProgress(string keyPrefix)
@@ -87,7 +90,7 @@ namespace Supercell.Gameplay
             }
 
             ObjectiveChanged?.Invoke(CurrentObjective, CompletedCount, objectives.Count);
-            if (CurrentObjective == null) MissionCompleted?.Invoke();
+            ProgressRestored?.Invoke();
         }
 
         private void Start()

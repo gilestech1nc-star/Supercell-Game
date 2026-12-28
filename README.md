@@ -223,3 +223,15 @@ Added a procedural district art pass for residential facade details, balconies, 
 
 
 - Added `Docs/USER_COMPLETION_TASKS.md`, a step-by-step handoff for Unity project creation, source import, scene generation, validation, Android setup, Play Mode checks, character assets and APK testing. These steps require the local Unity Editor and device; they are not marked complete until evidence is supplied.
+
+## 3D asset generation and Unity import
+
+- `Tools/Blender/generate_calder_characters.py` generates original rigged Emerson and Diamond starter models plus six Calder prop FBX files using Blender 4.2+.
+- `Assets/Editor/SupercellAssetImportPipeline.cs` configures model/texture import, builds Humanoid character prefabs and validates the imports.
+- The Calder scene builder now automatically uses the imported character prefabs when present, while retaining safe capsule fallbacks.
+- See `Docs/3D_Asset_Import_And_Character_Production.md`.
+
+## Android scene and build automation
+
+- `Assets/Editor/SupercellAndroidBuildPipeline.cs` configures the MainMenu and Calder scene order and provides a local development APK build command.
+- See `Docs/Unity_Scene_Compile_And_Android_Build_Pipeline.md`.

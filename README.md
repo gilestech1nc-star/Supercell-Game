@@ -106,3 +106,11 @@ The opening Calder greybox includes a two-state pulse-responsive barrier. See `D
 ## Character production
 
 See `Docs/Character_Production_Spec.md` for Emerson and Diamond's character direction, rigging, animation requirements and mobile acceptance checks. The document is a specification, not a claim that final character assets exist.
+
+
+## Branding, launch and soundtrack
+
+- `Assets/Editor/SupercellBrandingGenerator.cs` generates the first 512 × 512 radar-emblem app icon from **Tools → SUPERCELL → Generate Brand Icon**.
+- `Assets/Scripts/UI/RadarSplashAnimator.cs` provides the in-engine animated radar reveal and a skip method.
+- `Docs/Branding_Splash_And_Audio_Production.md` defines Android icon setup, native/animated splash architecture and original soundtrack production.
+- The icon PNG is generated in Unity Editor; the repository does not yet contain the generated image or adaptive-icon variants. Music is routed by the existing audio manager, but final recorded tracks are not yet included.

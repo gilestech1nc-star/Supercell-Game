@@ -65,3 +65,15 @@ The changes above have been committed through GitHub. They have not been compile
 4. Wire scripts, Animator Controller and UI references using the integration documents.
 5. Add licensed placeholder assets, then replace them with final art-direction assets.
 6. Run Play Mode checks and build/test on a physical Android device.
+
+
+## Latest interaction hardening
+
+- Updated PlayerInteraction to use a reusable non-allocating raycast buffer.
+- Player self-colliders under the assigned player root are skipped, so they do not block the interaction target.
+- The nearest valid interactable is selected and the prompt is cleared when the component is disabled.
+- Added an opening mission integration guide covering objective IDs, Diamond dialogue, ECHO hints, checkpoints and Editor test cases.
+
+## Next Unity validation gate
+
+Create the actual Unity project and scene assets, assign PlayerInteraction.playerRoot explicitly, author the DialogueSequence assets and mission objectives, then run the full Play Mode checklist. Source changes remain uncompiled and unverified in Unity.

@@ -215,3 +215,11 @@ The repository still is not a complete Unity project. The builder source has not
 - Updated `RadarSplashAnimator` so the Giles Tech studio group appears first, holds briefly and fades away before the SUPERCELL crest/radar/title reveal begins.
 - Added independent studio reveal, hold and fade-out timing controls for deliberate pacing.
 - The component source is committed; the approved Giles Tech logo asset, Canvas hierarchy, SUPERCELL crest/wordmark references and Unity scene wiring are still required. No Unity compile or Play Mode validation is claimed.
+
+
+## Main menu scene foundation
+
+- Added `Assets/Editor/SupercellMainMenuBuilder.cs`, available from Tools → SUPERCELL → Build Main Menu.
+- Builder creates a landscape MainMenu scene with SUPERCELL title, New Game, Settings, Quit, master volume, subtitles, safe-area fitting and a generated temporary dark-blue background.
+- New Game targets `Calder_Vertical_Slice`; add both scenes to Build Profiles with MainMenu first.
+- Builder source and menu wiring are not yet validated in Unity Editor. The approved studio logo and final Calder background are still outstanding.

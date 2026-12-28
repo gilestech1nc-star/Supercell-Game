@@ -1,5 +1,6 @@
 using UnityEngine;
 using GilesTech.Supercell.Input;
+using Supercell.Abilities;
 
 namespace GilesTech.Supercell.Player
 {
@@ -19,12 +20,14 @@ namespace GilesTech.Supercell.Player
         [SerializeField, Min(0f)] private float jumpHeight = 1.1f;
 
         private CharacterController characterController;
+        private ResonanceCombatController resonanceCombat;
         private int jumpHash;
         private float verticalVelocity;
 
         private void Awake()
         {
             characterController = GetComponent<CharacterController>();
+            resonanceCombat = GetComponent<ResonanceCombatController>();
             if (cameraTransform == null && Camera.main != null)
                 cameraTransform = Camera.main.transform;
             if (animator == null) animator = GetComponentInChildren<Animator>();
@@ -60,7 +63,11 @@ namespace GilesTech.Supercell.Player
                 MobileInputState.ConsumeJump();
             }
 
-            Vector3 velocity = moveDirection * speed;
+            // Keep all CharacterController movement in one place. Applying dash
+            // movement here avoids two Move() calls competing in the same frame.
+            Vector3 velocity = resonanceCombat != null && resonanceCombat.IsDashing
+                ? resonanceCombat.DashVelocity
+                : moveDirection * speed;
             velocity.y = verticalVelocity;
             characterController.Move(velocity * Time.deltaTime);
 

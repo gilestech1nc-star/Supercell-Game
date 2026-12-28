@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="72%">
+      <stop offset="0" stop-color="#102c4c"/>
+      <stop offset=".58" stop-color="#061426"/>
+      <stop offset="1" stop-color="#020711"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".38" stop-color="#a8c8e7"/>
+      <stop offset=".72" stop-color="#426b91"/>
+      <stop offset="1" stop-color="#e8f8ff"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8cf7ff"/>
+      <stop offset=".5" stop-color="#00baff"/>
+      <stop offset="1" stop-color="#0074d8"/>
+    </linearGradient>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="round"><rect width="1024" height="1024" rx="220"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <g fill="none" stroke="#087db8" opacity=".34">
+      <circle cx="512" cy="512" r="390" stroke-width="5"/>
+      <circle cx="512" cy="512" r="318" stroke-width="3"/>
+      <circle cx="512" cy="512" r="244" stroke-width="2"/>
+      <path d="M512 80V944M80 512H944" stroke-width="2"/>
+      <path d="M207 207L817 817M817 207L207 817" stroke-width="1.5" opacity=".4"/>
+    </g>
+    <path d="M512 122 A390 390 0 0 1 886 400" fill="none" stroke="url(#cyan)" stroke-width="12" stroke-linecap="round" filter="url(#glow)"/>
+    <circle cx="886" cy="400" r="15" fill="#e7fdff" filter="url(#glow)"/>
+    <circle cx="512" cy="512" r="286" fill="none" stroke="#0a8dca" stroke-width="7" opacity=".65"/>
+    <path d="M690 306H402C286 306 210 391 210 512s76 206 192 206h288l-72-76H404c-73 0-118-50-118-130s45-130 118-130h286z" fill="url(#metal)" stroke="#d8f7ff" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M470 475H790L712 552H548L424 676H330L478 528H632L686 475z" fill="url(#metal)" stroke="#8ceaff" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M510 510H760" stroke="#00caff" stroke-width="10" filter="url(#glow)"/>
+    <circle cx="512" cy="512" r="20" fill="#eaffff" stroke="#00bfff" stroke-width="10" filter="url(#glow)"/>
+  </g>
+</svg>

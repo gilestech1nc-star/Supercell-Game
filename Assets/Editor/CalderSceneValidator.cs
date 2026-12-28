@@ -240,7 +240,8 @@ namespace GilesTech.Supercell.EditorTools
                 : "Errors: " + errors.Count + "\n\n" + string.Join("\n", errors) +
                   "\n\nFix these in the scene and run validation again.";
 
-            EditorUtility.DisplayDialog("SUPERCELL Calder Validation", message, "OK");
+            if (Application.isBatchMode && errors.Count > 0) throw new System.InvalidOperationException(message);
+            if (!Application.isBatchMode) EditorUtility.DisplayDialog("SUPERCELL Calder Validation", message, "OK");
         }
     }
 }

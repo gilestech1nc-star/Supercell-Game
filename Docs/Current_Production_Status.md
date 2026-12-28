@@ -148,3 +148,10 @@ The repository still is not a complete Unity project. The builder source has not
 - The effect now layers a temporary cyan contribution over the base emission instead of forcing the material to black at the end.
 - This avoids unintentionally removing an authored emissive appearance from a prop after it reacts.
 - Unity validation still needs to confirm shader property support, material appearance and repeated-pulse behaviour in Play Mode.
+
+
+## Follow-up validation hardening
+
+- The Calder validator now checks that each pulse-reactive pylon has a collider, because the pulse system discovers receivers through physics overlap queries.
+- The pylon visual component now restores its original emission appearance after each pulse response.
+- Remaining checks: confirm URP shader emission behaviour, trigger repeated pulses, and verify that all three pylons respond in Unity Play Mode.

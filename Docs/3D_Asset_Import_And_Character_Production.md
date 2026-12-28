@@ -2,9 +2,9 @@
 
 ## What this adds
 
-- `Tools/Blender/generate_calder_characters.py` generates original rigged starter characters named Emerson and Diamond with basic Idle, Walk, Run, Jump, Pulse and Talk clips. It also exports optional FBX prop source variants.
+- `Tools/Blender/generate_calder_characters.py` generates original rigged starter characters for Emerson, Diamond, Lawrencia, Mary-Ann, Tony, Patrick, Patrice, Hubert and Harrison, each with basic Idle, Walk, Run, Jump, Pulse and Talk clips. It also exports optional FBX prop source variants.
 - The Blender script requires Blender 4.2+ and exports to `~/SUPERCELL_Character_Exports`.
-- Copy `Emerson.fbx` and `Diamond.fbx` into `Assets/ThirdParty/Characters/GameReady/`. The six static Calder OBJ props are already committed in the Unity staging folder; no Blender export is required for those.
+- Copy all nine character FBX files into `Assets/ThirdParty/Characters/GameReady/`. The six static Calder OBJ props are already committed in the Unity staging folder; no Blender export is required for those.
 - Keep the Blender-exported prop FBX variants as optional editable alternatives. Do not copy them beside the committed OBJ files unless intentionally replacing/comparing the same asset.
 - `Assets/Editor/SupercellAssetImportPipeline.cs` configures staged FBX files for Unity, creates character prefabs from valid Humanoid Avatar imports, and validates the results.
 
@@ -76,8 +76,8 @@ The Blender generator creates a simple `Talk` blocking clip for both characters.
 
 ## Optional GitHub-hosted Blender generation
 
-The repository includes `.github/workflows/generate-blender-assets.yml`. It downloads the official Blender 4.2.0 archive on a GitHub-hosted runner, runs the committed generator, checks that Emerson and Diamond FBX files exist, and uploads the output as a 14-day artifact named `supercell-blender-assets`.
+The repository includes `.github/workflows/generate-blender-assets.yml`. It downloads the official Blender 4.2.0 archive on a GitHub-hosted runner, runs the committed generator, checks that all nine roster FBX files exist, and uploads the output as a 14-day artifact named `supercell-blender-assets`.
 
-To run it manually, open the repository's **Actions** tab, choose **Generate SUPERCELL Blender Assets**, and select **Run workflow** on `main`. If the run succeeds, download the artifact and copy only `Emerson.fbx` and `Diamond.fbx` into `Assets/ThirdParty/Characters/GameReady/`. The OBJ environment props are already committed, so the optional FBX prop variants are not required.
+To run it manually, open the repository's **Actions** tab, choose **Generate SUPERCELL Blender Assets**, and select **Run workflow** on `main`. If the run succeeds, download the artifact and copy all nine character FBX files into `Assets/ThirdParty/Characters/GameReady/`. The OBJ environment props are already committed, so the optional FBX prop variants are not required.
 
-No workflow run has been reported by the connected GitHub status check yet. If Actions are disabled for the repository or the workflow does not appear, use the local Blender 4.2+ method above. Do not treat the FBX files as generated until the artifact exists and has been checked.
+The earlier successful workflow artifact contained validated Emerson and Diamond assets. The expanded nine-character workflow must complete successfully before the full roster is considered generated and validated. The FBX round-trip checks are Blender checks, not Unity import or Humanoid Avatar checks.

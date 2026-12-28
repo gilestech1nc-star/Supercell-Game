@@ -49,7 +49,7 @@ SUPERCELL is an Android-first, single-player cinematic action-adventure set in t
 - `Assets/ThirdParty/ASSET_REGISTER.md` — mandatory register for imported third-party assets.
 - `Docs/Dialogue_Interaction_Ability_Setup.md`, `Docs/Save_Checkpoint_Integration.md`, and `Docs/Menu_HUD_Integration.md` — system wiring.
 - `Docs/Audio_Manager_Integration.md` — offline music, ambience, SFX service and settings slider wiring.
-- `Docs/Camera_Sensitivity_Settings.md` — camera sensitivity slider wiring and validation.
+- `Docs/Camera_Sensitivity_Settings.md` — camera sensitivity slider wiring and validation.\n- `Docs/Accessibility_UX_Spec.md` — subtitle readability, visual comfort, controls and first-slice accessibility acceptance checks.
 - `Docs/Current_Production_Status.md` — verified implemented source, remaining production work and next gate.
 
 ## First playable vertical slice (still in production)

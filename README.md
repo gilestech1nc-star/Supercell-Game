@@ -209,3 +209,6 @@ Added a procedural district art pass for residential facade details, balconies, 
 
 
 - Calder scene validation now reports a warning when the player animation driver has no assigned Animator. This is expected until the original character rig and Animator Controller are imported; the validator makes that remaining work visible.
+
+
+- Added Docs/Production_Readiness_Audit.md with evidence-based repository checks and explicit Unity/Android release gates. The repository still lacks Unity-generated project settings and scene files; source is not yet compiled or tested in Unity.

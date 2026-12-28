@@ -46,3 +46,6 @@ See `Docs/Unity_Editor_First_Playable_Run.md` for the required Unity project set
 
 - `Abilities/SupercellChargePickup.cs`: one-use world pickup that restores pulse charge when a player enters while below maximum charge.
 - The generated HUD now wires `AbilityChargeHUD` and `MissionCompletionPanel`; see the Editor first-playable run guide.
+
+
+- `UI/DialogueContinueButton.cs` and `UI/MissionCompletionContinueButton.cs`: register and remove button listeners during runtime enable/disable, avoiding reliance on non-persistent Editor-time UnityEvent listeners.

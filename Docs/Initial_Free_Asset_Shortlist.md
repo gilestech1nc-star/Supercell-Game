@@ -8,7 +8,7 @@ This is a curated candidate list for evaluation, not a statement that any pack h
 
 | Candidate | Intended use | Licence / format reported by source | Evaluation decision |
 |---|---|---|---|
-| [Modular Urban Apartments Facade — Poly Haven](https://getassetpack.com/asset/modular_urban_apartments_facade) | Main Calder residential facades, window/door modules, trim and corners | CC0; BLEND, FBX, GLTF, USD; source listing reports 118k polygons | **First environment candidate.** Strong thematic fit. Inspect the original Poly Haven listing, split/LOD modules, reduce texture sizes for Android, and test URP material conversion. |
+| [Modular Urban Apartments Facade — CC0 listing](https://getassetpack.com/asset/modular_urban_apartments_facade) | Main Calder residential facades, window/door modules, trim and corners | CC0; BLEND, FBX, GLTF, USD; source listing reports 118k polygons | **First environment candidate.** Strong thematic fit. Confirm the creator and original source attribution on the listing, split/LOD modules, reduce texture sizes for Android, and test URP material conversion. |
 | [VerticalCity Streetwall — Tenement Facades](https://galbine.itch.io/verticalcity-streetwall) | Background street wall, lived-in facade dressing, AC units, laundry, pipes, tanks, awnings and signs | CC0; GLB and Blender source; source page reports real-world scale | **Secondary candidate.** Useful visual reference and modular background option. Its dense Chinese vertical-city design must be adapted to Calder rather than copied literally. |
 | [Free CC0 City Environment Pack](https://getassetpack.com/asset/city-environment-pack) | Individual city props: AC unit, ATM, mailbox, roadblock, dumpster, payphone, rooftop water tank, security camera, bench and streetlight | CC0 as reported by source; source archive reported as 130 MB | **Prop candidate.** Download only the required props; inspect model quality, source provenance and file sizes before importing. |
 | [Mint Urban Street and City Models](https://mint.gg/free-3d-models/collection/urban-street-and-city-assets) | Select individual kiosks, buildings, bus stops and street props | Source claims CC0 and GLB; individual models have stated triangle counts | **Selective use only.** The library is mixed in style. Choose individual models that fit the grounded art direction; avoid its cyberpunk/stylised variants. |
@@ -29,6 +29,10 @@ MPFB is a character-generation tool rather than a finished character pack. Its o
 
 The game's signature soundtrack and important character themes should remain original Giles Tech compositions. Generic ambience and Foley can be reused when licensed.
 
+## Priority D — Character creation software
+
+MPFB is an open-source Blender extension rather than a downloadable character pack. Its detailed setup and export process is documented in [MPFB Character Generation Workflow](MPFB_Character_Generation_Workflow.md). MPFB 2.x requires Blender 4.2 or newer. The extension source licence and the core graphical asset licence are separate; extra asset packs require their own review.
+
 ## Asset intake status
 
 | Candidate | Downloaded | Licence copied | Imported | Adapted | Unity tested | Android profiled |
@@ -37,7 +41,6 @@ The game's signature soundtrack and important character themes should remain ori
 | VerticalCity Streetwall | No | No | No | No | No | No |
 | Free CC0 City Environment Pack | No | No | No | No | No | No |
 | Mint Urban Street and City Models | No | No | No | No | No | No |
-| FPS Buildings Environment Kit | No | No | No | No | No | No |
 | MPFB character foundation tool | Not installed | Source licence reviewed | Not generated | No | No | No |
 | BVKER Footsteps Foley Library | No | No | No | No | No | No |
 

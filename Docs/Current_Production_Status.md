@@ -441,3 +441,19 @@ The repository still is not a complete Unity project. The builder source has not
 - These are genuine importable model source files in GitHub. They have not yet been imported or visually checked by Unity.
 - Added Editor tooling to configure imported model/texture settings, generate environment prop prefabs and validate the import inventory.
 - The Blender generator remains the route for rigged Emerson and Diamond starter models and optional FBX source variants.
+
+## Current 3D asset and scene automation milestone
+
+- Committed six original low-poly OBJ environment props and their shared MTL material library.
+- Added Unity Editor automation to configure imported OBJ/FBX/texture settings, create environment prefabs, build Humanoid character prefabs and generate Animator Controllers from imported clips.
+- Updated the Calder district art pass to substitute imported planter, bench and streetlight prefabs for matching procedural placeholders, and to place the kiosk, rooftop AC and water tank where the matching prefabs exist. Procedural fallbacks remain available.
+- Extended the art-pass validator to check imported prop placement counts whenever those prefabs exist.
+- Added an Android build helper that configures scene order and can produce a local development APK after scenes are generated and the package identifier is configured.
+
+## Exact remaining execution work
+
+- The six OBJ files are committed but have not been imported by Unity in this workflow.
+- Emerson/Diamond FBX files and starter clips require running the Blender script locally.
+- No Unity Editor compile, scene build, validator run, Play Mode test or Android APK build has been executed here.
+- Imported prop material appearance, scale, pivot, lighting and scene placement still need visual review.
+- Generated characters are starter-quality and need art/animation refinement before release.

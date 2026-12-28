@@ -11,7 +11,7 @@ namespace GilesTech.Supercell.EditorTools
 {
     /// <summary>
     /// Applies predictable mobile import settings to staged FBX/texture files and
-    /// creates character prefabs when the two expected rigged FBX files are present.
+    /// creates prefabs for the complete nine-character roster when the expected rigged FBX files are present.
     /// Does not download assets or fabricate missing models.
     /// </summary>
     public static class SupercellAssetImportPipeline

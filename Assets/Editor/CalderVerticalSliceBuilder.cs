@@ -180,7 +180,7 @@ namespace GilesTech.Supercell.EditorTools
         {
             GameObject player = new GameObject("Emerson_PlayerRoot");
             player.tag = "Player";
-            player.layer = LayerMask.NameToLayer("Player") >= 0 ? LayerMask.NameToLayer("Player") : 0;
+            player.layer = LayerMask.NameToLayer("Ignore Raycast");
             player.transform.position = new Vector3(0f, 0.15f, 0f);
 
             CharacterController capsule = player.AddComponent<CharacterController>();
@@ -222,7 +222,7 @@ namespace GilesTech.Supercell.EditorTools
             ThirdPersonCameraRig rig = cameraObject.AddComponent<ThirdPersonCameraRig>();
             rig.SetTarget(player);
             SetObject(rig, "target", player);
-            SetLayerMask(rig, "collisionMask", ~(1 << LayerMask.NameToLayer("Player")));
+            SetLayerMask(rig, "collisionMask", ~(1 << LayerMask.NameToLayer("Ignore Raycast")));
             cameraObject.transform.position = player.position + new Vector3(0f, 2f, -4f);
         }
 
@@ -255,6 +255,7 @@ namespace GilesTech.Supercell.EditorTools
             SetString(target, "prompt", "TALK TO DIAMOND");
             SetString(target, "objectiveIdOnUse", "find_diamond");
             SetBool(target, "oneShot", true);
+            SetBool(target, "requireObjectiveActive", true);
         }
 
         private static void CreateSignalClue(MissionManager mission)

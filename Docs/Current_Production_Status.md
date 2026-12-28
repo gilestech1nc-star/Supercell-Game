@@ -208,3 +208,10 @@ The repository still is not a complete Unity project. The builder source has not
 
 - Follow-up encounter polish: the shield controller now exposes and toggles a visible shield visual; the Calder builder creates and wires a cyan shield sphere around Emerson. The sentinel now has restrained hover/scan motion and its target lookup avoids duplicate notifications from multi-collider objects.
 - These are implemented runtime behaviours, but final visual fidelity still depends on authored character rigs, animation clips, VFX materials and device testing.
+
+
+## Studio-first brand reveal
+
+- Updated `RadarSplashAnimator` so the Giles Tech studio group appears first, holds briefly and fades away before the SUPERCELL crest/radar/title reveal begins.
+- Added independent studio reveal, hold and fade-out timing controls for deliberate pacing.
+- The component source is committed; the approved Giles Tech logo asset, Canvas hierarchy, SUPERCELL crest/wordmark references and Unity scene wiring are still required. No Unity compile or Play Mode validation is claimed.

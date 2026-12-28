@@ -342,3 +342,9 @@ The repository still is not a complete Unity project. The builder source has not
 - Reveal timing and motion amplitude/frequency are Inspector-configurable; the reveal audio remains optional.
 - Corrected a stale variable reference in PlayerAnimatorDriver's sprint-state calculation after the locomotion speed refactor.
 - These changes are committed source only. The effect, animation parameters and scene wiring still require Unity Editor compilation and Play Mode review.
+
+
+## Character animation validation visibility
+
+- Calder scene validation now warns when PlayerAnimatorDriver has no Animator assigned, rather than allowing the placeholder character to appear animation-ready.
+- This is expected for the current generated greybox: no final character rig or Animator Controller has been imported. The warning is an explicit integration gate for the character production phase.

@@ -1,6 +1,7 @@
 using UnityEngine;
 using GilesTech.Supercell.Input;
 using Supercell.Abilities;
+using Supercell.Dialogue;
 
 namespace GilesTech.Supercell.Player
 {
@@ -36,6 +37,15 @@ namespace GilesTech.Supercell.Player
 
         private void Update()
         {
+            // Dialogue is a focused story moment: stop gameplay movement and discard
+            // touch actions until the player advances or closes the conversation.
+            if (DialogueManager.Instance != null && DialogueManager.Instance.IsPlaying)
+            {
+                MobileInputState.ResetAll();
+                characterController.Move(Vector3.zero);
+                return;
+            }
+
             Vector2 input = Vector2.ClampMagnitude(MobileInputState.Move, 1f);
             Vector3 forward = cameraTransform != null
                 ? Vector3.ProjectOnPlane(cameraTransform.forward, Vector3.up).normalized

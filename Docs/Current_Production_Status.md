@@ -123,3 +123,11 @@ The repository still is not a complete Unity project. The builder source has not
 - Added `DialogueContinueButton` and `MissionCompletionContinueButton` runtime binders. The Editor builder no longer relies on transient UnityEvent listeners registered while generating the scene.
 - Moved the mission completion presenter onto the always-active gameplay Canvas while keeping only its visual panel inactive until completion. This ensures the presenter is subscribed before the mission can finish.
 - Updated the scene validator to check both button binders and to detect the initially inactive signal reveal marker.
+
+
+## Pause and restart flow
+
+- Added a generated pause overlay with Pause, Resume and Restart Mission controls.
+- Added `GameMenuActionButton` runtime bindings and `GameMenuController.RestartCurrentScene()` so pause actions survive scene serialization.
+- Extended the Editor validator to require the menu controller and all three action buttons.
+- The generated slice currently has no MainMenu scene; the restart action is wired, while return-to-main-menu remains outside this generated scene milestone.

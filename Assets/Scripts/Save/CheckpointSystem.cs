@@ -35,7 +35,6 @@ namespace Supercell.Save
 
         private void Start()
         {
-            if (mission != null) mission.ObjectiveChanged += HandleObjectiveChanged;
             if (loadCheckpointOnStart) LoadCheckpoint();
         }
 

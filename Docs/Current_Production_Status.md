@@ -107,3 +107,12 @@ The repository still is not a complete Unity project. The builder source has not
 
 - Added InteractionPromptUI and exposed current target/prompt state from PlayerInteraction.
 - The generated scene builder now wires a live on-screen interaction prompt, and the scene validator checks that the presenter exists.
+
+
+## HUD and ability loop extension
+
+- Added pulse-charge meter and readiness state to the generated gameplay HUD.
+- Added mission-completion presentation with a continue action.
+- Added `SupercellChargePickup`, a one-use energy cache that restores charge only when the player has spent some; a full-charge pass does not consume it.
+- The generated Calder scene places the cache on the return route so the player can collect it after using the pulse.
+- Extended the Editor validator to check the ability HUD, completion panel and cache object.

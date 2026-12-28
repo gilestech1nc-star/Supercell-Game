@@ -91,3 +91,8 @@ The opening mission dialogue, interaction, ECHO hint and checkpoint setup is doc
 ## Player and mission integration
 
 See `Docs/Player_Controller_And_Animation_Setup.md` for the player hierarchy, Animator parameters, camera and mobile controls. MissionManager enforces the authored objective order so later triggers cannot skip earlier steps.
+
+
+## First playable scene automation
+
+A Unity Editor builder and scene validator are available under `Assets/Editor`. Follow `Docs/Unity_Editor_First_Playable_Run.md` to create a Unity 6.7 LTS URP project, import the source folders, generate the Calder greybox scene and validate its wiring. The repository itself is not yet a complete Unity project and no playable build is claimed.

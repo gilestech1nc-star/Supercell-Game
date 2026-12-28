@@ -108,6 +108,7 @@ namespace GilesTech.Supercell.EditorTools
             Material facade, Material trim, Material shadow, Material windows, Material rails, Material interiorLight)
         {
             float front = z - depth * 0.5f - 0.035f;
+            float baseY = y - height * 0.5f;
             // Recessed-looking window panels, lintels, sill bands and balcony rails.
             int floors = Mathf.Max(2, Mathf.RoundToInt(height / 2.5f));
             int columns = Mathf.Max(2, Mathf.RoundToInt(width / 2.25f));
@@ -117,7 +118,7 @@ namespace GilesTech.Supercell.EditorTools
             for (int c = 0; c < columns; c++)
             {
                 float wx = x - width * 0.5f + cellWidth * (c + 0.5f);
-                float wy = y + floorHeight * (f + 0.55f);
+                float wy = baseY + floorHeight * (f + 0.55f);
                 float ww = cellWidth * 0.52f;
                 float wh = floorHeight * 0.43f;
                 AddBox(wx, wy, front, ww + 0.14f, wh + 0.14f, 0.10f, shadow);
@@ -136,12 +137,12 @@ namespace GilesTech.Supercell.EditorTools
             }
 
             for (int f = 1; f < floors; f++)
-                AddBox(x, y + f * floorHeight, front - 0.10f, width + 0.18f, 0.12f, 0.20f, trim);
+                AddBox(x, baseY + f * floorHeight, front - 0.10f, width + 0.18f, 0.12f, 0.20f, trim);
 
             // Roof parapet and service details.
-            AddBox(x, y + height + 0.18f, z, width + 0.35f, 0.36f, depth + 0.35f, trim);
-            AddBox(x, y + height + 0.42f, z, width * 0.38f, 0.12f, depth * 0.32f, shadow);
-            AddBox(x - width * 0.28f, y + height + 0.52f, z, 0.75f, 0.28f, 0.75f, rails);
+            AddBox(x, baseY + height + 0.18f, z, width + 0.35f, 0.36f, depth + 0.35f, trim);
+            AddBox(x, baseY + height + 0.42f, z, width * 0.38f, 0.12f, depth * 0.32f, shadow);
+            AddBox(x - width * 0.28f, baseY + height + 0.52f, z, 0.75f, 0.28f, 0.75f, rails);
         }
 
         private static void BuildShopfront(float x, float y, float z, Material wall, Material dark, Material glass,
@@ -252,7 +253,7 @@ namespace GilesTech.Supercell.EditorTools
             for (int i = 0; i < 8; i++)
             {
                 float z = 6f + i * 3.8f;
-                AddBox(0f, 0.015f, z, 0.12f, 0.025f, 1.7f, marking);
+                AddBox(0f, 0.06f, z, 0.12f, 0.02f, 1.7f, marking);
             }
             AddBox(-8.0f, 0.10f, 20.5f, 0.34f, 0.20f, 31f, curb);
             AddBox(8.0f, 0.10f, 20.5f, 0.34f, 0.20f, 31f, curb);

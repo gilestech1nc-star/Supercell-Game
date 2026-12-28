@@ -6,12 +6,12 @@ In Unity Editor, run Tools → SUPERCELL → Build Main Menu. The builder create
 
 The scene includes:
 - SUPERCELL title and short story tagline.
-- New Game, Settings and Quit Game buttons.
+- New Game, Continue, Settings and Quit Game buttons. Continue is disabled until the local checkpoint slot has a saved checkpoint.
 - Master volume slider and subtitles toggle.
 - Safe-area-aware layout for landscape Android displays.
 - A restrained Giles Tech studio credit, visually separate from the game title.
 
-New Game targets Calder_Vertical_Slice. The settings panel persists master volume and subtitle preference through the existing GameMenuController.
+New Game targets Calder_Vertical_Slice. The settings panel persists master volume and subtitle preference through the existing GameMenuController. Continue checks the same slot key used by CheckpointSystem and loads the gameplay scene when a checkpoint exists.
 
 ## Build profile
 

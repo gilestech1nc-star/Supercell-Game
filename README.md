@@ -86,3 +86,8 @@ See `Docs/Current_Production_Status.md` for the exact implementation boundary an
 ## Opening mission integration
 
 The opening mission dialogue, interaction, ECHO hint and checkpoint setup is documented in `Docs/Opening_Mission_Dialogue_And_Interaction.md`. Player interaction raycasts now skip the assigned player hierarchy and select the nearest valid target using a reusable buffer.
+
+
+## Player and mission integration
+
+See `Docs/Player_Controller_And_Animation_Setup.md` for the player hierarchy, Animator parameters, camera and mobile controls. MissionManager enforces the authored objective order so later triggers cannot skip earlier steps.

@@ -87,3 +87,15 @@ Before approving an environment or effect:
 **Effects/audio:** Supercell signal pulse, subtle ambient particles, power activation, interaction feedback, Calder ambience and original music cues.
 
 Use original or properly licensed assets only. Record source and license for every imported asset.
+
+
+## Calder signature landmark and reactive environment pass
+
+The opening route now has a specific visual identity rather than relying only on generic greybox buildings:
+
+- A **District 07 gateway** frames the route and gives the player a memorable location marker.
+- A raised transit beam and street-light rhythm create a layered near-future skyline silhouette.
+- Three cyan signal pylons establish a repeatable environmental motif.
+- Pylons respond to the Supercell pulse with a restrained emission bloom and a brief scale resonance. The response is deliberately readable rather than a full-screen flash.
+
+These are greybox composition elements, not final environment art. Replace their primitive meshes with original modular architecture, authored signage, proper emissive materials and optimised LODs after the route and camera are validated in Unity.

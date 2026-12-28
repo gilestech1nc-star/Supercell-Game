@@ -18,6 +18,7 @@ namespace Supercell.Abilities
 
         private MaterialPropertyBlock block;
         private Vector3 baseScale;
+        private Color baseEmissionColor;
         private Coroutine responseRoutine;
         private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
 
@@ -26,6 +27,17 @@ namespace Supercell.Abilities
             if (targetRenderer == null) targetRenderer = GetComponentInChildren<Renderer>();
             block = new MaterialPropertyBlock();
             baseScale = transform.localScale;
+
+            if (targetRenderer != null)
+            {
+                targetRenderer.GetPropertyBlock(block);
+                baseEmissionColor = block.GetColor(EmissionColor);
+                if (baseEmissionColor == Color.black && targetRenderer.sharedMaterial != null &&
+                    targetRenderer.sharedMaterial.HasProperty(EmissionColor))
+                {
+                    baseEmissionColor = targetRenderer.sharedMaterial.GetColor(EmissionColor);
+                }
+            }
         }
 
         public void OnSupercellPulse(Vector3 origin)
@@ -48,29 +60,29 @@ namespace Supercell.Abilities
 
                 transform.localScale = baseScale * scale;
                 targetRenderer.GetPropertyBlock(block);
-                block.SetColor(EmissionColor, resonanceColor * glow);
+                block.SetColor(EmissionColor, baseEmissionColor + resonanceColor * glow);
                 targetRenderer.SetPropertyBlock(block);
                 yield return null;
             }
 
-            transform.localScale = baseScale;
-            targetRenderer.GetPropertyBlock(block);
-            block.SetColor(EmissionColor, Color.black);
-            targetRenderer.SetPropertyBlock(block);
+            RestoreBaseAppearance();
             responseRoutine = null;
+        }
+
+        private void RestoreBaseAppearance()
+        {
+            transform.localScale = baseScale;
+            if (targetRenderer == null || block == null) return;
+            targetRenderer.GetPropertyBlock(block);
+            block.SetColor(EmissionColor, baseEmissionColor);
+            targetRenderer.SetPropertyBlock(block);
         }
 
         private void OnDisable()
         {
             if (responseRoutine != null) StopCoroutine(responseRoutine);
             responseRoutine = null;
-            transform.localScale = baseScale;
-            if (targetRenderer != null && block != null)
-            {
-                targetRenderer.GetPropertyBlock(block);
-                block.SetColor(EmissionColor, Color.black);
-                targetRenderer.SetPropertyBlock(block);
-            }
+            RestoreBaseAppearance();
         }
 
         private void OnValidate()

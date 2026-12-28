@@ -163,6 +163,9 @@ namespace GilesTech.Supercell.EditorTools
             CreateResonancePylon("Signal Pylon B", new Vector3(4.1f, 1.65f, 19.5f), accent);
             CreateResonancePylon("Signal Pylon C", new Vector3(-4.1f, 1.65f, 25f), accent);
 
+            // A small pulse-reactive barrier introduces a readable environmental puzzle.
+            CreateDestructibleBarrier();
+
             // Layered street lights and a raised transit line make the skyline read as Calder.
             Cube("Elevated Transit Beam", new Vector3(13f, 7.2f, 30f), new Vector3(0.7f, 0.55f, 28f), dark);
             for (int i = 0; i < 4; i++)
@@ -171,6 +174,29 @@ namespace GilesTech.Supercell.EditorTools
                 Cylinder("Calder Street Light " + (i + 1), new Vector3(i % 2 == 0 ? -7.5f : 7.5f, 2.2f, z),
                     0.12f, 4.4f, accent);
             }
+        }
+
+        private static void CreateDestructibleBarrier()
+        {
+            Material intact = MakeMaterial("M_Calder_Barrier_Intact", new Color(0.24f, 0.30f, 0.36f));
+            Material damaged = MakeMaterial("M_Calder_Barrier_Damaged", new Color(0.09f, 0.12f, 0.16f));
+            GameObject barrier = Cube("Pulse-Responsive Barrier", new Vector3(5.5f, 0.95f, 22f),
+                new Vector3(1.25f, 1.9f, 0.48f), intact);
+
+            GameObject damagedState = Cube("Barrier Damaged State", Vector3.zero,
+                new Vector3(1.1f, 1.55f, 0.35f), damaged);
+            damagedState.transform.SetParent(barrier.transform, false);
+            damagedState.transform.localPosition = new Vector3(0f, -0.12f, 0.04f);
+            damagedState.transform.localRotation = Quaternion.Euler(0f, 0f, -8f);
+            damagedState.GetComponent<Collider>().enabled = false;
+            damagedState.SetActive(false);
+
+            DestructibleEnvironmentProp prop = barrier.AddComponent<DestructibleEnvironmentProp>();
+            SetObject(prop, "intactRenderer", barrier.GetComponent<Renderer>());
+            SetObject(prop, "damagedVisual", damagedState);
+            SetObject(prop, "blockingCollider", barrier.GetComponent<Collider>());
+            SetInt(prop, "pulsesRequired", 2);
+            SetBool(prop, "oneTimeBreak", true);
         }
 
         private static void CreateResonancePylon(string name, Vector3 position, Material accent)
@@ -718,6 +744,13 @@ namespace GilesTech.Supercell.EditorTools
             SerializedObject so = new SerializedObject(target);
             SerializedProperty p = so.FindProperty(property);
             if (p != null) { p.enumValueIndex = value; so.ApplyModifiedPropertiesWithoutUndo(); }
+        }
+
+        private static void SetInt(Object target, string property, int value)
+        {
+            SerializedObject so = new SerializedObject(target);
+            SerializedProperty p = so.FindProperty(property);
+            if (p != null) { p.intValue = value; so.ApplyModifiedPropertiesWithoutUndo(); }
         }
 
         private static void SetFloat(Object target, string property, float value)

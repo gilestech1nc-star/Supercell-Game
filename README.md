@@ -31,6 +31,7 @@ SUPERCELL is an Android-first, single-player cinematic action-adventure set in t
 - Supercell pulse charge/cooldown, animation hook, VFX presenter and environmental clue receiver.
 - Mission HUD, ability charge HUD and mission-complete presenter.
 - Main menu/pause/settings controller and mobile safe-area helper.
+- Offline audio manager foundation for music, ambience, SFX and persistent channel volumes.
 - Low/Balanced/High mobile graphics preset foundation with saved selection.
 
 ## Production documents
@@ -45,6 +46,7 @@ SUPERCELL is an Android-first, single-player cinematic action-adventure set in t
 - `Docs/Free_Open_Source_Pipeline.md` — free tools, asset sources and licence policy.
 - `Assets/ThirdParty/ASSET_REGISTER.md` — mandatory register for imported third-party assets.
 - `Docs/Dialogue_Interaction_Ability_Setup.md`, `Docs/Save_Checkpoint_Integration.md`, and `Docs/Menu_HUD_Integration.md` — system wiring.
+- `Docs/Audio_Manager_Integration.md` — offline music, ambience and SFX service.
 
 ## First playable vertical slice (still in production)
 - Main menu and settings scene.

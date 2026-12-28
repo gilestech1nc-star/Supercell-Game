@@ -17,6 +17,7 @@ namespace GilesTech.Supercell.EditorTools
         private const string ScenePath = "Assets/Scenes/Calder_Vertical_Slice.unity";
         private const string MaterialFolder = "Assets/Art/Materials/Calder";
         private static GameObject sourceCubeObject;
+        private static Transform ActiveRoot;
         private static readonly List<Mesh> TemporaryMeshes = new List<Mesh>();
         private static readonly Dictionary<Material, List<CombineInstance>> Batches = new Dictionary<Material, List<CombineInstance>>();
         private static Mesh sourceCube;
@@ -49,6 +50,7 @@ namespace GilesTech.Supercell.EditorTools
             sourceCubeObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
             sourceCube = sourceCubeObject.GetComponent<MeshFilter>().sharedMesh;
             GameObject root = new GameObject("CALDER DISTRICT ART PASS");
+            ActiveRoot = root.transform;
             Undo.RegisterCreatedObjectUndo(root, "Build Calder District Art Pass");
 
             Material plaster = Mat("M_Calder_Art_Warm_Plaster", new Color(0.47f, 0.43f, 0.36f));
@@ -94,6 +96,7 @@ namespace GilesTech.Supercell.EditorTools
             DestroyImmediate(sourceCubeObject);
             sourceCubeObject = null;
             sourceCube = null;
+            ActiveRoot = null;
             Batches.Clear();
             EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
@@ -279,6 +282,7 @@ namespace GilesTech.Supercell.EditorTools
             GameObject label = new GameObject("Calder Sign — " + value);
             label.transform.position = position;
             label.transform.rotation = rotation;
+            if (ActiveRoot != null) label.transform.SetParent(ActiveRoot, true);
             TextMesh text = label.AddComponent<TextMesh>();
             text.text = value;
             text.characterSize = size;

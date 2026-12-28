@@ -90,3 +90,55 @@ The generated touch UI uses Unity's EventSystem and StandaloneInputModule. Confi
 ## Current truth
 
 The Editor builder and validator source have been committed. The generated scene does not exist in the repository until the builder is run inside Unity. No Unity compile, Play Mode or Android build is claimed at this stage.
+
+
+## Updated production order: real imported characters and environment props
+
+The asset pipeline has now been added. Use this order so the generated Calder scene can pick up the imported character and prop prefabs instead of falling back to capsules and procedural placeholders.
+
+1. In the Unity project, merge the repository's complete `Assets` folder into the new project's `Assets` folder. Preserve Unity's own `Packages` and `ProjectSettings` folders.
+2. Let Unity finish importing and compiling. Resolve all red Console errors before continuing.
+3. Run **Tools → SUPERCELL → Prepare Asset Staging Folders**.
+4. In the GitHub repository, open **Actions → Generate SUPERCELL Blender Assets → Run workflow** on `main`. Wait for the run to finish. Download the `supercell-blender-assets` artifact only if the round-trip validation job passes.
+5. Extract `Emerson.fbx` and `Diamond.fbx` into `Assets/ThirdParty/Characters/GameReady/`.
+6. The six original OBJ environment props should already be under `Assets/ThirdParty/Environment/StreetProps/`. Confirm they appear in Unity's Project window.
+7. Run **Tools → SUPERCELL → Import And Configure Staged Assets**.
+8. Run **Tools → SUPERCELL → Build Character Prefabs**, then **Validate Character Imports**. Both Emerson and Diamond must report a Humanoid Avatar, Animator Controller and the six expected clips, including Talk.
+9. Run **Tools → SUPERCELL → Build Environment Prop Prefabs**, then **Validate Environment Prop Imports**.
+10. Run **Tools → SUPERCELL → Build Main Menu**, then **Validate Main Menu**.
+11. Run **Tools → SUPERCELL → Build Calder Vertical Slice**, then **Validate Calder Vertical Slice**.
+12. Run **Tools → SUPERCELL → Build Calder District Art Pass**, then **Validate Calder District Art Pass**. Inspect the result in Scene view; the validator cannot judge artistic quality.
+13. Run **Tools → SUPERCELL → Configure Android Build Scenes** after both scenes exist.
+
+### Optional command-line compile gate on Windows
+
+Close the Unity Editor first. Adjust the project folder if yours is elsewhere, then run this in PowerShell:
+
+```powershell
+$Editor = "C:\Program Files\Unity\Hub\Editor\6000.6.12f1\Editor\Unity.exe"
+$Project = "$env:USERPROFILE\Documents\SUPERCELL"
+New-Item -ItemType Directory -Force "$Project\Logs" | Out-Null
+& $Editor -batchmode -quit -accept-apiupdate -projectPath "$Project" -logFile "$Project\Logs\SUPERCELL-Compile.log"
+if ($LASTEXITCODE -ne 0) {
+    throw "Unity compile/import gate failed. Inspect Logs\SUPERCELL-Compile.log."
+}
+Write-Host "Unity Editor import/compile gate exited successfully."
+```
+
+This checks Unity project import and script compilation. It does not generate scenes, prove the scenes are wired correctly, run Play Mode, or build an APK. Unity's command-line documentation describes batch mode and the API updater option; do not run a batch process against the same project while its Editor window is open.
+
+### Play Mode acceptance run
+
+After the scene validators report no blocking errors:
+
+- Start from MainMenu and choose New Game.
+- Confirm the opening scene loads and Emerson's imported model is visible with no capsule fallback.
+- Check the camera follows smoothly; joystick movement, camera look, jump and sprint respond independently.
+- Approach Diamond, open the conversation and advance each line. Confirm the correct character's Talk gesture plays and movement remains locked until the dialogue ends.
+- Follow the four opening objectives in order. Confirm the signal clue only appears after the pulse interaction and the charge cache behaves once.
+- Test the pulse-reactive pylons and barrier, then confirm their visuals return or change to their intended states.
+- Pause, resume and restart. Confirm no touch input remains stuck after each transition.
+- Activate a checkpoint, progress an objective, stop Play Mode, then run again and confirm saved progress restores correctly.
+- Complete one full run with the Console visible. Record any exception, missing reference, pink material, animation import warning, or control failure.
+
+Do not call the game playable or the APK tested until these checks pass in Unity and the Android build has been installed and exercised on a real device.

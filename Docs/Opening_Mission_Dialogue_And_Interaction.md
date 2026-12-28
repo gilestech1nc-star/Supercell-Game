@@ -56,7 +56,7 @@ PlayerInteraction now uses a reusable non-allocating raycast buffer and skips co
 
 ## Objective completion
 
-Use MissionObjectiveTrigger for spatial goals such as leaving the apartment and reaching the signal marker. Use InteractableTarget objective fields for interaction goals.
+Use MissionObjectiveTrigger for spatial goals such as leaving the apartment and reaching the signal marker. Use InteractableTarget objective fields for interaction goals. MissionManager now enforces the authored linear order: an early trigger for a later objective is ignored until the current objective is complete.
 
 Do not configure the same objective ID on both a trigger and an interaction unless double progress is intentional.
 
@@ -83,6 +83,7 @@ Place the first checkpoint after the apartment exit and another after the first 
 - [ ] Interact does nothing while dialogue is already playing.
 - [ ] A one-shot target cannot apply its objective or trust effect twice.
 - [ ] Mission objective IDs match exactly.
+- [ ] Triggering a later objective early does not skip the current objective.
 - [ ] ECHO gives the hint for the current objective only.
 - [ ] Checkpoint reload restores expected mission progress.
 - [ ] The complete mission remains possible after app restart.

@@ -77,8 +77,18 @@ namespace GilesTech.Supercell.EditorTools
             foreach (KeyValuePair<Material, List<CombineInstance>> pair in Batches)
             {
                 if (pair.Value.Count == 0) continue;
+                // Choose the index format from the real source-mesh vertex total.
+                // A fixed estimate per instance can overflow when a batch contains
+                // meshes with different vertex counts (for example, spheres and cubes).
+                long combinedVertexCount = 0;
+                for (int i = 0; i < pair.Value.Count; i++)
+                {
+                    if (pair.Value[i].mesh != null)
+                        combinedVertexCount += pair.Value[i].mesh.vertexCount;
+                }
+
                 Mesh mesh = new Mesh { name = pair.Key.name + "_Combined" };
-                mesh.indexFormat = pair.Value.Count * 24 > 65000
+                mesh.indexFormat = combinedVertexCount > 65535
                     ? UnityEngine.Rendering.IndexFormat.UInt32
                     : UnityEngine.Rendering.IndexFormat.UInt16;
                 mesh.CombineMeshes(pair.Value.ToArray(), true, true, false);
@@ -326,7 +336,9 @@ namespace GilesTech.Supercell.EditorTools
         {
             GameObject temp = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             Mesh mesh = temp.GetComponent<MeshFilter>().sharedMesh;
-            AddMesh(mesh, new Vector3(x, y, z), Quaternion.identity, Vector3.one * diameter, material);
+            // Unity's built-in sphere has a two-unit diameter at scale 1.
+            // Convert the requested world-space diameter to the correct scale.
+            AddMesh(mesh, new Vector3(x, y, z), Quaternion.identity, Vector3.one * (diameter * 0.5f), material);
             Object.DestroyImmediate(temp);
         }
 

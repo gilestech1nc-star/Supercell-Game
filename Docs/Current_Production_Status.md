@@ -379,3 +379,11 @@ The repository still is not a complete Unity project. The builder source has not
 - While a dialogue sequence is active, shared touch input is cleared and the CharacterController receives a zero-motion update. This keeps Emerson from walking away during Diamond's conversation and prevents buffered touch actions from firing after the dialogue.
 - Dialogue UI remains interactive because its Continue button is handled independently.
 - Source change committed; verify the interaction on the generated scene in Unity Play Mode, including opening/advancing dialogue while holding movement and sprint.
+
+## Checkpoint-backed mission auto-save
+
+- CheckpointSystem now subscribes to MissionManager.ObjectiveChanged.
+- After the first checkpoint has been activated, each subsequent objective update saves the player's current transform and mission progress to the existing local save slot.
+- This closes the gap where later mission progress could be lost if the app closed before another checkpoint was reached.
+- The event is subscribed once in OnEnable and removed in OnDisable; the committed source was re-fetched to verify the single subscription and checkpoint guard.
+- Unity Play Mode verification remains required, especially relaunch, checkpoint restoration and objective progression.

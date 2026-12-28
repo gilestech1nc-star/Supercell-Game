@@ -86,9 +86,9 @@ namespace GilesTech.Supercell.EditorTools
                     if (so.FindProperty("playerRoot").objectReferenceValue != player.transform)
                         errors.Add("PlayerInteraction.playerRoot must reference Emerson_PlayerRoot.");
                 }
-                if (player.GetComponent<Supercell.Abilities.SupercellPulse>() == null)
+                if (player.GetComponent<global::Supercell.Abilities.SupercellPulse>() == null)
                     errors.Add("SupercellPulse is missing from the player.");
-                if (player.GetComponent<Supercell.Abilities.ResonanceCombatController>() == null)
+                if (player.GetComponent<global::Supercell.Abilities.ResonanceCombatController>() == null)
                     errors.Add("ResonanceCombatController is missing; primary mobile pulse input must have one owner.");
             }
 
@@ -186,8 +186,8 @@ namespace GilesTech.Supercell.EditorTools
                 errors.Add("The signature resonance memory echo is missing.");
             else
             {
-                Supercell.Abilities.ResonanceMemoryEcho echo =
-                    memoryEcho.GetComponent<Supercell.Abilities.ResonanceMemoryEcho>();
+                global::Supercell.Abilities.ResonanceMemoryEcho echo =
+                    memoryEcho.GetComponent<global::Supercell.Abilities.ResonanceMemoryEcho>();
                 if (echo == null)
                     errors.Add("The resonance memory echo is missing its reactive component.");
                 else
@@ -207,7 +207,7 @@ namespace GilesTech.Supercell.EditorTools
             GameObject barrier = GameObject.Find("Pulse-Responsive Barrier");
             if (barrier == null)
                 errors.Add("Pulse-responsive barrier is missing.");
-            else if (barrier.GetComponent<Supercell.Abilities.DestructibleEnvironmentProp>() == null)
+            else if (barrier.GetComponent<global::Supercell.Abilities.DestructibleEnvironmentProp>() == null)
                 errors.Add("Pulse-responsive barrier is missing its DestructibleEnvironmentProp component.");
             if (FindSceneObject("Calder Gateway Header") == null)
                 errors.Add("Calder District 07 gateway is missing.");
@@ -219,7 +219,7 @@ namespace GilesTech.Supercell.EditorTools
                     errors.Add(pylonNames[i] + " is missing.");
                 else
                 {
-                    if (pylon.GetComponent<Supercell.Abilities.SupercellPulseReactiveProp>() == null)
+                    if (pylon.GetComponent<global::Supercell.Abilities.SupercellPulseReactiveProp>() == null)
                         errors.Add(pylonNames[i] + " is missing its pulse-reactive visual component.");
                     if (pylon.GetComponent<Collider>() == null)
                         errors.Add(pylonNames[i] + " needs a collider so the pulse overlap query can detect it.");

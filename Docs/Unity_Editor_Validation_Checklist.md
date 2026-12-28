@@ -140,3 +140,24 @@ The first vertical slice is not accepted until all of the following are verified
 ## Important status rule
 
 A script committed to GitHub is not proof that the game runs. A scene is not validated until opened in the selected Unity Editor. An Android build is not verified until it installs and runs on a physical device. Record each milestone only after its corresponding test has passed.
+
+## 5C. Imported character and prop batch
+
+- [ ] Run the Blender generator in Blender 4.2+.
+- [ ] Copy Emerson.fbx and Diamond.fbx to `Assets/ThirdParty/Characters/GameReady/`.
+- [ ] Copy Calder prop FBX outputs to `Assets/ThirdParty/Environment/StreetProps/`.
+- [ ] Update the third-party/original-asset register with provenance and status.
+- [ ] Run **Tools → SUPERCELL → Import And Configure Staged Assets**.
+- [ ] Run **Tools → SUPERCELL → Build Character Prefabs**.
+- [ ] Run **Tools → SUPERCELL → Validate Character Imports** and resolve all Avatar mapping failures.
+- [ ] Rebuild Calder Vertical Slice; confirm Emerson and Diamond prefab visuals replace the capsule fallbacks.
+- [ ] Inspect scale, facing direction, material appearance, feet alignment, Animator Avatar and collider fit.
+- [ ] Run the third-party asset audit and review its report.
+
+## 5D. Android build helper
+
+- [ ] Run **Tools → SUPERCELL → Configure Android Build Scenes** after both scenes pass validation.
+- [ ] Confirm the Android package identifier is unique and not a default placeholder.
+- [ ] Confirm Android Build Support, SDK/NDK and OpenJDK are installed for the selected Unity Editor.
+- [ ] Run **Tools → SUPERCELL → Build Android Development APK**.
+- [ ] Install the generated APK on a physical device and complete the device acceptance tests.

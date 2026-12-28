@@ -258,3 +258,11 @@ The repository still is not a complete Unity project. The builder source has not
 - Expanded `Assets/ThirdParty/ASSET_REGISTER.md` with candidate sources and a mandatory provenance/licence review process.
 - Candidate sources include Poly Haven (CC0 asset library), Kenney, the Unity Asset Store and OpenGameArt. Each exact asset still requires an individual licence and compatibility review.
 - This is a sourcing and integration policy, not a claim that external packs have already been downloaded or imported. No third-party asset is marked production-approved until it is registered, adapted, visually reviewed and Android-profiled.
+
+
+## Third-party asset audit tooling
+
+- Added `Assets/Editor/SupercellThirdPartyAssetAudit.cs`, available from **Tools → SUPERCELL → Audit Third-Party Assets**.
+- It inventories imported third-party model/mesh, texture, material, audio, animation and prefab content, flags unusually high mesh vertex counts and large textures, and locates licence/readme files.
+- It writes a repeatable report to `Assets/ThirdParty/ASSET_AUDIT_REPORT.md` after the first Unity Editor run.
+- This tool has been committed but not compiled or executed in Unity. It is not a legal licence checker or a substitute for Android profiling.

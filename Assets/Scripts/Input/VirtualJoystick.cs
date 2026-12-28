@@ -12,7 +12,8 @@ namespace GilesTech.Supercell.Input
         [SerializeField] private bool invertY;
 
         private Canvas canvas;
-        private Camera uiCamera;\n        private int activePointerId = int.MinValue;
+        private Camera uiCamera;
+        private int activePointerId = int.MinValue;
 
         private void Awake()
         {
@@ -22,12 +23,16 @@ namespace GilesTech.Supercell.Input
                 uiCamera = canvas.worldCamera;
         }
 
-        public void OnPointerDown(PointerEventData eventData)\n        {\n            if (activePointerId != int.MinValue) return;\n            activePointerId = eventData.pointerId;\n            OnDrag(eventData);\n        }
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (activePointerId != int.MinValue) return;
+            activePointerId = eventData.pointerId;
+            OnDrag(eventData);
+        }
 
         public void OnDrag(PointerEventData eventData)
         {
-            if (background == null || handle == null) return;
-
+            if (eventData.pointerId != activePointerId || background == null || handle == null) return;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
                     background, eventData.position, uiCamera, out Vector2 localPoint))
                 return;
@@ -36,25 +41,25 @@ namespace GilesTech.Supercell.Input
             Vector2 normalized = new Vector2(
                 halfSize.x > 0 ? localPoint.x / halfSize.x : 0,
                 halfSize.y > 0 ? localPoint.y / halfSize.y : 0);
-
             normalized = Vector2.ClampMagnitude(normalized, 1f);
+
             Vector2 output = normalized;
             if (invertY) output.y *= -1f;
-
             MobileInputState.Move = output;
-            handle.anchoredPosition = new Vector2(
-                normalized.x * halfSize.x * handleRange,
-                normalized.y * halfSize.y * handleRange);
+            handle.anchoredPosition = normalized * halfSize * handleRange;
         }
 
         public void OnPointerUp(PointerEventData eventData)
         {
+            if (eventData.pointerId != activePointerId) return;
+            activePointerId = int.MinValue;
             MobileInputState.Move = Vector2.zero;
             if (handle != null) handle.anchoredPosition = Vector2.zero;
         }
 
         private void OnDisable()
         {
+            activePointerId = int.MinValue;
             MobileInputState.Move = Vector2.zero;
             if (handle != null) handle.anchoredPosition = Vector2.zero;
         }

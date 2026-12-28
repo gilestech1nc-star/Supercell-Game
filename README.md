@@ -189,3 +189,10 @@ Added a procedural district art pass for residential facade details, balconies, 
 
 
 - Phase Dash movement is now applied through the main player movement controller, avoiding separate competing CharacterController movement calls. Unity collision/frame-rate validation remains outstanding.
+
+
+## Signature discovery mechanic
+
+- Added the first pulse-revealed Resonance Memory Echo to the generated Calder scene and documented the mechanic in the expanded story bible.
+- Centralised primary PULSE input routing to avoid two components competing to consume the same touch press.
+- Expanded Calder scene validation to check the new echo and the input router. These changes still require Unity Editor compilation and Play Mode verification.

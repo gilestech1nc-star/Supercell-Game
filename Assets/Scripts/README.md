@@ -19,3 +19,9 @@ Scripts are developed in small, testable units. Scene and prefab wiring must be 
 - `Characters/CharacterRelationship.cs`: offline trust state for named story characters.
 - `World/WorldAtmosphereController.cs`: scene-level clear, overcast and light-rain atmosphere presets.
 - `Interaction/InteractableTarget.cs`: optional relationship trust effect after a successful interaction.
+
+
+## Interaction hardening
+
+- `Interaction/PlayerInteraction.cs` uses a reusable non-allocating raycast buffer, skips colliders under the assigned player root and selects the nearest valid interactable.
+- Assign `playerRoot` explicitly in the Inspector. See `Docs/Opening_Mission_Dialogue_And_Interaction.md` for complete setup and validation.

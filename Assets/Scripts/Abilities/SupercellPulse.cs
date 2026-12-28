@@ -4,16 +4,12 @@ using UnityEngine;
 
 namespace Supercell.Abilities
 {
-    /// <summary>Optional receiver for environmental objects that react to an energy scan.</summary>
     public interface ISupercellReactive
     {
         void OnSupercellPulse(Vector3 origin);
     }
 
-    /// <summary>
-    /// A non-combat energy scan: broadcasts to nearby environmental receivers,
-    /// consumes charge, and observes a cooldown. Visual effects can subscribe to PulseFired.
-    /// </summary>
+    /// <summary>Non-combat energy scan that reveals nearby environmental clues.</summary>
     public sealed class SupercellPulse : MonoBehaviour
     {
         [SerializeField, Min(0.5f)] private float radius = 7f;
@@ -21,12 +17,15 @@ namespace Supercell.Abilities
         [SerializeField, Range(1f, 100f)] private float maximumCharge = 100f;
         [SerializeField, Range(1f, 100f)] private float chargeCost = 25f;
         [SerializeField] private LayerMask receiverLayers = ~0;
+        [SerializeField] private Animator animator;
+        [SerializeField] private string pulseTrigger = "Pulse";
 
         public event Action<float, float> ChargeChanged;
         public event Action<Vector3, float> PulseFired;
 
         private float currentCharge;
         private float nextUseTime;
+        private int pulseHash;
 
         public float CurrentCharge => currentCharge;
         public float MaximumCharge => maximumCharge;
@@ -35,6 +34,8 @@ namespace Supercell.Abilities
         private void Awake()
         {
             currentCharge = maximumCharge;
+            if (animator == null) animator = GetComponentInChildren<Animator>();
+            pulseHash = Animator.StringToHash(pulseTrigger);
         }
 
         private void Update()
@@ -49,6 +50,7 @@ namespace Supercell.Abilities
 
             currentCharge = Mathf.Max(0f, currentCharge - chargeCost);
             nextUseTime = Time.time + cooldown;
+            if (animator != null) animator.SetTrigger(pulseHash);
 
             Collider[] hits = Physics.OverlapSphere(transform.position, radius, receiverLayers,
                 QueryTriggerInteraction.Collide);

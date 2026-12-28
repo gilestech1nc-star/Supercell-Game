@@ -12,6 +12,7 @@ namespace Supercell.Save
         [SerializeField] private bool loadCheckpointOnStart = true;
 
         private string Prefix => "supercell." + saveSlot + ".";
+        private bool checkpointReady;
 
         private void Awake()
         {
@@ -36,13 +37,14 @@ namespace Supercell.Save
         private void Start()
         {
             if (loadCheckpointOnStart) LoadCheckpoint();
+            checkpointReady = true;
         }
 
         private void HandleObjectiveChanged(MissionObjective objective, int completed, int total)
         {
             // Once a checkpoint exists, persist each newly completed objective so
             // progress is not lost if the app closes before another checkpoint.
-            if (PlayerPrefs.GetInt(Prefix + "has_checkpoint", 0) == 1)
+            if (checkpointReady && PlayerPrefs.GetInt(Prefix + "has_checkpoint", 0) == 1)
                 SaveCheckpoint();
         }
 

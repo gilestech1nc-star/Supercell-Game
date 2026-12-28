@@ -461,3 +461,12 @@ The repository still is not a complete Unity project. The builder source has not
 - Added `DialogueAnimationCue`: imported Emerson and Diamond Animator Controllers now include a Talk trigger state when the FBX contains the Talk clip; the cue listens to DialogueManager line events and triggers the matching speaker's gesture.
 - Extended character import validation to require a Humanoid Avatar, generated Animator Controller, Talk clip and dialogue cue on each imported character prefab.
 - Extended Calder scene validation to report missing speaker animation cues when imported character prefabs are present.
+
+
+## FBX generation validation gate — 28 December 2026
+
+- Added `Tools/Blender/validate_calder_exports.py`, which re-imports Emerson and Diamond FBX files into clean Blender scenes and checks for an armature, a skinned mesh, a usable bone count and all six expected animation actions (Idle, Walk, Run, Jump, Pulse and Talk).
+- The validator also checks that all six Calder prop FBX exports exist and writes a JSON validation manifest.
+- Updated the GitHub Actions workflow so the asset artifact is uploaded only after the FBX round-trip checks pass.
+- Committed the validator and workflow changes. The GitHub Actions run has not yet appeared in the repository status lookup; therefore no FBX artifact is claimed as generated or validated.
+- The Unity import pipeline and scene builders remain unexecuted. The repository still requires a local Unity 6.7 LTS project before C# compilation, scene generation, Play Mode and Android build testing can happen.

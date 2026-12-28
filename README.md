@@ -122,3 +122,11 @@ See `Docs/Character_Production_Spec.md` for Emerson and Diamond's character dire
 - Use Blender for original 3D assets.
 - Run **Tools → SUPERCELL → Generate Free Prototype Soundtrack** to create three original synthesised prototype WAV score beds in `Assets/Audio/Generated`.
 - See `Docs/Free_Open_Source_Audio_And_Asset_Pipeline.md` for licensing and production rules. Metered AI audio generation is optional and not required.
+
+
+## Resonance abilities and character animation
+
+- Emerson's new fictional encounter kit includes Resonance Burst, Energy Shield and Phase Dash.
+- Calder's generated scene now includes a simple Resonance Sentinel target and SHIELD / DASH mobile controls.
+- See `Docs/Character_Animation_Free_Training_Pipeline.md` for the free Blender-to-Unity character animation workflow and animation parameter contract.
+- This is gameplay source integration, not a finished animated combat presentation; final rigs, clips, effects and Unity/device testing remain outstanding.

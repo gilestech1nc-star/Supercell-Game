@@ -114,3 +114,11 @@ See `Docs/Character_Production_Spec.md` for Emerson and Diamond's character dire
 - `Assets/Scripts/UI/RadarSplashAnimator.cs` provides the in-engine animated radar reveal and a skip method.
 - `Docs/Branding_Splash_And_Audio_Production.md` defines Android icon setup, native/animated splash architecture and original soundtrack production.
 - The icon PNG is generated in Unity Editor; the repository does not yet contain the generated image or adaptive-icon variants. Music is routed by the existing audio manager, but final recorded tracks are not yet included.
+
+
+## Free-first audio and asset workflow
+
+- Use LMMS for original music composition and Audacity for recording/editing; both are free and open source.
+- Use Blender for original 3D assets.
+- Run **Tools → SUPERCELL → Generate Free Prototype Soundtrack** to create three original synthesised prototype WAV score beds in `Assets/Audio/Generated`.
+- See `Docs/Free_Open_Source_Audio_And_Asset_Pipeline.md` for licensing and production rules. Metered AI audio generation is optional and not required.

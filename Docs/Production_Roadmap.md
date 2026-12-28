@@ -21,7 +21,9 @@ Exit criteria: clean checkout opens in selected Unity editor without missing pac
 - [ ] Wire movement joystick, camera look pad and action buttons.
 - [ ] Add safe-area-aware HUD canvas and EventSystem.
 - [ ] Add player animation controller and movement blend tree.
-- [ ] Add camera collision, sensitivity and smoothing configuration.
+- [x] Add persistent camera sensitivity setting and slider-binding source.
+- [ ] Wire the sensitivity slider to the active camera rig in the Unity settings scene.
+- [ ] Validate camera collision, smoothing and sensitivity on Android.
 - [ ] Add ground, collision layers and simple test arena.
 - [ ] Validate multitouch and pause/focus reset on Android.
 Exit criteria: player can move, rotate camera, sprint and perform basic actions on a physical Android device.

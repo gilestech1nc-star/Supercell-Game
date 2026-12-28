@@ -358,3 +358,10 @@ The repository still is not a complete Unity project. The builder source has not
 - The source builders, scene validators, player animation driver and Resonance Memory Echo source are present, but have not been compiled or executed in Unity.
 - Updated the Unity Editor validation checklist to match the actual Calder_Vertical_Slice scene name and current build/validation menu order.
 - Final character rigs, Animator Controllers, animation clips and external game-ready assets remain outstanding. No APK or playable build is verified.
+
+
+## User-side Unity completion handoff
+
+- Added `Docs/USER_COMPLETION_TASKS.md` with ordered, actionable steps for the local Unity Editor and Android device.
+- The guide specifies expected scene paths, exact Editor menu commands, validation sequence, expected missing character Animator warning, Play Mode acceptance checks and evidence to return.
+- No local Unity or Android tests are claimed. These remain waiting for the user's Unity Editor/device run.

@@ -1,0 +1,924 @@
+mtllib Calder_Props.mtl
+o Calder_Planter
+v -0.77500 0.00000 -0.42500
+v 0.77500 0.00000 -0.42500
+v 0.77500 0.00000 0.42500
+v -0.77500 0.00000 0.42500
+v -0.77500 0.76000 -0.42500
+v 0.77500 0.76000 -0.42500
+v 0.77500 0.76000 0.42500
+v -0.77500 0.76000 0.42500
+v -0.69000 0.74500 -0.34500
+v 0.69000 0.74500 -0.34500
+v 0.69000 0.74500 0.34500
+v -0.69000 0.74500 0.34500
+v -0.69000 0.79500 -0.34500
+v 0.69000 0.79500 -0.34500
+v 0.69000 0.79500 0.34500
+v -0.69000 0.79500 0.34500
+v -0.35500 0.83000 -0.12000
+v -0.36232 0.83000 -0.10232
+v -0.38000 0.83000 -0.09500
+v -0.39768 0.83000 -0.10232
+v -0.40500 0.83000 -0.12000
+v -0.39768 0.83000 -0.13768
+v -0.38000 0.83000 -0.14500
+v -0.36232 0.83000 -0.13768
+v -0.35500 1.03000 -0.12000
+v -0.36232 1.03000 -0.10232
+v -0.38000 1.03000 -0.09500
+v -0.39768 1.03000 -0.10232
+v -0.40500 1.03000 -0.12000
+v -0.39768 1.03000 -0.13768
+v -0.38000 1.03000 -0.14500
+v -0.36232 1.03000 -0.13768
+v -0.38000 0.83000 -0.12000
+v -0.38000 1.03000 -0.12000
+v -0.38000 0.81000 -0.12000
+v -0.38000 0.81000 -0.12000
+v -0.38000 0.81000 -0.12000
+v -0.38000 0.81000 -0.12000
+v -0.38000 0.81000 -0.12000
+v -0.38000 0.81000 -0.12000
+v -0.38000 0.81000 -0.12000
+v -0.38000 0.81000 -0.12000
+v -0.31000 0.83947 -0.12000
+v -0.33050 0.83947 -0.07050
+v -0.38000 0.83947 -0.05000
+v -0.42950 0.83947 -0.07050
+v -0.45000 0.83947 -0.12000
+v -0.42950 0.83947 -0.16950
+v -0.38000 0.83947 -0.19000
+v -0.33050 0.83947 -0.16950
+v -0.25876 0.92000 -0.12000
+v -0.29427 0.92000 -0.03427
+v -0.38000 0.92000 0.00124
+v -0.46573 0.92000 -0.03427
+v -0.50124 0.92000 -0.12000
+v -0.46573 0.92000 -0.20573
+v -0.38000 0.92000 -0.24124
+v -0.29427 0.92000 -0.20573
+v -0.24000 1.03000 -0.12000
+v -0.28101 1.03000 -0.02101
+v -0.38000 1.03000 0.02000
+v -0.47899 1.03000 -0.02101
+v -0.52000 1.03000 -0.12000
+v -0.47899 1.03000 -0.21899
+v -0.38000 1.03000 -0.26000
+v -0.28101 1.03000 -0.21899
+v -0.25876 1.14000 -0.12000
+v -0.29427 1.14000 -0.03427
+v -0.38000 1.14000 0.00124
+v -0.46573 1.14000 -0.03427
+v -0.50124 1.14000 -0.12000
+v -0.46573 1.14000 -0.20573
+v -0.38000 1.14000 -0.24124
+v -0.29427 1.14000 -0.20573
+v -0.31000 1.22053 -0.12000
+v -0.33050 1.22053 -0.07050
+v -0.38000 1.22053 -0.05000
+v -0.42950 1.22053 -0.07050
+v -0.45000 1.22053 -0.12000
+v -0.42950 1.22053 -0.16950
+v -0.38000 1.22053 -0.19000
+v -0.33050 1.22053 -0.16950
+v -0.38000 1.25000 -0.12000
+v -0.38000 1.25000 -0.12000
+v -0.38000 1.25000 -0.12000
+v -0.38000 1.25000 -0.12000
+v -0.38000 1.25000 -0.12000
+v -0.38000 1.25000 -0.12000
+v -0.38000 1.25000 -0.12000
+v -0.38000 1.25000 -0.12000
+v 0.02500 0.83000 0.12000
+v 0.01768 0.83000 0.13768
+v 0.00000 0.83000 0.14500
+v -0.01768 0.83000 0.13768
+v -0.02500 0.83000 0.12000
+v -0.01768 0.83000 0.10232
+v -0.00000 0.83000 0.09500
+v 0.01768 0.83000 0.10232
+v 0.02500 1.16000 0.12000
+v 0.01768 1.16000 0.13768
+v 0.00000 1.16000 0.14500
+v -0.01768 1.16000 0.13768
+v -0.02500 1.16000 0.12000
+v -0.01768 1.16000 0.10232
+v -0.00000 1.16000 0.09500
+v 0.01768 1.16000 0.10232
+v 0.00000 0.83000 0.12000
+v 0.00000 1.16000 0.12000
+v 0.00000 0.94000 0.12000
+v 0.00000 0.94000 0.12000
+v 0.00000 0.94000 0.12000
+v -0.00000 0.94000 0.12000
+v -0.00000 0.94000 0.12000
+v -0.00000 0.94000 0.12000
+v -0.00000 0.94000 0.12000
+v 0.00000 0.94000 0.12000
+v 0.07000 0.96947 0.12000
+v 0.04950 0.96947 0.16950
+v 0.00000 0.96947 0.19000
+v -0.04950 0.96947 0.16950
+v -0.07000 0.96947 0.12000
+v -0.04950 0.96947 0.07050
+v -0.00000 0.96947 0.05000
+v 0.04950 0.96947 0.07050
+v 0.12124 1.05000 0.12000
+v 0.08573 1.05000 0.20573
+v 0.00000 1.05000 0.24124
+v -0.08573 1.05000 0.20573
+v -0.12124 1.05000 0.12000
+v -0.08573 1.05000 0.03427
+v -0.00000 1.05000 -0.00124
+v 0.08573 1.05000 0.03427
+v 0.14000 1.16000 0.12000
+v 0.09899 1.16000 0.21899
+v 0.00000 1.16000 0.26000
+v -0.09899 1.16000 0.21899
+v -0.14000 1.16000 0.12000
+v -0.09899 1.16000 0.02101
+v -0.00000 1.16000 -0.02000
+v 0.09899 1.16000 0.02101
+v 0.12124 1.27000 0.12000
+v 0.08573 1.27000 0.20573
+v 0.00000 1.27000 0.24124
+v -0.08573 1.27000 0.20573
+v -0.12124 1.27000 0.12000
+v -0.08573 1.27000 0.03427
+v -0.00000 1.27000 -0.00124
+v 0.08573 1.27000 0.03427
+v 0.07000 1.35053 0.12000
+v 0.04950 1.35053 0.16950
+v 0.00000 1.35053 0.19000
+v -0.04950 1.35053 0.16950
+v -0.07000 1.35053 0.12000
+v -0.04950 1.35053 0.07050
+v -0.00000 1.35053 0.05000
+v 0.04950 1.35053 0.07050
+v 0.00000 1.38000 0.12000
+v 0.00000 1.38000 0.12000
+v 0.00000 1.38000 0.12000
+v -0.00000 1.38000 0.12000
+v -0.00000 1.38000 0.12000
+v -0.00000 1.38000 0.12000
+v -0.00000 1.38000 0.12000
+v 0.00000 1.38000 0.12000
+v 0.40500 0.83000 -0.10000
+v 0.39768 0.83000 -0.08232
+v 0.38000 0.83000 -0.07500
+v 0.36232 0.83000 -0.08232
+v 0.35500 0.83000 -0.10000
+v 0.36232 0.83000 -0.11768
+v 0.38000 0.83000 -0.12500
+v 0.39768 0.83000 -0.11768
+v 0.40500 1.01000 -0.10000
+v 0.39768 1.01000 -0.08232
+v 0.38000 1.01000 -0.07500
+v 0.36232 1.01000 -0.08232
+v 0.35500 1.01000 -0.10000
+v 0.36232 1.01000 -0.11768
+v 0.38000 1.01000 -0.12500
+v 0.39768 1.01000 -0.11768
+v 0.38000 0.83000 -0.10000
+v 0.38000 1.01000 -0.10000
+v 0.38000 0.79000 -0.10000
+v 0.38000 0.79000 -0.10000
+v 0.38000 0.79000 -0.10000
+v 0.38000 0.79000 -0.10000
+v 0.38000 0.79000 -0.10000
+v 0.38000 0.79000 -0.10000
+v 0.38000 0.79000 -0.10000
+v 0.38000 0.79000 -0.10000
+v 0.45000 0.81947 -0.10000
+v 0.42950 0.81947 -0.05050
+v 0.38000 0.81947 -0.03000
+v 0.33050 0.81947 -0.05050
+v 0.31000 0.81947 -0.10000
+v 0.33050 0.81947 -0.14950
+v 0.38000 0.81947 -0.17000
+v 0.42950 0.81947 -0.14950
+v 0.50124 0.90000 -0.10000
+v 0.46573 0.90000 -0.01427
+v 0.38000 0.90000 0.02124
+v 0.29427 0.90000 -0.01427
+v 0.25876 0.90000 -0.10000
+v 0.29427 0.90000 -0.18573
+v 0.38000 0.90000 -0.22124
+v 0.46573 0.90000 -0.18573
+v 0.52000 1.01000 -0.10000
+v 0.47899 1.01000 -0.00101
+v 0.38000 1.01000 0.04000
+v 0.28101 1.01000 -0.00101
+v 0.24000 1.01000 -0.10000
+v 0.28101 1.01000 -0.19899
+v 0.38000 1.01000 -0.24000
+v 0.47899 1.01000 -0.19899
+v 0.50124 1.12000 -0.10000
+v 0.46573 1.12000 -0.01427
+v 0.38000 1.12000 0.02124
+v 0.29427 1.12000 -0.01427
+v 0.25876 1.12000 -0.10000
+v 0.29427 1.12000 -0.18573
+v 0.38000 1.12000 -0.22124
+v 0.46573 1.12000 -0.18573
+v 0.45000 1.20053 -0.10000
+v 0.42950 1.20053 -0.05050
+v 0.38000 1.20053 -0.03000
+v 0.33050 1.20053 -0.05050
+v 0.31000 1.20053 -0.10000
+v 0.33050 1.20053 -0.14950
+v 0.38000 1.20053 -0.17000
+v 0.42950 1.20053 -0.14950
+v 0.38000 1.23000 -0.10000
+v 0.38000 1.23000 -0.10000
+v 0.38000 1.23000 -0.10000
+v 0.38000 1.23000 -0.10000
+v 0.38000 1.23000 -0.10000
+v 0.38000 1.23000 -0.10000
+v 0.38000 1.23000 -0.10000
+v 0.38000 1.23000 -0.10000
+v -0.09500 0.83000 -0.22000
+v -0.10232 0.83000 -0.20232
+v -0.12000 0.83000 -0.19500
+v -0.13768 0.83000 -0.20232
+v -0.14500 0.83000 -0.22000
+v -0.13768 0.83000 -0.23768
+v -0.12000 0.83000 -0.24500
+v -0.10232 0.83000 -0.23768
+v -0.09500 0.98000 -0.22000
+v -0.10232 0.98000 -0.20232
+v -0.12000 0.98000 -0.19500
+v -0.13768 0.98000 -0.20232
+v -0.14500 0.98000 -0.22000
+v -0.13768 0.98000 -0.23768
+v -0.12000 0.98000 -0.24500
+v -0.10232 0.98000 -0.23768
+v -0.12000 0.83000 -0.22000
+v -0.12000 0.98000 -0.22000
+v -0.12000 0.76000 -0.22000
+v -0.12000 0.76000 -0.22000
+v -0.12000 0.76000 -0.22000
+v -0.12000 0.76000 -0.22000
+v -0.12000 0.76000 -0.22000
+v -0.12000 0.76000 -0.22000
+v -0.12000 0.76000 -0.22000
+v -0.12000 0.76000 -0.22000
+v -0.05000 0.78947 -0.22000
+v -0.07050 0.78947 -0.17050
+v -0.12000 0.78947 -0.15000
+v -0.16950 0.78947 -0.17050
+v -0.19000 0.78947 -0.22000
+v -0.16950 0.78947 -0.26950
+v -0.12000 0.78947 -0.29000
+v -0.07050 0.78947 -0.26950
+v 0.00124 0.87000 -0.22000
+v -0.03427 0.87000 -0.13427
+v -0.12000 0.87000 -0.09876
+v -0.20573 0.87000 -0.13427
+v -0.24124 0.87000 -0.22000
+v -0.20573 0.87000 -0.30573
+v -0.12000 0.87000 -0.34124
+v -0.03427 0.87000 -0.30573
+v 0.02000 0.98000 -0.22000
+v -0.02101 0.98000 -0.12101
+v -0.12000 0.98000 -0.08000
+v -0.21899 0.98000 -0.12101
+v -0.26000 0.98000 -0.22000
+v -0.21899 0.98000 -0.31899
+v -0.12000 0.98000 -0.36000
+v -0.02101 0.98000 -0.31899
+v 0.00124 1.09000 -0.22000
+v -0.03427 1.09000 -0.13427
+v -0.12000 1.09000 -0.09876
+v -0.20573 1.09000 -0.13427
+v -0.24124 1.09000 -0.22000
+v -0.20573 1.09000 -0.30573
+v -0.12000 1.09000 -0.34124
+v -0.03427 1.09000 -0.30573
+v -0.05000 1.17053 -0.22000
+v -0.07050 1.17053 -0.17050
+v -0.12000 1.17053 -0.15000
+v -0.16950 1.17053 -0.17050
+v -0.19000 1.17053 -0.22000
+v -0.16950 1.17053 -0.26950
+v -0.12000 1.17053 -0.29000
+v -0.07050 1.17053 -0.26950
+v -0.12000 1.20000 -0.22000
+v -0.12000 1.20000 -0.22000
+v -0.12000 1.20000 -0.22000
+v -0.12000 1.20000 -0.22000
+v -0.12000 1.20000 -0.22000
+v -0.12000 1.20000 -0.22000
+v -0.12000 1.20000 -0.22000
+v -0.12000 1.20000 -0.22000
+g PlanterBody
+usemtl Planter_Stone
+f 1 4 3 2
+usemtl Planter_Stone
+f 5 6 7 8
+usemtl Planter_Stone
+f 1 2 6 5
+usemtl Planter_Stone
+f 2 3 7 6
+usemtl Planter_Stone
+f 3 4 8 7
+usemtl Planter_Stone
+f 4 1 5 8
+g Soil
+usemtl Planter_Soil
+f 9 12 11 10
+usemtl Planter_Soil
+f 13 14 15 16
+usemtl Planter_Soil
+f 9 10 14 13
+usemtl Planter_Soil
+f 10 11 15 14
+usemtl Planter_Soil
+f 11 12 16 15
+usemtl Planter_Soil
+f 12 9 13 16
+g PlantStem
+usemtl Planter_Leaves
+f 17 18 26 25
+usemtl Planter_Leaves
+f 33 18 17
+usemtl Planter_Leaves
+f 34 25 26
+usemtl Planter_Leaves
+f 18 19 27 26
+usemtl Planter_Leaves
+f 33 19 18
+usemtl Planter_Leaves
+f 34 26 27
+usemtl Planter_Leaves
+f 19 20 28 27
+usemtl Planter_Leaves
+f 33 20 19
+usemtl Planter_Leaves
+f 34 27 28
+usemtl Planter_Leaves
+f 20 21 29 28
+usemtl Planter_Leaves
+f 33 21 20
+usemtl Planter_Leaves
+f 34 28 29
+usemtl Planter_Leaves
+f 21 22 30 29
+usemtl Planter_Leaves
+f 33 22 21
+usemtl Planter_Leaves
+f 34 29 30
+usemtl Planter_Leaves
+f 22 23 31 30
+usemtl Planter_Leaves
+f 33 23 22
+usemtl Planter_Leaves
+f 34 30 31
+usemtl Planter_Leaves
+f 23 24 32 31
+usemtl Planter_Leaves
+f 33 24 23
+usemtl Planter_Leaves
+f 34 31 32
+usemtl Planter_Leaves
+f 24 17 25 32
+usemtl Planter_Leaves
+f 33 17 24
+usemtl Planter_Leaves
+f 34 32 25
+g LeafCluster
+usemtl Planter_Leaves
+f 35 36 44 43
+usemtl Planter_Leaves
+f 36 37 45 44
+usemtl Planter_Leaves
+f 37 38 46 45
+usemtl Planter_Leaves
+f 38 39 47 46
+usemtl Planter_Leaves
+f 39 40 48 47
+usemtl Planter_Leaves
+f 40 41 49 48
+usemtl Planter_Leaves
+f 41 42 50 49
+usemtl Planter_Leaves
+f 42 35 43 50
+usemtl Planter_Leaves
+f 43 44 52 51
+usemtl Planter_Leaves
+f 44 45 53 52
+usemtl Planter_Leaves
+f 45 46 54 53
+usemtl Planter_Leaves
+f 46 47 55 54
+usemtl Planter_Leaves
+f 47 48 56 55
+usemtl Planter_Leaves
+f 48 49 57 56
+usemtl Planter_Leaves
+f 49 50 58 57
+usemtl Planter_Leaves
+f 50 43 51 58
+usemtl Planter_Leaves
+f 51 52 60 59
+usemtl Planter_Leaves
+f 52 53 61 60
+usemtl Planter_Leaves
+f 53 54 62 61
+usemtl Planter_Leaves
+f 54 55 63 62
+usemtl Planter_Leaves
+f 55 56 64 63
+usemtl Planter_Leaves
+f 56 57 65 64
+usemtl Planter_Leaves
+f 57 58 66 65
+usemtl Planter_Leaves
+f 58 51 59 66
+usemtl Planter_Leaves
+f 59 60 68 67
+usemtl Planter_Leaves
+f 60 61 69 68
+usemtl Planter_Leaves
+f 61 62 70 69
+usemtl Planter_Leaves
+f 62 63 71 70
+usemtl Planter_Leaves
+f 63 64 72 71
+usemtl Planter_Leaves
+f 64 65 73 72
+usemtl Planter_Leaves
+f 65 66 74 73
+usemtl Planter_Leaves
+f 66 59 67 74
+usemtl Planter_Leaves
+f 67 68 76 75
+usemtl Planter_Leaves
+f 68 69 77 76
+usemtl Planter_Leaves
+f 69 70 78 77
+usemtl Planter_Leaves
+f 70 71 79 78
+usemtl Planter_Leaves
+f 71 72 80 79
+usemtl Planter_Leaves
+f 72 73 81 80
+usemtl Planter_Leaves
+f 73 74 82 81
+usemtl Planter_Leaves
+f 74 67 75 82
+usemtl Planter_Leaves
+f 75 76 84 83
+usemtl Planter_Leaves
+f 76 77 85 84
+usemtl Planter_Leaves
+f 77 78 86 85
+usemtl Planter_Leaves
+f 78 79 87 86
+usemtl Planter_Leaves
+f 79 80 88 87
+usemtl Planter_Leaves
+f 80 81 89 88
+usemtl Planter_Leaves
+f 81 82 90 89
+usemtl Planter_Leaves
+f 82 75 83 90
+g PlantStem
+usemtl Planter_Leaves
+f 91 92 100 99
+usemtl Planter_Leaves
+f 107 92 91
+usemtl Planter_Leaves
+f 108 99 100
+usemtl Planter_Leaves
+f 92 93 101 100
+usemtl Planter_Leaves
+f 107 93 92
+usemtl Planter_Leaves
+f 108 100 101
+usemtl Planter_Leaves
+f 93 94 102 101
+usemtl Planter_Leaves
+f 107 94 93
+usemtl Planter_Leaves
+f 108 101 102
+usemtl Planter_Leaves
+f 94 95 103 102
+usemtl Planter_Leaves
+f 107 95 94
+usemtl Planter_Leaves
+f 108 102 103
+usemtl Planter_Leaves
+f 95 96 104 103
+usemtl Planter_Leaves
+f 107 96 95
+usemtl Planter_Leaves
+f 108 103 104
+usemtl Planter_Leaves
+f 96 97 105 104
+usemtl Planter_Leaves
+f 107 97 96
+usemtl Planter_Leaves
+f 108 104 105
+usemtl Planter_Leaves
+f 97 98 106 105
+usemtl Planter_Leaves
+f 107 98 97
+usemtl Planter_Leaves
+f 108 105 106
+usemtl Planter_Leaves
+f 98 91 99 106
+usemtl Planter_Leaves
+f 107 91 98
+usemtl Planter_Leaves
+f 108 106 99
+g LeafCluster
+usemtl Planter_Leaves
+f 109 110 118 117
+usemtl Planter_Leaves
+f 110 111 119 118
+usemtl Planter_Leaves
+f 111 112 120 119
+usemtl Planter_Leaves
+f 112 113 121 120
+usemtl Planter_Leaves
+f 113 114 122 121
+usemtl Planter_Leaves
+f 114 115 123 122
+usemtl Planter_Leaves
+f 115 116 124 123
+usemtl Planter_Leaves
+f 116 109 117 124
+usemtl Planter_Leaves
+f 117 118 126 125
+usemtl Planter_Leaves
+f 118 119 127 126
+usemtl Planter_Leaves
+f 119 120 128 127
+usemtl Planter_Leaves
+f 120 121 129 128
+usemtl Planter_Leaves
+f 121 122 130 129
+usemtl Planter_Leaves
+f 122 123 131 130
+usemtl Planter_Leaves
+f 123 124 132 131
+usemtl Planter_Leaves
+f 124 117 125 132
+usemtl Planter_Leaves
+f 125 126 134 133
+usemtl Planter_Leaves
+f 126 127 135 134
+usemtl Planter_Leaves
+f 127 128 136 135
+usemtl Planter_Leaves
+f 128 129 137 136
+usemtl Planter_Leaves
+f 129 130 138 137
+usemtl Planter_Leaves
+f 130 131 139 138
+usemtl Planter_Leaves
+f 131 132 140 139
+usemtl Planter_Leaves
+f 132 125 133 140
+usemtl Planter_Leaves
+f 133 134 142 141
+usemtl Planter_Leaves
+f 134 135 143 142
+usemtl Planter_Leaves
+f 135 136 144 143
+usemtl Planter_Leaves
+f 136 137 145 144
+usemtl Planter_Leaves
+f 137 138 146 145
+usemtl Planter_Leaves
+f 138 139 147 146
+usemtl Planter_Leaves
+f 139 140 148 147
+usemtl Planter_Leaves
+f 140 133 141 148
+usemtl Planter_Leaves
+f 141 142 150 149
+usemtl Planter_Leaves
+f 142 143 151 150
+usemtl Planter_Leaves
+f 143 144 152 151
+usemtl Planter_Leaves
+f 144 145 153 152
+usemtl Planter_Leaves
+f 145 146 154 153
+usemtl Planter_Leaves
+f 146 147 155 154
+usemtl Planter_Leaves
+f 147 148 156 155
+usemtl Planter_Leaves
+f 148 141 149 156
+usemtl Planter_Leaves
+f 149 150 158 157
+usemtl Planter_Leaves
+f 150 151 159 158
+usemtl Planter_Leaves
+f 151 152 160 159
+usemtl Planter_Leaves
+f 152 153 161 160
+usemtl Planter_Leaves
+f 153 154 162 161
+usemtl Planter_Leaves
+f 154 155 163 162
+usemtl Planter_Leaves
+f 155 156 164 163
+usemtl Planter_Leaves
+f 156 149 157 164
+g PlantStem
+usemtl Planter_Leaves
+f 165 166 174 173
+usemtl Planter_Leaves
+f 181 166 165
+usemtl Planter_Leaves
+f 182 173 174
+usemtl Planter_Leaves
+f 166 167 175 174
+usemtl Planter_Leaves
+f 181 167 166
+usemtl Planter_Leaves
+f 182 174 175
+usemtl Planter_Leaves
+f 167 168 176 175
+usemtl Planter_Leaves
+f 181 168 167
+usemtl Planter_Leaves
+f 182 175 176
+usemtl Planter_Leaves
+f 168 169 177 176
+usemtl Planter_Leaves
+f 181 169 168
+usemtl Planter_Leaves
+f 182 176 177
+usemtl Planter_Leaves
+f 169 170 178 177
+usemtl Planter_Leaves
+f 181 170 169
+usemtl Planter_Leaves
+f 182 177 178
+usemtl Planter_Leaves
+f 170 171 179 178
+usemtl Planter_Leaves
+f 181 171 170
+usemtl Planter_Leaves
+f 182 178 179
+usemtl Planter_Leaves
+f 171 172 180 179
+usemtl Planter_Leaves
+f 181 172 171
+usemtl Planter_Leaves
+f 182 179 180
+usemtl Planter_Leaves
+f 172 165 173 180
+usemtl Planter_Leaves
+f 181 165 172
+usemtl Planter_Leaves
+f 182 180 173
+g LeafCluster
+usemtl Planter_Leaves
+f 183 184 192 191
+usemtl Planter_Leaves
+f 184 185 193 192
+usemtl Planter_Leaves
+f 185 186 194 193
+usemtl Planter_Leaves
+f 186 187 195 194
+usemtl Planter_Leaves
+f 187 188 196 195
+usemtl Planter_Leaves
+f 188 189 197 196
+usemtl Planter_Leaves
+f 189 190 198 197
+usemtl Planter_Leaves
+f 190 183 191 198
+usemtl Planter_Leaves
+f 191 192 200 199
+usemtl Planter_Leaves
+f 192 193 201 200
+usemtl Planter_Leaves
+f 193 194 202 201
+usemtl Planter_Leaves
+f 194 195 203 202
+usemtl Planter_Leaves
+f 195 196 204 203
+usemtl Planter_Leaves
+f 196 197 205 204
+usemtl Planter_Leaves
+f 197 198 206 205
+usemtl Planter_Leaves
+f 198 191 199 206
+usemtl Planter_Leaves
+f 199 200 208 207
+usemtl Planter_Leaves
+f 200 201 209 208
+usemtl Planter_Leaves
+f 201 202 210 209
+usemtl Planter_Leaves
+f 202 203 211 210
+usemtl Planter_Leaves
+f 203 204 212 211
+usemtl Planter_Leaves
+f 204 205 213 212
+usemtl Planter_Leaves
+f 205 206 214 213
+usemtl Planter_Leaves
+f 206 199 207 214
+usemtl Planter_Leaves
+f 207 208 216 215
+usemtl Planter_Leaves
+f 208 209 217 216
+usemtl Planter_Leaves
+f 209 210 218 217
+usemtl Planter_Leaves
+f 210 211 219 218
+usemtl Planter_Leaves
+f 211 212 220 219
+usemtl Planter_Leaves
+f 212 213 221 220
+usemtl Planter_Leaves
+f 213 214 222 221
+usemtl Planter_Leaves
+f 214 207 215 222
+usemtl Planter_Leaves
+f 215 216 224 223
+usemtl Planter_Leaves
+f 216 217 225 224
+usemtl Planter_Leaves
+f 217 218 226 225
+usemtl Planter_Leaves
+f 218 219 227 226
+usemtl Planter_Leaves
+f 219 220 228 227
+usemtl Planter_Leaves
+f 220 221 229 228
+usemtl Planter_Leaves
+f 221 222 230 229
+usemtl Planter_Leaves
+f 222 215 223 230
+usemtl Planter_Leaves
+f 223 224 232 231
+usemtl Planter_Leaves
+f 224 225 233 232
+usemtl Planter_Leaves
+f 225 226 234 233
+usemtl Planter_Leaves
+f 226 227 235 234
+usemtl Planter_Leaves
+f 227 228 236 235
+usemtl Planter_Leaves
+f 228 229 237 236
+usemtl Planter_Leaves
+f 229 230 238 237
+usemtl Planter_Leaves
+f 230 223 231 238
+g PlantStem
+usemtl Planter_Leaves
+f 239 240 248 247
+usemtl Planter_Leaves
+f 255 240 239
+usemtl Planter_Leaves
+f 256 247 248
+usemtl Planter_Leaves
+f 240 241 249 248
+usemtl Planter_Leaves
+f 255 241 240
+usemtl Planter_Leaves
+f 256 248 249
+usemtl Planter_Leaves
+f 241 242 250 249
+usemtl Planter_Leaves
+f 255 242 241
+usemtl Planter_Leaves
+f 256 249 250
+usemtl Planter_Leaves
+f 242 243 251 250
+usemtl Planter_Leaves
+f 255 243 242
+usemtl Planter_Leaves
+f 256 250 251
+usemtl Planter_Leaves
+f 243 244 252 251
+usemtl Planter_Leaves
+f 255 244 243
+usemtl Planter_Leaves
+f 256 251 252
+usemtl Planter_Leaves
+f 244 245 253 252
+usemtl Planter_Leaves
+f 255 245 244
+usemtl Planter_Leaves
+f 256 252 253
+usemtl Planter_Leaves
+f 245 246 254 253
+usemtl Planter_Leaves
+f 255 246 245
+usemtl Planter_Leaves
+f 256 253 254
+usemtl Planter_Leaves
+f 246 239 247 254
+usemtl Planter_Leaves
+f 255 239 246
+usemtl Planter_Leaves
+f 256 254 247
+g LeafCluster
+usemtl Planter_Leaves
+f 257 258 266 265
+usemtl Planter_Leaves
+f 258 259 267 266
+usemtl Planter_Leaves
+f 259 260 268 267
+usemtl Planter_Leaves
+f 260 261 269 268
+usemtl Planter_Leaves
+f 261 262 270 269
+usemtl Planter_Leaves
+f 262 263 271 270
+usemtl Planter_Leaves
+f 263 264 272 271
+usemtl Planter_Leaves
+f 264 257 265 272
+usemtl Planter_Leaves
+f 265 266 274 273
+usemtl Planter_Leaves
+f 266 267 275 274
+usemtl Planter_Leaves
+f 267 268 276 275
+usemtl Planter_Leaves
+f 268 269 277 276
+usemtl Planter_Leaves
+f 269 270 278 277
+usemtl Planter_Leaves
+f 270 271 279 278
+usemtl Planter_Leaves
+f 271 272 280 279
+usemtl Planter_Leaves
+f 272 265 273 280
+usemtl Planter_Leaves
+f 273 274 282 281
+usemtl Planter_Leaves
+f 274 275 283 282
+usemtl Planter_Leaves
+f 275 276 284 283
+usemtl Planter_Leaves
+f 276 277 285 284
+usemtl Planter_Leaves
+f 277 278 286 285
+usemtl Planter_Leaves
+f 278 279 287 286
+usemtl Planter_Leaves
+f 279 280 288 287
+usemtl Planter_Leaves
+f 280 273 281 288
+usemtl Planter_Leaves
+f 281 282 290 289
+usemtl Planter_Leaves
+f 282 283 291 290
+usemtl Planter_Leaves
+f 283 284 292 291
+usemtl Planter_Leaves
+f 284 285 293 292
+usemtl Planter_Leaves
+f 285 286 294 293
+usemtl Planter_Leaves
+f 286 287 295 294
+usemtl Planter_Leaves
+f 287 288 296 295
+usemtl Planter_Leaves
+f 288 281 289 296
+usemtl Planter_Leaves
+f 289 290 298 297
+usemtl Planter_Leaves
+f 290 291 299 298
+usemtl Planter_Leaves
+f 291 292 300 299
+usemtl Planter_Leaves
+f 292 293 301 300
+usemtl Planter_Leaves
+f 293 294 302 301
+usemtl Planter_Leaves
+f 294 295 303 302
+usemtl Planter_Leaves
+f 295 296 304 303
+usemtl Planter_Leaves
+f 296 289 297 304
+usemtl Planter_Leaves
+f 297 298 306 305
+usemtl Planter_Leaves
+f 298 299 307 306
+usemtl Planter_Leaves
+f 299 300 308 307
+usemtl Planter_Leaves
+f 300 301 309 308
+usemtl Planter_Leaves
+f 301 302 310 309
+usemtl Planter_Leaves
+f 302 303 311 310
+usemtl Planter_Leaves
+f 303 304 312 311
+usemtl Planter_Leaves
+f 304 297 305 312

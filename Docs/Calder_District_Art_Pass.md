@@ -34,3 +34,10 @@ The art pass can be rebuilt: it replaces only its own generated `CALDER DISTRICT
 
 ## Validation truth
 This is source-level Editor tooling. It has been committed but has not yet been executed in Unity. It is not proof of a final production environment or playable build. The Editor-generated result must be inspected, compiled, validated and tested on Android. Replace any procedural elements that fail the final art-quality bar with authored, optimised original assets.
+
+
+## Source-review corrections
+
+- Combined-mesh index format is now selected from the sum of the actual source mesh vertex counts, rather than an estimated fixed count per instance. This avoids an incorrect 16-bit/32-bit decision when batches contain different mesh types.
+- Street-tree canopy spheres now convert the requested world-space diameter to Unity's built-in sphere scale correctly. This prevents each canopy element from being twice the intended diameter.
+- These are source-level corrections only. Rebuild the art pass in Unity and inspect canopy scale, mesh bounds and the complete route before approving the scene.

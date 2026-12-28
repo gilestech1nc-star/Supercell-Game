@@ -9,7 +9,7 @@ namespace GilesTech.Supercell.Input
         public enum ActionType { Jump, Interact, Ability, Sprint }
 
         [SerializeField] private ActionType actionType;
-        private bool isHeld;
+        private bool isHeld;\n        private int activePointerId = int.MinValue;
 
         public void OnPointerDown(PointerEventData eventData)
         {
@@ -25,9 +25,9 @@ namespace GilesTech.Supercell.Input
             }
         }
 
-        public void OnPointerUp(PointerEventData eventData) => Release();
+        public void OnPointerUp(PointerEventData eventData)\n        {\n            if (eventData.pointerId != activePointerId) return;\n            activePointerId = int.MinValue;\n            Release();\n        }
 
-        private void OnDisable() => Release();
+        private void OnDisable()\n        {\n            activePointerId = int.MinValue;\n            Release();\n        }
 
         private void Release()
         {

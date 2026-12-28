@@ -12,6 +12,10 @@ os.makedirs(OUT, exist_ok=True)
 def clear_scene():
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.object.delete(use_global=False)
+    # Remove fake-user animation actions as well, so the second character export
+    # cannot accidentally include the first character's takes.
+    for action_data in list(bpy.data.actions):
+        bpy.data.actions.remove(action_data)
     for datablocks in (bpy.data.meshes, bpy.data.curves, bpy.data.materials, bpy.data.armatures):
         for block in list(datablocks):
             if block.users == 0:

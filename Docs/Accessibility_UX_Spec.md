@@ -34,7 +34,7 @@ Accessibility is part of the core game experience, not a late polish pass. The f
 - Important mission information must also be represented visually; do not require audio to understand objectives.
 - Avoid sudden extreme loudness changes between ambience, dialogue and effects.
 
-## First-slice acceptance checks
+## Screen shake source implementation\n\nThe third-person camera now exposes a comfort-limited `AddScreenShake(amplitude, duration)` API and a persistent reduced-shake preference, enabled by default. The `ScreenShakeSettingsUI` component binds a Unity Toggle to that preference. See `Docs/Screen_Shake_Settings.md` for wiring and checks. This does not mean all future effects automatically use the API; each camera impulse source must be deliberately connected and tested.\n\n## First-slice acceptance checks
 
 1. Subtitle text can be read against every tested scene background.
 2. Large and Extra Large subtitle sizes do not clip at supported landscape aspect ratios.

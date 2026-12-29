@@ -86,6 +86,8 @@ func _physics_process(delta: float) -> void:
 	player.move_and_slide()
 	_update_player_animation(direction.length(), speed)
 	_update_interaction_state()
+	if mission_stage == 2 and signal_revealed and player.global_position.distance_to(signal_receiver.global_position) <= 3.2:
+		_complete_first_mission()
 	camera_pivot.rotation.y = yaw
 	camera_pivot.rotation.x = pitch
 
@@ -196,6 +198,15 @@ func _finish_diamond_dialogue() -> void:
 	interaction_prompt.text = "PULSE ABILITY UNLOCKED"
 	interaction_prompt.visible = true
 
+func _complete_first_mission() -> void:
+	if mission_stage >= 3:
+		return
+	mission_stage = 3
+	_save_game()
+	_apply_mission_state()
+	interaction_prompt.text = "CHAPTER 01 COMPLETE  •  SIGNAL SECURED"
+	interaction_prompt.visible = true
+
 func _load_game() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
 		return
@@ -205,7 +216,7 @@ func _load_game() -> void:
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	file.close()
 	if parsed is Dictionary:
-		mission_stage = clampi(int(parsed.get("mission_stage", 0)), 0, 2)
+		mission_stage = clampi(int(parsed.get("mission_stage", 0)), 0, 3)
 		diamond_trust = clampi(int(parsed.get("diamond_trust", 50)), 0, 100)
 		signal_revealed = mission_stage >= 2
 
@@ -237,6 +248,16 @@ func _apply_mission_state() -> void:
 			pulse_button.disabled = false
 		2:
 			mission_objective_label.text = "OBJECTIVE  •  REACH THE SIGNAL SOURCE"
+			pulse_unlocked = true
+			pulse_button.visible = true
+			pulse_button.disabled = true
+			if signal_core != null:
+				var core_material := signal_core.material_override as StandardMaterial3D
+				if core_material != null:
+					core_material.emission = Color(0.08, 0.78, 1.0)
+					core_material.emission_energy_multiplier = 2.8
+		3:
+			mission_objective_label.text = "CHAPTER 01 COMPLETE  •  THE SIGNAL IS SECURED"
 			pulse_unlocked = true
 			pulse_button.visible = true
 			pulse_button.disabled = true

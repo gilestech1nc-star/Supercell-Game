@@ -1,7 +1,7 @@
 extends Control
 
 const MENU_SCENE := "res://Game/scenes/main_menu.tscn"
-const STUDIO_LOGO_PATH := "res://Assets/Art/Branding/GilesTechStudios_Logo.svg"
+const STUDIO_LOGO_PATH := "res://Assets/Art/Branding/GilesTechStudios_AppIcon.svg"
 var _finished := false
 
 func _ready() -> void:
@@ -22,10 +22,10 @@ func _build_intro() -> void:
 	logo.texture = load(STUDIO_LOGO_PATH) as Texture2D
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.anchor_left = 0.17
-	logo.anchor_right = 0.83
+	logo.anchor_left = 0.31
+	logo.anchor_right = 0.69
 	logo.anchor_top = 0.12
-	logo.anchor_bottom = 0.76
+	logo.anchor_bottom = 0.68
 	logo.modulate.a = 0.0
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(logo)
@@ -39,9 +39,9 @@ func _build_intro() -> void:
 	studio_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	studio_name.anchor_left = 0.08
 	studio_name.anchor_right = 0.92
-	studio_name.anchor_top = 0.73
+	studio_name.anchor_top = 0.70
 	studio_name.anchor_bottom = 0.84
-	studio_name.add_theme_font_size_override("font_size", 30)
+	studio_name.add_theme_font_size_override("font_size", 32)
 	studio_name.add_theme_color_override("font_color", Color("#F4F6F8"))
 	studio_name.add_theme_constant_override("outline_size", 2)
 	studio_name.add_theme_color_override("font_outline_color", Color("#0B0D12"))

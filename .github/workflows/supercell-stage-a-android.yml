@@ -1,3 +1,4 @@
+# Final Stage A validation: fail fast on Godot editor/runtime script errors.
 name: SUPERCELL Stage A Android Verification
 
 on:

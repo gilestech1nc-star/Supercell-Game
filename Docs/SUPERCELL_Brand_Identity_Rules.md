@@ -2,9 +2,9 @@
 
 ## Brand architecture
 
-SUPERCELL is the game title. Giles Tech is the game studio / publisher identity.
+SUPERCELL is the game title. GILES TECH STUDIOS is the separate studio / organization identity behind the game. The game subtitle is CALDER • 2038 and the game tagline is “One discovery will connect two families.”
 
-- **Studio identification:** show the approved blue Giles Tech studio mark first in the studio bumper. Keep its proportions and colours unchanged.
+- **Studio identification:** show the GT broadcast-tower studio mark first in the studio bumper. Keep its proportions and red accent unchanged.
 - **Game identification:** show the SUPERCELL crest and wordmark after the studio bumper.
 - **Launcher icon:** use the standalone SUPERCELL crest. Do not put the Giles Tech studio logo, studio tagline, or a long wordmark inside the icon.
 
@@ -38,7 +38,7 @@ The studio bumper and game title reveal are separate moments. Do not combine the
 
 ## Motion direction
 
-The Giles Tech bumper should be short, calm and deliberate: the blue studio mark resolves cleanly, holds briefly, then fades or cuts to the game reveal. No noisy particle explosion or generic AI voiceover.
+The GILES TECH STUDIOS bumper should be short, calm and deliberate: the GT broadcast-tower mark resolves cleanly with the visible native-text wordmark “GILES TECH STUDIOS” beneath it, holds briefly, then fades to the SUPERCELL menu. No noisy particle explosion or generic AI voiceover.
 
 The SUPERCELL reveal should use the crest as the visual anchor. A restrained signal sweep or a single controlled light pass is enough. The title should appear with clean timing and remain readable. Include a skip option and a reduced-motion path.
 

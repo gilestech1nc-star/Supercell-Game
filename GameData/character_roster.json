@@ -1,0 +1,16 @@
+{
+  "game": "SUPERCELL",
+  "world": "Calder",
+  "year": 2038,
+  "characters": [
+    {"id":"emerson","name":"Emerson","role":"playable_protagonist","model":"res://Assets/ThirdParty/Characters/GameReady/Emerson.fbx"},
+    {"id":"diamond","name":"Diamond","role":"story_companion","model":"res://Assets/ThirdParty/Characters/GameReady/Diamond.fbx"},
+    {"id":"lawrencia","name":"Lawrencia","role":"main_roster","model":"res://Assets/ThirdParty/Characters/GameReady/Lawrencia.fbx"},
+    {"id":"mary_ann","name":"Mary-Ann","role":"main_roster","model":"res://Assets/ThirdParty/Characters/GameReady/Mary-Ann.fbx"},
+    {"id":"tony","name":"Tony","role":"main_roster","model":"res://Assets/ThirdParty/Characters/GameReady/Tony.fbx"},
+    {"id":"patrick","name":"Patrick","role":"main_roster","model":"res://Assets/ThirdParty/Characters/GameReady/Patrick.fbx"},
+    {"id":"patrice","name":"Patrice","role":"main_roster","model":"res://Assets/ThirdParty/Characters/GameReady/Patrice.fbx"},
+    {"id":"hubert","name":"Hubert","role":"main_roster","model":"res://Assets/ThirdParty/Characters/GameReady/Hubert.fbx"},
+    {"id":"harrison","name":"Harrison","role":"main_roster","model":"res://Assets/ThirdParty/Characters/GameReady/Harrison.fbx"}
+  ]
+}

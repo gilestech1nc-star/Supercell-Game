@@ -7,7 +7,7 @@ concurrency:
   group: godot-visual-review-${{ github.ref }}
   cancel-in-progress: true
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
   godot-review:
@@ -139,6 +139,49 @@ jobs:
           Path("Review/evidence/texture-reduction-report.json").write_text(json.dumps(report,indent=2))
           print(json.dumps({k:v for k,v in report.items() if k!="textures"},indent=2))
           PY
+      - name: Freeze optimized selected assets into Gate 2 branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/frozen/Quaternius/Characters/Men /tmp/frozen/Quaternius/Characters/Women /tmp/frozen/Quaternius/Downtown /tmp/frozen/Quaternius/Nature /tmp/frozen/Kenney/Cars
+          cp -a Review/assets/characters/men/. /tmp/frozen/Quaternius/Characters/Men/
+          cp -a Review/assets/characters/women/. /tmp/frozen/Quaternius/Characters/Women/
+          cp -a Review/assets/downtown/. /tmp/frozen/Quaternius/Downtown/
+          cp -a Review/assets/nature/. /tmp/frozen/Quaternius/Nature/
+          cp -a Review/assets/cars/. /tmp/frozen/Kenney/Cars/
+          find /tmp/intake -type f \( -iname 'license*' -o -iname 'licence*' -o -iname 'readme*' -o -iname '*attribution*' \) -print0 | while IFS= read -r -d '' file; do
+            rel="${file#/tmp/intake/}"
+            mkdir -p "/tmp/frozen/Source-Notices/$(dirname "$rel")"
+            cp "$file" "/tmp/frozen/Source-Notices/$rel"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          root=Path('/tmp/frozen')
+          rows=[]
+          for p in sorted(root.rglob('*')):
+            if p.is_file(): rows.append({'path':str(p.relative_to(root)),'bytes':p.stat().st_size})
+          (root/'ASSET-MANIFEST.json').write_text(json.dumps({'game':'SUPERCELL','milestone':'Gate 2 playable vertical slice','policy':'Selected optimized assets only; source notices copied when present. Verify each included license notice before public release.','files':rows,'total_bytes':sum(x['bytes'] for x in rows)},indent=2))
+          (root/'README.md').write_text('# SUPERCELL selected third-party assets\n\nFrozen optimized assets for the Gate 2 playable vertical slice. Source notices and attribution files found in the intake packages are preserved under Source-Notices/. Review the original source-pack terms before redistribution or release; this manifest is an inventory, not a substitute for the license text.\n')
+          print('Frozen files:',len(rows),'bytes:',sum(x['bytes'] for x in rows))
+          PY
+          git fetch origin godot-main-game
+          if git ls-remote --exit-code --heads origin gate2-playable >/dev/null 2>&1; then
+            git switch -C gate2-playable origin/gate2-playable
+          else
+            git switch -C gate2-playable origin/godot-main-game
+          fi
+          mkdir -p Assets/ThirdParty
+          rm -rf Assets/ThirdParty/SUPERCELL_Selected
+          cp -a /tmp/frozen Assets/ThirdParty/SUPERCELL_Selected
+          git add Assets/ThirdParty/SUPERCELL_Selected
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Freeze optimized selected assets for Gate 2 playable slice'
+            git push origin HEAD:gate2-playable
+          fi
+          echo 'Asset freeze branch updated: gate2-playable'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Import assets and reject GDScript parse errors
         shell: bash
         run: |

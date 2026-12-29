@@ -20,6 +20,14 @@ var hud: CanvasLayer
 var character_visual: Node3D
 
 const CHARACTER_CATALOG = preload("res://Game/scripts/character_catalog.gd")
+const CALDER_PROPS: Dictionary = {
+	"kiosk": preload("res://Assets/ThirdParty/Environment/StreetProps/Calder_Kiosk_07.fbx"),
+	"bench": preload("res://Assets/ThirdParty/Environment/StreetProps/Calder_Transit_Bench.fbx"),
+	"streetlight": preload("res://Assets/ThirdParty/Environment/StreetProps/Calder_Streetlight.fbx"),
+	"planter": preload("res://Assets/ThirdParty/Environment/StreetProps/Calder_Planter.fbx"),
+	"water_tank": preload("res://Assets/ThirdParty/Environment/StreetProps/Calder_Water_Tank.fbx"),
+	"rooftop_ac": preload("res://Assets/ThirdParty/Environment/StreetProps/Calder_Rooftop_AC.fbx")
+}
 var diamond_character: Node3D
 var diamond_in_range := false
 var dialogue_active := false
@@ -231,6 +239,28 @@ func _build_city() -> void:
 		_add_building(Vector3(13.0, h * 0.5, z + 3.0), Vector3(7.0, h + 2.0, 6.0), palette[(i + 2) % palette.size()], i + 1)
 	_add_box("Calder_Plaza", Vector3(0, 0.02, -18), Vector3(9, 0.12, 8), Color(0.25,0.29,0.30), true)
 	_add_box("Plaza_Sign", Vector3(-3.8, 2.0, -18), Vector3(0.16, 3.8, 0.16), Color(0.1,0.75,0.86), false)
+	_place_calder_props()
+
+func _place_calder_props() -> void:
+	_place_prop("kiosk", Vector3(-4.5, 0.0, -17.0), 90.0)
+	_place_prop("bench", Vector3(4.1, 0.0, -17.5), 180.0)
+	_place_prop("planter", Vector3(-3.0, 0.0, -12.0), 0.0)
+	_place_prop("planter", Vector3(3.0, 0.0, -12.0), 0.0)
+	_place_prop("streetlight", Vector3(-7.2, 0.0, -8.0), 0.0)
+	_place_prop("streetlight", Vector3(7.2, 0.0, -8.0), 180.0)
+	_place_prop("water_tank", Vector3(-13.0, 10.0, -27.0), 0.0)
+	_place_prop("rooftop_ac", Vector3(13.0, 11.0, -24.0), 25.0)
+
+func _place_prop(prop_id: String, world_position: Vector3, yaw_degrees: float) -> void:
+	var prop_scene := CALDER_PROPS.get(prop_id) as PackedScene
+	if prop_scene == null:
+		push_warning("Calder prop is not registered: " + prop_id)
+		return
+	var prop := prop_scene.instantiate() as Node3D
+	prop.name = "Calder_" + prop_id
+	prop.position = world_position
+	prop.rotation.y = deg_to_rad(yaw_degrees)
+	add_child(prop)
 
 func _add_building(pos: Vector3, dimensions: Vector3, tint: Color, seed: int) -> void:
 	_add_box("Calder_Building", pos, dimensions, tint, true)

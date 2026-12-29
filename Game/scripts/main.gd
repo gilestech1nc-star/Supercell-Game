@@ -1026,7 +1026,12 @@ func _build_pause_overlay() -> void:
 	var subtitles := CheckButton.new()
 	subtitles.text = "DIALOGUE SUBTITLES"
 	subtitles.button_pressed = subtitles_enabled
-	subtitles.toggled.connect(func(v: bool) -> void: subtitles_enabled = v; if dialogue_text != null: dialogue_text.visible = v; _save_settings())
+	subtitles.toggled.connect(func(v: bool) -> void:
+		subtitles_enabled = v
+		if dialogue_text != null:
+			dialogue_text.visible = v
+		_save_settings()
+	)
 	box.add_child(subtitles)
 	var fps := CheckButton.new()
 	fps.text = "FPS COUNTER"

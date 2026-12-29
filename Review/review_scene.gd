@@ -105,7 +105,7 @@ func _recolor(root: Node, skin: Color, outfit: Color, hair: Color) -> void:
                     if source == null: continue
                     var mat := source.duplicate() as StandardMaterial3D
                     if mat == null: continue
-                    var key := mi.mesh.surface_get_name(surface).to_lower() + " " + source.resource_name.to_lower()
+                    var key: String = mi.mesh.surface_get_name(surface).to_lower() + " " + source.resource_name.to_lower()
                     if key.contains("skin"):
                         mat.albedo_color = skin
                         mi.set_surface_override_material(surface, mat)
@@ -131,7 +131,7 @@ func _render_cast_lineup() -> void:
     _floor(Vector2(30, 22), Color(0.54, 0.48, 0.39))
     var names := ["Emerson", "Tony", "Patrick", "Hubert", "Harrison", "Diamond", "Lawrencia", "Mary-Ann", "Patrice", "Antagonist"]
     for i in range(10):
-        var path := MEN_DIR + MEN[i] if i < 5 else WOMEN_DIR + WOMEN[i - 5]
+        var path: String = MEN_DIR + MEN[i] if i < 5 else WOMEN_DIR + WOMEN[i - 5]
         var skin := Color(0.34 + float(i % 4) * 0.075, 0.19 + float(i % 4) * 0.045, 0.12 + float(i % 4) * 0.025)
         var outfit := Color(0.02, 0.55, 0.62) if i % 2 == 0 else Color(0.05, 0.31, 0.38)
         var row := 0.0 if i < 5 else -3.2

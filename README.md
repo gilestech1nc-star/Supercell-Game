@@ -1,6 +1,10 @@
 # SUPERCELL
 ### A Giles Tech action-adventure project
 
+> **OFFICIAL ENGINE DECISION — 29 December 2026**
+> SUPERCELL development is officially on **Godot 4.5.1**, branch `godot-main-game`. The Unity project remains preserved on `main` as legacy work and must not be deleted or overwritten without the owner's explicit permission. No engine change is permitted without explicit owner approval. See [`Docs/ENGINE_DECISION.md`](Docs/ENGINE_DECISION.md).
+
+
 > Working title. Before public commercial release, the name and branding must undergo trademark clearance because a major existing game publisher uses the name Supercell.
 
 SUPERCELL is an Android-first, single-player cinematic action-adventure set in the fictional near-future city of Calder (2038).
@@ -13,13 +17,14 @@ SUPERCELL is an Android-first, single-player cinematic action-adventure set in t
 - ECHO is a fictional in-world archive AI companion with authored offline dialogue.
 - The fictional Supercell phenomenon is separate from real sickle cell disease. Real sickle cell disease does not grant supernatural abilities and is not cured by fictional powers.
 
-## Technical direction
-- Engine: Unity 6.7 LTS, revision 6000.6.12f1.
-- Render pipeline: Universal Render Pipeline (URP).
+## Technical direction — official Godot project
+- Official engine: Godot 4.5.1.
+- Official development branch: `godot-main-game`.
 - Platform: Android, landscape orientation, offline-first.
-- Performance target: 30 FPS baseline on supported mid-range devices; 60 FPS only on devices validated by profiling.
-- See `Docs/Engine_Version_Decision.md` for the editor/module baseline.
-- See `Docs/Free_Open_Source_Pipeline.md` for the zero-purchase asset strategy and licensing rules.
+- Android CI: `.github/workflows/supercell-android.yml` (Godot 4.5.1, Java 17, Android SDK 35, ARM64 development APK).
+- Build, export-template and device-validation instructions: `Docs/ENGINE_DECISION.md` and `Docs/ANDROID_BUILD_GUIDE.md`.
+- Unity work is retained on the separate `main` branch as legacy material; it is not the active build source and must not be deleted or overwritten without explicit owner permission.
+- See `Docs/Free_Open_Source_Pipeline.md` for asset sourcing and licensing principles.
 
 ## Implemented source foundations
 - Mobile movement, camera look, jump, sprint, interact and ability input bridge with single-pointer ownership for joystick and action controls.

@@ -36,6 +36,8 @@ var diamond_in_range := false
 var dialogue_active := false
 var dialogue_followup := false
 var diamond_trust := 50
+var mission_stage := 0
+const SAVE_PATH := "user://supercell_save.json"
 var mission_objective_label: Label
 var interaction_prompt: Label
 var dialogue_panel: PanelContainer
@@ -49,11 +51,13 @@ var signal_receiver: Node3D
 var signal_core: MeshInstance3D
 
 func _ready() -> void:
+	_load_game()
 	_build_city()
 	_build_signal_receiver()
 	_build_player()
 	_build_diamond()
 	_build_hud()
+	_apply_mission_state()
 
 func _physics_process(delta: float) -> void:
 	if not player:
@@ -186,11 +190,61 @@ func _on_dialogue_choice(choice_index: int) -> void:
 func _finish_diamond_dialogue() -> void:
 	dialogue_active = false
 	dialogue_panel.visible = false
-	pulse_unlocked = true
-	pulse_button.visible = true
-	mission_objective_label.text = "OBJECTIVE  •  USE PULSE TO TRACE THE SIGNAL"
+	mission_stage = maxi(mission_stage, 1)
+	_save_game()
+	_apply_mission_state()
 	interaction_prompt.text = "PULSE ABILITY UNLOCKED"
 	interaction_prompt.visible = true
+
+func _load_game() -> void:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return
+	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if file == null:
+		return
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if parsed is Dictionary:
+		mission_stage = clampi(int(parsed.get("mission_stage", 0)), 0, 2)
+		diamond_trust = clampi(int(parsed.get("diamond_trust", 50)), 0, 100)
+		signal_revealed = mission_stage >= 2
+
+func _save_game() -> void:
+	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if file == null:
+		push_warning("SUPERCELL could not open its local save file.")
+		return
+	var save_data := {
+		"version": 1,
+		"mission_stage": mission_stage,
+		"diamond_trust": diamond_trust
+	}
+	file.store_string(JSON.stringify(save_data))
+	file.close()
+
+func _apply_mission_state() -> void:
+	if mission_objective_label == null:
+		return
+	match mission_stage:
+		0:
+			mission_objective_label.text = "OBJECTIVE  •  FIND DIAMOND"
+			pulse_unlocked = false
+			pulse_button.visible = false
+		1:
+			mission_objective_label.text = "OBJECTIVE  •  USE PULSE TO TRACE THE SIGNAL"
+			pulse_unlocked = true
+			pulse_button.visible = true
+			pulse_button.disabled = false
+		2:
+			mission_objective_label.text = "OBJECTIVE  •  REACH THE SIGNAL SOURCE"
+			pulse_unlocked = true
+			pulse_button.visible = true
+			pulse_button.disabled = true
+			if signal_core != null:
+				var core_material := signal_core.material_override as StandardMaterial3D
+				if core_material != null:
+					core_material.emission = Color(0.08, 0.78, 1.0)
+					core_material.emission_energy_multiplier = 2.8
 
 func _build_signal_receiver() -> void:
 	signal_receiver = Node3D.new()
@@ -244,6 +298,8 @@ func _on_pulse_pressed() -> void:
 		interaction_prompt.text = "MOVE CLOSER TO THE SIGNAL"
 		return
 	signal_revealed = true
+	mission_stage = maxi(mission_stage, 2)
+	_save_game()
 	var core_material := signal_core.material_override as StandardMaterial3D
 	if core_material != null:
 		core_material.emission = Color(0.08, 0.78, 1.0)
@@ -255,7 +311,7 @@ func _on_pulse_pressed() -> void:
 	pulse_light.light_energy = 1.8
 	pulse_light.omni_range = 8.0
 	signal_receiver.add_child(pulse_light)
-	mission_objective_label.text = "OBJECTIVE  •  REACH THE SIGNAL SOURCE"
+	_apply_mission_state()
 	interaction_prompt.text = "SIGNAL TRACE REVEALED"
 	pulse_button.disabled = true
 

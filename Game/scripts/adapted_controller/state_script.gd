@@ -3,8 +3,6 @@ class_name State
 
 signal transitioned
 
-var state_name: String = "State"
-
 func enter(_char_reference: CharacterBody3D) -> void:
 	pass
 

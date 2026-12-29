@@ -39,7 +39,7 @@ func _run_smoke_test() -> void:
 	if game.get("interact_button") == null or game.get("dodge_button") == null or game.get("settings_panel") == null:
 		_fail("Stage 1B contextual interaction, reserved dodge control or settings panel is missing.")
 		return
-	if ProjectSettings.get_setting("display/window/stretch/aspect") != "expand" or int(ProjectSettings.get_setting("display/window/handheld/orientation")) != 2:
+	if ProjectSettings.get_setting("display/window/stretch/aspect") != "expand" or int(ProjectSettings.get_setting("display/window/handheld/orientation")) != 0:
 		_fail("Stage 1B fullscreen landscape expand configuration is missing.")
 		return
 	if game.get("objective_distance_label") == null or game.get("objective_arrow") == null or game.get("compass_label") == null:

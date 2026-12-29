@@ -3,7 +3,7 @@ extends Control
 const GAME_SCENE := "res://Game/scenes/main.tscn"
 const SAVE_PATH := "user://supercell_save.json"
 const CREDITS_SCENE := "res://Game/scenes/credits.tscn"
-const STUDIO_ICON_PATH := "res://Assets/Art/Branding/GilesTechStudios_AppIcon.svg"
+const STUDIO_ICON_PATH := "res://Assets/Art/Branding/GilesTechStudios_Logo.svg"
 var continue_button: Button
 var settings_panel: PanelContainer
 
@@ -110,12 +110,24 @@ func _build_menu() -> void:
 	footer.texture = load(STUDIO_ICON_PATH) as Texture2D
 	footer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	footer.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	footer.anchor_left = 0.35
-	footer.anchor_right = 0.65
-	footer.anchor_top = 0.90
-	footer.anchor_bottom = 0.99
+	footer.anchor_left = 0.37
+	footer.anchor_right = 0.63
+	footer.anchor_top = 0.87
+	footer.anchor_bottom = 0.98
 	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(footer)
+	var footer_wordmark := Label.new()
+	footer_wordmark.name = "StudioFooterWordmark"
+	footer_wordmark.text = "GILES TECH STUDIOS"
+	footer_wordmark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	footer_wordmark.anchor_left = 0.22
+	footer_wordmark.anchor_right = 0.78
+	footer_wordmark.anchor_top = 0.965
+	footer_wordmark.anchor_bottom = 1.0
+	footer_wordmark.add_theme_font_size_override("font_size", 12)
+	footer_wordmark.add_theme_color_override("font_color", Color("#DDE2E8"))
+	footer_wordmark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(footer_wordmark)
 
 func _make_button(caption: String) -> Button:
 	var button := Button.new()

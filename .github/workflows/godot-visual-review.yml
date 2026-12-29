@@ -106,11 +106,40 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
+          sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri python3-pil
           wget -q https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -O /tmp/godot.zip
           unzip -q /tmp/godot.zip -d /tmp/godot
           chmod +x /tmp/godot/Godot_v4.5.1-stable_linux.x86_64
           echo "/tmp/godot" >> "$GITHUB_PATH"
+      - name: Reduce staged texture sizes for mobile review
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import json
+          root=Path("Review/assets")
+          rows=[]
+          before=after=0
+          for path in sorted(root.rglob("*.png")):
+              old=path.stat().st_size
+              limit=512 if "nature" in path.parts else 1024
+              with Image.open(path) as im:
+                  width,height=im.size
+                  if max(width,height) <= limit:
+                      continue
+                  im.thumbnail((limit,limit), Image.Resampling.LANCZOS)
+                  im.save(path, format="PNG", optimize=True)
+                  new=path.stat().st_size
+                  rows.append({"path":str(path),"original_bytes":old,"optimized_bytes":new,"original_dimensions":[width,height],"optimized_dimensions":list(im.size),"max_dimension":limit})
+                  before += old
+                  after += new
+          report={"resized_texture_count":len(rows),"original_resized_bytes":before,"optimized_resized_bytes":after,"saved_bytes":before-after,"textures":rows}
+          Path("Review/evidence").mkdir(parents=True,exist_ok=True)
+          Path("Review/evidence/texture-reduction-report.json").write_text(json.dumps(report,indent=2))
+          print(json.dumps({k:v for k,v in report.items() if k!="textures"},indent=2))
+          PY
       - name: Import assets
         run: xvfb-run -a Godot_v4.5.1-stable_linux.x86_64 --editor --path . --import --rendering-method gl_compatibility --quit
       - name: Render review screenshots

@@ -30,47 +30,57 @@ jobs:
           run-id: 52576457013
           path: /tmp/intake/characters
       - name: Extract nested character intake archives
+        shell: bash
         run: |
           set -euo pipefail
           mkdir -p /tmp/intake/characters/men /tmp/intake/characters/women
           unzip -o /tmp/intake/characters/quaternius-men-character-intake/men-quaternius-character-intake.zip -d /tmp/intake/characters/men
           unzip -o /tmp/intake/characters/quaternius-women-character-intake/women-quaternius-character-intake.zip -d /tmp/intake/characters/women
-
       - name: Download Downtown, Nature and Kenney artifacts
         shell: bash
         run: |
+          set -euo pipefail
           mkdir -p /tmp/intake/downtown /tmp/intake/nature /tmp/intake/cars
           gh run download 52590143779 -R "${GITHUB_REPOSITORY}" -n downtown-city-standard-selected -D /tmp/intake/downtown
           gh run download 52590143779 -R "${GITHUB_REPOSITORY}" -n quaternius-stylized-nature-intake-proof -D /tmp/intake/nature
           gh run download 52594677172 -R "${GITHUB_REPOSITORY}" -n kenney-car-kit-selected-mirror -D /tmp/intake/cars
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Debug downloaded artifact paths
+          for archive in /tmp/intake/downtown/*.zip /tmp/intake/nature/*.zip /tmp/intake/cars/*.zip; do
+            test -f "$archive"
+            target="${archive%.zip}-unpacked"
+            mkdir -p "$target"
+            unzip -o "$archive" -d "$target"
+          done
+      - name: Debug all extracted intake paths
         shell: bash
         run: |
-          echo "=== Intake file paths (first 100) ==="
-          find /tmp/intake -maxdepth 7 -type f | sort | head -100
-          echo "=== Downtown model candidates ==="
-          find /tmp/intake/downtown -type f \\( -iname 'Building_Small_1.gltf' -o -iname 'Street_2Lane.gltf' \\) -print
-          echo "=== Nature model candidates ==="
-          find /tmp/intake/nature -type f -iname '*.gltf' | head -30
-          echo "=== Vehicle candidates ==="
-          find /tmp/intake/cars -type f -iname '*.glb' | head -30
+          set -euo pipefail
+          echo "=== All intake files ==="
+          find /tmp/intake -maxdepth 9 -type f | sort | head -300
+          echo "=== Character GLTFs ==="
+          find /tmp/intake/characters -type f -iname '*.gltf' -print | sort
+          echo "=== Downtown GLTFs ==="
+          find /tmp/intake/downtown -type f -iname '*.gltf' -print | sort | head -100
+          echo "=== Nature GLTFs ==="
+          find /tmp/intake/nature -type f -iname '*.gltf' -print | sort | head -100
+          echo "=== Car GLBs ==="
+          find /tmp/intake/cars -type f -iname '*.glb' -print | sort
       - name: Stage selected source assets
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p Review/assets/characters/men Review/assets/characters/women Review/assets/downtown Review/assets/nature Review/assets/cars
-          find /tmp/intake/characters/men -type f -iname '*.gltf' -exec cp {} Review/assets/characters/men/ \\;
-          find /tmp/intake/characters/women -type f -iname '*.gltf' -exec cp {} Review/assets/characters/women/ \\;
-          test "$(find Review/assets/characters/men -type f -iname '*.gltf' | wc -l)" -ge 5
-          test "$(find Review/assets/characters/women -type f -iname '*.gltf' | wc -l)" -ge 5
-          # Locate the exact Downtown export directory from the artifact rather than assuming its wrapper path.
+          for n in Beach Casual_2 Casual_Hoodie Suit Worker; do
+            MODEL="$(find /tmp/intake/characters/men -type f -iname "$n.gltf" -print -quit)"
+            test -n "$MODEL"; cp "$MODEL" "Review/assets/characters/men/$n.gltf"
+          done
+          for n in Casual Formal Punk Suit Worker; do
+            MODEL="$(find /tmp/intake/characters/women -type f -iname "$n.gltf" -print -quit)"
+            test -n "$MODEL"; cp "$MODEL" "Review/assets/characters/women/$n.gltf"
+          done
           BUILDING="$(find /tmp/intake/downtown -type f -iname 'Building_Small_1.gltf' -print -quit)"
           STREET="$(find /tmp/intake/downtown -type f -iname 'Street_2Lane.gltf' -print -quit)"
-          test -n "$BUILDING" && test -n "$STREET"
+          test -n "$BUILDING"; test -n "$STREET"
           cp -a "$(dirname "$BUILDING")/." Review/assets/downtown/
-          # Copy selected nature GLTFs and their sibling dependency files from their actual source directory.
           for n in CommonTree_1 CommonTree_3 Pine_5 Bush_Common Bush_Common_Flowers Plant_1 Plant_7_Big Fern_1 Grass_Common_Short Grass_Wispy_Short; do
             MODEL="$(find /tmp/intake/nature -type f -iname "$n.gltf" -print -quit)"
             test -n "$MODEL"
@@ -89,14 +99,14 @@ jobs:
           done
           for n in sedan suv taxi; do
             MODEL="$(find /tmp/intake/cars -type f -iname "$n.glb" -print -quit)"
-            test -n "$MODEL"
-            cp "$MODEL" Review/assets/cars/
+            test -n "$MODEL"; cp "$MODEL" Review/assets/cars/
           done
-          echo "Staged asset counts:"
+          echo "=== Staged files ==="
           find Review/assets -type f | sort
       - name: Install Godot 4.5.1 and headless display
         shell: bash
         run: |
+          set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
           wget -q https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -O /tmp/godot.zip
@@ -111,15 +121,14 @@ jobs:
         shell: bash
         run: |
           python3 - <<'PY'
-          import os, json
-          root='Review/assets'
-          rows=[]
+          import os,json
+          root='Review/assets'; rows=[]
           for base,_,files in os.walk(root):
             for f in files:
-              p=os.path.join(base,f)
-              rows.append({'path':p,'bytes':os.path.getsize(p)})
+              p=os.path.join(base,f); rows.append({'path':p,'bytes':os.path.getsize(p)})
           os.makedirs('Review/evidence',exist_ok=True)
-          with open('Review/evidence/import_inventory.json','w') as h: json.dump({'files':rows,'total_source_bytes':sum(x['bytes'] for x in rows)},h,indent=2)
+          with open('Review/evidence/import_inventory.json','w') as h:
+            json.dump({'files':rows,'total_source_bytes':sum(x['bytes'] for x in rows)},h,indent=2)
           print('files',len(rows),'bytes',sum(x['bytes'] for x in rows))
           PY
       - uses: actions/upload-artifact@v4

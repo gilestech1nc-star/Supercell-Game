@@ -82,6 +82,12 @@ var button_opacity := 0.86
 var brightness_value := 1.0
 var graphics_quality := 1
 var fps_counter_enabled := false
+var button_size_scale := 1.0
+var master_volume := 1.0
+var music_volume := 0.8
+var sfx_volume := 1.0
+var vibration_enabled := true
+var subtitles_enabled := true
 const SETTINGS_PATH := "user://supercell_settings.json"
 
 func _ready() -> void:
@@ -319,6 +325,7 @@ func _interact_with_diamond() -> void:
 	if not diamond_in_range or dialogue_active:
 		return
 	dialogue_active = true
+	if vibration_enabled: Input.vibrate_handheld(18)
 	dialogue_followup = false
 	dialogue_panel.visible = true
 	dialogue_text.text = "DIAMOND\nEmerson, I found something about our families. Both names appear in an old research record."
@@ -339,6 +346,7 @@ func _on_dialogue_choice(choice_index: int) -> void:
 		2:
 			diamond_trust = mini(100, diamond_trust + 3)
 			dialogue_text.text = "DIAMOND\nThe signal appeared on the same night I found the record. I think the two are connected."
+	dialogue_text.visible = subtitles_enabled
 	dialogue_followup = true
 	for button in dialogue_choice_buttons:
 		button.visible = false
@@ -831,7 +839,7 @@ func _build_hud() -> void:
 	jump_button.anchor_right = 0.99
 	jump_button.anchor_top = 0.76
 	jump_button.anchor_bottom = 0.96
-	jump_button.button_down.connect(func() -> void: jump_requested = true)
+	jump_button.button_down.connect(_on_jump_pressed)
 	safe_root.add_child(jump_button)
 	interact_button = _make_hud_button("INTERACT")
 	interact_button.name = "InteractButton"
@@ -971,6 +979,7 @@ func _build_pause_overlay() -> void:
 	var settings := _make_button("SETTINGS")
 	settings.pressed.connect(_show_settings_panel)
 	layout.add_child(settings)
+
 	settings_panel = PanelContainer.new()
 	settings_panel.name = "SettingsPanel"
 	settings_panel.anchor_left = 0.20
@@ -992,17 +1001,33 @@ func _build_pause_overlay() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 22)
 	box.add_child(title)
+
 	var graphics := OptionButton.new()
 	graphics.add_item("LOW", 0)
 	graphics.add_item("MEDIUM", 1)
 	graphics.add_item("HIGH", 2)
+	graphics.add_item("AUTO", 3)
 	graphics.select(graphics_quality)
 	graphics.item_selected.connect(func(i: int) -> void: graphics_quality = i; _apply_settings(); _save_settings())
 	box.add_child(graphics)
 	_add_settings_slider(box, "BRIGHTNESS", 0.7, 1.3, 0.05, brightness_value, func(v: float) -> void: brightness_value = v; _apply_brightness(); _save_settings())
 	_add_settings_slider(box, "CAMERA SENSITIVITY", 0.002, 0.010, 0.0005, camera_sensitivity, func(v: float) -> void: camera_sensitivity = v; _save_settings())
 	_add_settings_slider(box, "JOYSTICK SIZE", 0.75, 1.35, 0.05, joystick_size_scale, func(v: float) -> void: joystick_size_scale = v; _update_touch_settings(); _save_settings())
+	_add_settings_slider(box, "BUTTON SIZE", 0.80, 1.25, 0.05, button_size_scale, func(v: float) -> void: button_size_scale = v; _update_touch_settings(); _save_settings())
 	_add_settings_slider(box, "BUTTON OPACITY", 0.4, 1.0, 0.05, button_opacity, func(v: float) -> void: button_opacity = v; _update_touch_settings(); _save_settings())
+	_add_settings_slider(box, "MASTER VOLUME", 0.0, 1.0, 0.05, master_volume, func(v: float) -> void: master_volume = v; _apply_audio_settings(); _save_settings())
+	_add_settings_slider(box, "MUSIC VOLUME", 0.0, 1.0, 0.05, music_volume, func(v: float) -> void: music_volume = v; _apply_audio_settings(); _save_settings())
+	_add_settings_slider(box, "SFX VOLUME", 0.0, 1.0, 0.05, sfx_volume, func(v: float) -> void: sfx_volume = v; _apply_audio_settings(); _save_settings())
+	var vibration := CheckButton.new()
+	vibration.text = "VIBRATION"
+	vibration.button_pressed = vibration_enabled
+	vibration.toggled.connect(func(v: bool) -> void: vibration_enabled = v; _save_settings())
+	box.add_child(vibration)
+	var subtitles := CheckButton.new()
+	subtitles.text = "DIALOGUE SUBTITLES"
+	subtitles.button_pressed = subtitles_enabled
+	subtitles.toggled.connect(func(v: bool) -> void: subtitles_enabled = v; if dialogue_text != null: dialogue_text.visible = v; _save_settings())
+	box.add_child(subtitles)
 	var fps := CheckButton.new()
 	fps.text = "FPS COUNTER"
 	fps.button_pressed = fps_counter_enabled
@@ -1011,6 +1036,7 @@ func _build_pause_overlay() -> void:
 	var back := _make_button("BACK")
 	back.pressed.connect(func() -> void: settings_panel.visible = false)
 	box.add_child(back)
+
 	fps_label = Label.new()
 	fps_label.name = "FPSCounter"
 	fps_label.anchor_left = 0.42
@@ -1043,15 +1069,34 @@ func _load_settings() -> void:
 	if data is Dictionary:
 		camera_sensitivity = clampf(float(data.get("sensitivity", camera_sensitivity)), 0.002, 0.010)
 		joystick_size_scale = clampf(float(data.get("joystick_size", joystick_size_scale)), 0.75, 1.35)
+		button_size_scale = clampf(float(data.get("button_size", button_size_scale)), 0.80, 1.25)
 		button_opacity = clampf(float(data.get("button_opacity", button_opacity)), 0.4, 1.0)
 		brightness_value = clampf(float(data.get("brightness", brightness_value)), 0.7, 1.3)
-		graphics_quality = clampi(int(data.get("graphics", graphics_quality)), 0, 2)
+		graphics_quality = clampi(int(data.get("graphics", graphics_quality)), 0, 3)
+		master_volume = clampf(float(data.get("master_volume", master_volume)), 0.0, 1.0)
+		music_volume = clampf(float(data.get("music_volume", music_volume)), 0.0, 1.0)
+		sfx_volume = clampf(float(data.get("sfx_volume", sfx_volume)), 0.0, 1.0)
+		vibration_enabled = bool(data.get("vibration", vibration_enabled))
+		subtitles_enabled = bool(data.get("subtitles", subtitles_enabled))
 		fps_counter_enabled = bool(data.get("fps", false))
 
 func _save_settings() -> void:
 	var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if file == null: return
-	file.store_string(JSON.stringify({"sensitivity":camera_sensitivity,"joystick_size":joystick_size_scale,"button_opacity":button_opacity,"brightness":brightness_value,"graphics":graphics_quality,"fps":fps_counter_enabled}))
+	file.store_string(JSON.stringify({
+		"sensitivity": camera_sensitivity,
+		"joystick_size": joystick_size_scale,
+		"button_size": button_size_scale,
+		"button_opacity": button_opacity,
+		"brightness": brightness_value,
+		"graphics": graphics_quality,
+		"master_volume": master_volume,
+		"music_volume": music_volume,
+		"sfx_volume": sfx_volume,
+		"vibration": vibration_enabled,
+		"subtitles": subtitles_enabled,
+		"fps": fps_counter_enabled
+	}))
 	file.close()
 
 func _apply_brightness() -> void:
@@ -1063,8 +1108,31 @@ func _apply_settings() -> void:
 	_apply_brightness()
 	var viewport := get_viewport()
 	if viewport != null:
-		viewport.scaling_3d_scale = [0.72, 0.85, 1.0][graphics_quality]
+		var scale_3d := 0.85
+		match graphics_quality:
+			0: scale_3d = 0.72
+			1: scale_3d = 0.85
+			2: scale_3d = 1.0
+			3: scale_3d = 0.72 if OS.get_name() == "Android" and OS.get_processor_count() <= 6 else 0.85
+		viewport.scaling_3d_scale = scale_3d
+	_apply_audio_settings()
 	_update_touch_settings()
+
+func _ensure_audio_bus(bus_name: String) -> int:
+	var index := AudioServer.get_bus_index(bus_name)
+	if index >= 0: return index
+	AudioServer.add_bus()
+	index = AudioServer.bus_count - 1
+	AudioServer.set_bus_name(index, bus_name)
+	return index
+
+func _apply_audio_settings() -> void:
+	var master_index := AudioServer.get_bus_index("Master")
+	if master_index >= 0: AudioServer.set_bus_volume_linear(master_index, master_volume)
+	var music_index := _ensure_audio_bus("Music")
+	var sfx_index := _ensure_audio_bus("SFX")
+	AudioServer.set_bus_volume_linear(music_index, music_volume)
+	AudioServer.set_bus_volume_linear(sfx_index, sfx_volume)
 
 func _update_touch_settings() -> void:
 	joystick_radius = 76.0 * joystick_size_scale
@@ -1073,7 +1141,13 @@ func _update_touch_settings() -> void:
 		joystick_base.modulate.a = button_opacity
 	if joystick_knob != null: joystick_knob.modulate.a = button_opacity
 	for control in [jump_button, interact_button, pulse_button, dodge_button, pause_button, settings_button]:
-		if control != null: control.modulate.a = button_opacity
+		if control != null:
+			control.modulate.a = button_opacity
+			control.scale = Vector2.ONE * button_size_scale
+
+func _on_jump_pressed() -> void:
+	jump_requested = true
+	if vibration_enabled: Input.vibrate_handheld(18)
 
 func _open_settings() -> void:
 	if pause_panel != null: pause_panel.visible = true

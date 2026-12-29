@@ -9,8 +9,9 @@ using UnityEngine.SceneManagement;
 namespace GilesTech.Supercell.EditorTools
 {
     /// <summary>
-    /// Non-interactive production entry point for a licensed Unity cloud worker.
-    /// It imports staged FBX assets, generates scenes, validates them and writes build settings.
+    /// Deterministic Unity Build Automation pre-export pipeline.
+    /// Configure the target's Pre-Export Method as:
+    /// GilesTech.Supercell.EditorTools.SupercellCloudPipeline.PreExport
     /// </summary>
     public static class SupercellCloudPipeline
     {
@@ -18,7 +19,36 @@ namespace GilesTech.Supercell.EditorTools
         private const string CalderPath = "Assets/Scenes/Calder_Vertical_Slice.unity";
         private static bool hadErrors;
 
+        /// <summary>
+        /// Called by Unity Build Automation after script compilation and before player export.
+        /// Do not call EditorApplication.Exit here: Build Automation must continue into export.
+        /// </summary>
+        public static void PreExport()
+        {
+            Debug.Log("[SUPERCELL CLOUD] Pre-export preparation started.");
+            PrepareProject();
+            Debug.Log("[SUPERCELL CLOUD] Pre-export preparation finished successfully. Both required scenes are generated, validated and enabled.");
+        }
+
+        /// <summary>
+        /// Optional standalone batch entry point for diagnostics outside the normal UBA build.
+        /// </summary>
         public static void PrepareAndValidate()
+        {
+            try
+            {
+                PrepareProject();
+                Debug.Log("[SUPERCELL CLOUD] Standalone project preparation completed.");
+                EditorApplication.Exit(0);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                EditorApplication.Exit(1);
+            }
+        }
+
+        private static void PrepareProject()
         {
             hadErrors = false;
             Application.logMessageReceived += CaptureLog;
@@ -42,13 +72,19 @@ namespace GilesTech.Supercell.EditorTools
                 EditorSceneManager.OpenScene(CalderPath, OpenSceneMode.Single);
                 CalderDistrictArtPass.Build();
                 AssetDatabase.SaveAssets();
-                AssetDatabase.Refresh();
+                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
                 EditorSceneManager.OpenScene(MainMenuPath, OpenSceneMode.Single);
                 SupercellMainMenuValidator.Validate();
 
                 EditorSceneManager.OpenScene(CalderPath, OpenSceneMode.Single);
                 CalderSceneValidator.Validate();
+
+                // Confirm the scene assets exist before registering them.
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(MainMenuPath) == null || !File.Exists(MainMenuPath))
+                    throw new FileNotFoundException("MainMenu scene was not generated: " + MainMenuPath);
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(CalderPath) == null || !File.Exists(CalderPath))
+                    throw new FileNotFoundException("Calder scene was not generated: " + CalderPath);
 
                 EditorBuildSettings.scenes = new[]
                 {
@@ -62,13 +98,13 @@ namespace GilesTech.Supercell.EditorTools
                 if (hadErrors)
                     throw new InvalidOperationException("One or more Unity validation steps logged errors. See the Editor log for details.");
 
-                Debug.Log("[SUPERCELL CLOUD] Project preparation and structural validation completed. Main menu and Calder scenes were generated; nine character and six environment prefabs were checked. Play Mode tests and Android build are separate workflow stages.");
-                EditorApplication.Exit(0);
-            }
-            catch (Exception exception)
-            {
-                Debug.LogException(exception);
-                EditorApplication.Exit(1);
+                foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
+                    if (scene.enabled && !File.Exists(scene.path))
+                        throw new FileNotFoundException("An enabled build scene is missing: " + scene.path);
+
+                Debug.Log("[SUPERCELL CLOUD] Build scenes registered: " +
+                    string.Join(", ", Array.ConvertAll(EditorBuildSettings.scenes, scene => scene.path)));
+                Debug.Log("[SUPERCELL CLOUD] Project preparation and structural validation completed. Play Mode tests and Android device validation remain separate checks.");
             }
             finally
             {

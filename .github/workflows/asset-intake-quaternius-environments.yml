@@ -20,12 +20,18 @@ jobs:
           - pack: cars
             drive_id: 1fKlbDry77iY8KlEoxzUxIAZQL_XhzWlA
             official_page: https://quaternius.com/packs/cars.html
+            source_url: ""
+            expected_sha256: ""
           - pack: modular-streets
             drive_id: 1-YvMpLDYBIy-0Ms7ZlFmUpChTbHku8IJ
             official_page: https://quaternius.com/packs/modularstreets.html
+            source_url: ""
+            expected_sha256: ""
           - pack: stylized-nature
-            drive_id: 1IV3bXHzkNvuNWFHPi4KPx-G4ghuxIuT-
-            official_page: https://quaternius.com/packs/ultimatestylizednature.html
+            drive_id: ""
+            official_page: https://quaternius.com/packs/stylizednaturemegakit.html
+            source_url: https://opengameart.org/sites/default/files/stylized_nature_megakitstandard.zip
+            expected_sha256: 298f6732b872e4cf7b30e6e7abf9641c7f6dc6b326df37ac089533ed7e3d58c9
     steps:
       - name: Prepare download and inspection tools
         run: |
@@ -35,19 +41,35 @@ jobs:
           sudo apt-get install -y assimp-utils
           mkdir -p "intake/${{ matrix.pack }}/source" "intake/${{ matrix.pack }}/extracted"
 
-      - name: Download official Quaternius public Drive folder
+      - name: Download source archive or retry official public Drive folder
         env:
           DRIVE_ID: ${{ matrix.drive_id }}
           PACK: ${{ matrix.pack }}
+          SOURCE_URL: ${{ matrix.source_url }}
+          EXPECTED_SHA256: ${{ matrix.expected_sha256 }}
         run: |
           set -euo pipefail
-          gdown --folder "https://drive.google.com/drive/folders/$DRIVE_ID" -O "intake/$PACK/source"
+          if [ -n "$SOURCE_URL" ]; then
+            curl --fail --location --retry 5 --retry-all-errors --retry-delay 10 "$SOURCE_URL" -o "intake/$PACK/source/source.zip"
+            echo "$EXPECTED_SHA256  intake/$PACK/source/source.zip" | sha256sum --check -
+          else
+            ok=0
+            for delay in 0 90 240 480; do
+              if [ "$delay" -gt 0 ]; then echo "Retrying after $delay seconds"; sleep "$delay"; fi
+              if gdown --folder "https://drive.google.com/drive/folders/$DRIVE_ID" -O "intake/$PACK/source"; then
+                if [ "$(find "intake/$PACK/source" -type f | wc -l)" -gt 0 ]; then ok=1; break; fi
+              fi
+              echo "Drive folder unavailable on this attempt."
+            done
+            test "$ok" -eq 1
+          fi
           test "$(find "intake/$PACK/source" -type f | wc -l)" -gt 0
 
       - name: Extract archives and verify CC0 evidence
         env:
           PACK: ${{ matrix.pack }}
           OFFICIAL_PAGE: ${{ matrix.official_page }}
+          SOURCE_URL: ${{ matrix.source_url }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -67,9 +89,10 @@ jobs:
               for p in src.iterdir():
                   if p.is_file(): shutil.copy2(p,dst/p.name)
                   elif p.is_dir(): shutil.copytree(p,dst/p.name,dirs_exist_ok=True)
+          license_names={"license.txt","licence.txt","license","licence","copying","readme.txt","license_standard.txt","licence_standard.txt"}
           licenses=[]
           for p in list(src.rglob("*"))+list(dst.rglob("*")):
-              if p.is_file() and p.name.lower() in {"license.txt","licence.txt","license","licence","copying","readme.txt"}:
+              if p.is_file() and p.name.lower() in license_names:
                   try:
                       txt=p.read_text(errors="ignore")
                       if "CC0" in txt.upper() or "CREATIVE COMMONS ZERO" in txt.upper():
@@ -77,7 +100,10 @@ jobs:
                   except Exception: pass
           if not licenses:
               raise SystemExit("No embedded CC0 licence file found; refusing to publish an intake artifact.")
-          (root/"LICENSE_EVIDENCE.txt").write_text("\n".join(licenses)+"\n")
+          (root/"LICENSE_EVIDENCE.txt").write_text(
+              "Official creator page: "+os.environ["OFFICIAL_PAGE"]+"\n"+
+              ("Transport mirror: "+os.environ["SOURCE_URL"]+"\n" if os.environ["SOURCE_URL"] else "Transport: official public Drive folder\n")+
+              "Embedded CC0 evidence files:\n"+"\n".join(licenses)+"\n")
           print(f"Archives checked: {len(archives)}; CC0 evidence files: {len(licenses)}")
           PY
           find "intake/$PACK/source" -type f -print0 | sort -z | xargs -0 sha256sum > "intake/$PACK/SOURCE_SHA256SUMS.txt"
@@ -97,8 +123,7 @@ jobs:
               if not p.is_file(): continue
               rel=str(p.relative_to(root/"extracted"))
               rec={"file":rel,"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()}
-              files.append(rec)
-              ext=p.suffix.lower()
+              files.append(rec); ext=p.suffix.lower()
               if ext in {".fbx",".obj",".gltf",".glb",".blend"}:
                   m={"file":rel,"format":ext[1:],"bytes":p.stat().st_size}
                   if ext==".obj":
@@ -110,7 +135,7 @@ jobs:
                   elif ext==".gltf":
                       try:
                           d=json.loads(p.read_text())
-                          m.update({"mesh_count":len(d.get("meshes",[])),"animation_names":[a.get("name",f"animation_{i}") for i,a in enumerate(d.get("animations",[]))]})
+                          m.update({"mesh_count":len(d.get("meshes",[])),"animation_count":len(d.get("animations",[]))})
                       except Exception: pass
                   elif ext in {".fbx",".glb"}:
                       try:
@@ -127,9 +152,11 @@ jobs:
                       with Image.open(p) as im:
                           textures.append({"file":rel,"width":im.width,"height":im.height,"format":im.format,"bytes":p.stat().st_size})
                   except Exception: pass
-          manifest={"pack":os.environ["PACK"],"official_source":os.environ["OFFICIAL_PAGE"],"license":"CC0; embedded licence file verified",
-                    "file_count":len(files),"model_count":len(models),"texture_count":len(textures),
-                    "total_extracted_bytes":sum(x["bytes"] for x in files),"models":models,"textures":textures,"files":files}
+          manifest={"pack":os.environ["PACK"],"official_source":os.environ["OFFICIAL_PAGE"],
+                    "license":"CC0; embedded licence file verified","file_count":len(files),
+                    "model_count":len(models),"texture_count":len(textures),
+                    "total_extracted_bytes":sum(x["bytes"] for x in files),
+                    "models":models,"textures":textures,"files":files}
           (root/"INVENTORY.json").write_text(json.dumps(manifest,indent=2))
           print(json.dumps({k:manifest[k] for k in ["pack","file_count","model_count","texture_count","total_extracted_bytes"]},indent=2))
           PY

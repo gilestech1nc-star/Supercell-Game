@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1200" viewBox="0 0 1800 1200">
+<title>GILES TECH STUDIOS — GT broadcast emblem</title>
+<desc>Flat vector studio identity: geometric GT monogram, broadcast tower and three red signal waves.</desc>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+<path d="M900 75 C650 75 475 250 475 470 C475 710 650 850 900 850 C1150 850 1325 710 1325 470 C1325 250 1150 75 900 75Z" stroke="#C9D0D8" stroke-width="28"/>
+<path d="M1225 365 L1225 590 C1180 720 1060 790 925 790" stroke="#E10600" stroke-width="18"/>
+<path d="M575 610 C625 735 735 790 860 800" stroke="#E10600" stroke-width="18"/>
+<path d="M1040 440 H1160 V565 H955" stroke="#E10600" stroke-width="18"/>
+<path d="M650 600 V420 C650 285 755 195 900 195 H1065" stroke="#F4F6F8" stroke-width="34"/>
+<path d="M650 600 C700 700 790 735 900 735 H1045 V565 H900" stroke="#F4F6F8" stroke-width="34"/>
+<path d="M760 470 L825 410 L805 485 L865 485 L770 590 L795 510 L735 510Z" fill="#E10600" stroke="none"/>
+<path d="M770 335 H1190 L1140 405 H1010 V735 L900 820 V405 H770Z" fill="#DDE2E8" stroke="#0B0D12" stroke-width="10"/>
+<path d="M900 205 L820 325 H980Z M900 205 V325 M850 280 H950 M835 305 L965 245 M965 305 L835 245" stroke="#F4F6F8" stroke-width="13"/>
+<circle cx="900" cy="165" r="18" fill="#E10600" stroke="none"/>
+<path d="M835 145 C790 180 790 220 835 255 M965 145 C1010 180 1010 220 965 255" stroke="#E10600" stroke-width="15"/>
+<path d="M785 115 C720 170 720 230 785 285 M1015 115 C1080 170 1080 230 1015 285" stroke="#E10600" stroke-width="15"/>
+<path d="M735 85 C640 165 640 245 735 315 M1065 85 C1160 165 1160 245 1065 315" stroke="#E10600" stroke-width="15"/>
+</g>
+<g fill="#F4F6F8" font-family="DejaVu Sans, sans-serif" font-weight="bold" text-anchor="middle">
+<text x="900" y="1000" font-size="122" letter-spacing="8">GILES TECH</text>
+<text x="900" y="1090" font-size="48" letter-spacing="25" font-weight="normal">STUDIOS</text>
+</g>
+<path d="M330 1068 H560 M1240 1068 H1470" stroke="#E10600" stroke-width="9"/>
+</svg>

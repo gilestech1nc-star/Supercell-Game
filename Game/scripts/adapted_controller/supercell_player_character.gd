@@ -21,7 +21,7 @@ var camera_yaw := 0.0
 var move_direction := Vector3.ZERO
 var action_controller: CharacterActionController
 var visual_root: Node3D
-var _state_machine: StateMachine
+var _state_machine: Node
 
 const STATE_MACHINE_SCRIPT = preload("res://Game/scripts/adapted_controller/state_machine_script.gd")
 const STATE_SCRIPTS := {
@@ -40,14 +40,14 @@ func _ready() -> void:
 	machine_node.name = "AdaptedThirdPersonStateMachine"
 	machine_node.set_script(STATE_MACHINE_SCRIPT)
 	machine_node.process_physics_priority = 1
-	var idle_state: State
+	var idle_state: Node
 	for state_name in STATE_SCRIPTS:
 		var state_node := Node.new()
 		state_node.name = state_name
 		state_node.set_script(STATE_SCRIPTS[state_name])
 		machine_node.add_child(state_node)
 		if state_name == "IdleState":
-			idle_state = state_node as State
+			idle_state = state_node
 	machine_node.set("initial_state", idle_state)
 	_state_machine = machine_node as StateMachine
 	add_child(machine_node)

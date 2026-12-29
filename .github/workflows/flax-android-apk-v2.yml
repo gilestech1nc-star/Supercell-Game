@@ -112,6 +112,23 @@ jobs:
           test -d "$ANDROID_NDK"
           test -d "$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64"
 
+      - name: Pin .NET SDK for Flax project generation
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$GITHUB_WORKSPACE/global.json" <<'EOF'
+          {
+            "sdk": {
+              "version": "10.0.100",
+              "rollForward": "latestFeature",
+              "allowPrerelease": false
+            }
+          }
+          EOF
+          echo "Pinned .NET SDK:"
+          dotnet --version
+          dotnet --list-sdks
+
       - name: Create clean Flax test project
         shell: bash
         run: |
@@ -126,12 +143,12 @@ jobs:
           echo "Flax root: $FLAX_ROOT"
           echo "Project: $PROJECT"
           set +e
-          timeout --foreground --signal=TERM --kill-after=30s 8m \
+          timeout --foreground --signal=TERM --kill-after=30s 15m \
             "$FLAX_EDITOR" -new -project "$PROJECT" -headless -mute -null -std 2>&1 | tee "$LOG"
           CREATE_STATUS=${PIPESTATUS[0]}
           set -e
           if [[ "$CREATE_STATUS" -ne 0 ]]; then
-            echo "::error::Flax project creation failed or exceeded the 8-minute limit (exit $CREATE_STATUS)."
+            echo "::error::Flax project creation failed or exceeded the 15-minute limit (exit $CREATE_STATUS)."
             echo "---- Flax project creation log (last 250 lines) ----"
             tail -n 250 "$LOG" || true
             echo "---- Files created so far ----"

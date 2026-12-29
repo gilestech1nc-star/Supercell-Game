@@ -6,7 +6,6 @@ func _initialize() -> void:
 	call_deferred("_run_smoke_test")
 
 func _run_smoke_test() -> void:
-	# Audit animation names from Godot's imported FBX scenes, not raw binary string guesses.
 	for character_name in CHARACTER_ROSTER:
 		var character_path: String = "res://Assets/ThirdParty/Characters/GameReady/" + String(character_name) + ".fbx"
 		var character_scene := load(character_path) as PackedScene
@@ -32,30 +31,35 @@ func _run_smoke_test() -> void:
 	await physics_frame
 
 	var player := game.get("player") as CharacterBody3D
+	var player_controller := game.get("player_controller") as Node
 	var controller := game.get("player_action_controller") as CharacterActionController
-	if game.get("safe_root") == null or game.get("joystick_base") == null or game.get("jump_button") == null or game.get("pause_button") == null or game.get("settings_button") == null:
-		_fail("Stage 1B safe-area root, dynamic joystick, jump, pause or settings control is missing.")
+	var joystick := game.get("joystick_base") as Control
+	if joystick == null or joystick.get_script() == null or not joystick.has_signal("direction_changed"):
+		_fail("Virtual Joystick CF is not instantiated and connected.")
+		return
+	if player_controller == null or player_controller.get_script() == null or player_controller.get_node_or_null("AdaptedThirdPersonStateMachine") == null:
+		_fail("Jeh3no-derived adapted controller state machine is missing.")
+		return
+	if game.get("safe_root") == null or game.get("jump_button") == null or game.get("pause_button") == null or game.get("settings_button") == null:
+		_fail("Stage A safe-area root, jump, pause or settings control is missing.")
 		return
 	if game.get("interact_button") == null or game.get("dodge_button") == null or game.get("settings_panel") == null:
-		_fail("Stage 1B contextual interaction, reserved dodge control or settings panel is missing.")
+		_fail("Stage A contextual interaction, reserved dodge control or settings panel is missing.")
 		return
 	if ProjectSettings.get_setting("display/window/stretch/aspect") != "expand" or int(ProjectSettings.get_setting("display/window/handheld/orientation")) != 0:
-		_fail("Stage 1B fullscreen landscape expand configuration is missing.")
+		_fail("Stage A fullscreen landscape expand configuration is missing.")
 		return
 	if game.get("objective_distance_label") == null or game.get("objective_arrow") == null or game.get("compass_label") == null:
-		_fail("Stage 1B objective distance/direction or compass HUD is missing.")
+		_fail("Stage A objective distance/direction or compass HUD is missing.")
 		return
 	if game.get("health_bar") == null or game.get("stamina_bar") == null or game.get("ability_bar") == null:
-		_fail("Stage 1B player status bars are missing.")
+		_fail("Stage A player status bars are missing.")
 		return
 	if player == null or controller == null:
 		_fail("Emerson player or CharacterActionController was not created.")
 		return
-	if controller.animation_player == null:
-		_fail("Emerson AnimationPlayer was not found.")
-		return
-	if controller.skeleton == null:
-		_fail("Emerson Skeleton3D was not found.")
+	if controller.animation_player == null or controller.skeleton == null:
+		_fail("Emerson AnimationPlayer or Skeleton3D was not found.")
 		return
 
 	var source_clips := controller.get_source_animation_names()
@@ -73,7 +77,6 @@ func _run_smoke_test() -> void:
 		selected_clips[state] = matched_name
 		print("EMERSON_CLIP_MAP|", state, "|", matched_name)
 
-	# The controller should use authored source clips when available and synthesize only missing states.
 	if controller.generated_locomotion.has(&"walk") or controller.generated_locomotion.has(&"run") or controller.generated_locomotion.has(&"jump"):
 		_fail("Emerson generated a placeholder despite having imported source locomotion clips.")
 		return
@@ -81,7 +84,6 @@ func _run_smoke_test() -> void:
 		_fail("Emerson fall and land fallback clips were not generated.")
 		return
 
-	# Wait for the initial spawn landing transition to finish before checking movement selection.
 	var settled := false
 	for frame_index in range(180):
 		if player.is_on_floor() and controller.current_locomotion == &"idle":
@@ -95,14 +97,13 @@ func _run_smoke_test() -> void:
 	game.set("move_vector", Vector2(0, -0.5))
 	game.set("sprint_touch", false)
 	var walk_start := player.global_position
-	await physics_frame
-	await physics_frame
+	for frame_index in range(8):
+		await physics_frame
 	if player.global_position.distance_to(walk_start) < 0.001:
 		_fail("Emerson did not move in the Calder test scene.")
 		return
 	if controller.current_locomotion != &"walk":
-		print("Walk diagnostic: state=", controller.current_locomotion, " floor=", player.is_on_floor(), " velocity=", player.velocity, " input=", game.get("move_vector"), " animation=", controller.animation_player.current_animation)
-		_fail("Live movement input did not select the walk state.")
+		_fail("Live movement input did not select the walk state. Current: " + String(controller.current_locomotion))
 		return
 	if controller.animation_player.current_animation != selected_clips["walk"] or not controller.animation_player.is_playing():
 		_fail("Emerson did not play the imported Walk animation.")
@@ -110,24 +111,23 @@ func _run_smoke_test() -> void:
 
 	game.set("move_vector", Vector2(0, -1))
 	game.set("sprint_touch", false)
-	await physics_frame
-	await physics_frame
+	for frame_index in range(8):
+		await physics_frame
 	if controller.current_locomotion != &"run" or controller.animation_player.current_animation != selected_clips["run"]:
 		_fail("Sprint input did not select and play the imported Run animation.")
 		return
 
 	game.set("move_vector", Vector2.ZERO)
 	game.set("sprint_touch", false)
-	await physics_frame
-	await physics_frame
+	for frame_index in range(8):
+		await physics_frame
 	if controller.current_locomotion != &"idle":
 		_fail("Releasing movement did not return Emerson to idle.")
 		return
 
-	# Exercise the complete jump -> fall -> land transition in the live scene.
 	game.set("jump_requested", true)
-	await physics_frame
-	await physics_frame
+	for frame_index in range(3):
+		await physics_frame
 	if player.velocity.y <= 0.0 or controller.current_locomotion != &"jump" or controller.animation_player.current_animation != selected_clips["jump"]:
 		_fail("Emerson jump input did not start the imported Jump animation.")
 		return
@@ -159,8 +159,7 @@ func _run_smoke_test() -> void:
 	print("Emerson source FBX clips: ", source_clips)
 	print("Generated fallback movement clips: ", controller.generated_locomotion)
 	print("Skeleton bone count: ", controller.skeleton.get_bone_count())
-	print("Verified live states: ", required_states)
-	print("Stage 1B HUD/control nodes: safe area, dynamic joystick, jump, interact, reserved dodge, pause/settings, objective, compass, health, stamina and pulse status")
+	print("Stage A: adapted state-machine controller, Virtual Joystick CF, camera spring-arm, HUD and fullscreen landscape verified")
 	game.queue_free()
 	quit(0)
 

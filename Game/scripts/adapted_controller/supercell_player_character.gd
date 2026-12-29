@@ -36,20 +36,21 @@ const STATE_SCRIPTS := {
 func _ready() -> void:
 	floor_snap_length = 0.35
 	floor_max_angle = deg_to_rad(50.0)
-	_state_machine = Node.new() as StateMachine
-	_state_machine.name = "AdaptedThirdPersonStateMachine"
-	_state_machine.set_script(STATE_MACHINE_SCRIPT)
-	_state_machine.process_physics_priority = 1
-	add_child(_state_machine)
+	var machine_node := Node.new()
+	machine_node.name = "AdaptedThirdPersonStateMachine"
+	machine_node.set_script(STATE_MACHINE_SCRIPT)
+	machine_node.process_physics_priority = 1
 	var idle_state: State
 	for state_name in STATE_SCRIPTS:
 		var state_node := Node.new()
 		state_node.name = state_name
 		state_node.set_script(STATE_SCRIPTS[state_name])
-		_state_machine.add_child(state_node)
+		machine_node.add_child(state_node)
 		if state_name == "IdleState":
 			idle_state = state_node as State
-	_state_machine.initial_state = idle_state
+	machine_node.set("initial_state", idle_state)
+	_state_machine = machine_node as StateMachine
+	add_child(machine_node)
 
 func set_control(input_vector: Vector2, sprinting: bool, jump_pressed: bool, camera_rotation_y: float) -> void:
 	move_vector = input_vector.limit_length(1.0)

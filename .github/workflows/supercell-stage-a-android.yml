@@ -13,6 +13,7 @@ on:
       - 'Docs/THIRD_PARTY_LICENSES.md'
       - 'project.godot'
       - 'export_presets.cfg'
+      - '.github/workflows/supercell-stage-a-android.yml'
   workflow_dispatch:
 
 permissions:

@@ -23,24 +23,23 @@ func _ready() -> void:
 	_build_player()
 	_build_hud()
 
-func _process(_delta: float) -> void:
-	if hud:
-		hud.queue_redraw()
-
 func _physics_process(delta: float) -> void:
 	if not player:
 		return
 	var input_vector := move_vector
 	if input_vector.length() < 0.05:
-		input_vector = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		input_vector = Vector2(
+			float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
+			float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
+		).normalized()
 	var basis := Basis(Vector3.UP, yaw)
 	var direction := (basis * Vector3(input_vector.x, 0.0, input_vector.y)).normalized()
-	var speed := SPRINT_SPEED if sprint_touch or Input.is_action_pressed("sprint") else PLAYER_SPEED
+	var speed := SPRINT_SPEED if sprint_touch or Input.is_key_pressed(KEY_SHIFT) else PLAYER_SPEED
 	player.velocity.x = direction.x * speed
 	player.velocity.z = direction.z * speed
 	if not player.is_on_floor():
 		player.velocity.y -= 9.8 * delta
-	elif jump_requested or Input.is_action_just_pressed("jump"):
+	elif jump_requested:
 		player.velocity.y = JUMP_VELOCITY
 	jump_requested = false
 	if direction.length() > 0.08:
@@ -78,8 +77,13 @@ func _input(event: InputEvent) -> void:
 		elif event.index == look_touch:
 			yaw -= event.relative.x * LOOK_SENSITIVITY
 			pitch = clampf(pitch - event.relative.y * LOOK_SENSITIVITY, -0.75, 0.22)
-	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		get_tree().quit()
+	elif event is InputEventKey:
+		if event.pressed and event.keycode == KEY_ESCAPE:
+			get_tree().quit()
+		if event.pressed and event.keycode == KEY_SPACE:
+			jump_requested = true
+		if event.keycode == KEY_SHIFT:
+			sprint_touch = event.pressed
 
 func _build_city() -> void:
 	var world_env := WorldEnvironment.new()
@@ -145,7 +149,7 @@ func _add_box(label: String, pos: Vector3, dimensions: Vector3, tint: Color, sol
 func _build_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Emerson_Player"
-	player.position = Vector3(0, 1.15, 7)
+	player.position = Vector3(0, 0.92, 7)
 	add_child(player)
 	var capsule := CapsuleMesh.new()
 	capsule.radius = 0.42
@@ -157,17 +161,17 @@ func _build_player() -> void:
 	mat.metallic = 0.12
 	mat.roughness = 0.48
 	body_mesh.material_override = mat
-	body_mesh.position.y = 0.48
+	body_mesh.position.y = 0.9
 	player.add_child(body_mesh)
 	var collision := CollisionShape3D.new()
 	var capsule_shape := CapsuleShape3D.new()
 	capsule_shape.radius = 0.42
 	capsule_shape.height = 1.8
 	collision.shape = capsule_shape
-	collision.position.y = 0.48
+	collision.position.y = 0.9
 	player.add_child(collision)
 	camera_pivot = Node3D.new()
-	camera_pivot.position = Vector3(0, 1.35, 0)
+	camera_pivot.position = Vector3(0, 1.55, 0)
 	player.add_child(camera_pivot)
 	var arm := SpringArm3D.new()
 	arm.spring_length = 6.2

@@ -125,6 +125,9 @@ func _install_generated_locomotion() -> void:
 			push_error("CharacterActionController: could not create animation library.")
 			return
 	for state in ["Walk", "Run", "Jump", "Fall", "Land"]:
+		var state_key := StringName(state.to_lower())
+		if _has_alias(state_key):
+			continue
 		var clip_name: String = "Generated" + state
 		if library.has_animation(clip_name):
 			continue

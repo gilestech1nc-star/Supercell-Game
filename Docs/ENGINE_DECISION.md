@@ -125,3 +125,18 @@ The Godot branch head when this decision was recorded was:
 `d020fbd6d6fe110fbca20dcb8467303125e33925`
 
 This is a recorded baseline, not a claim that the latest Stage 1 implementation or Android export has passed.
+
+
+## Stage 1B Android build record — 29 December 2026
+
+- Build branch: `godot-main-game`
+- Build source commit: `dc364defabc85f9601bc145d73fe598a5f`
+- GitHub Actions run: [#71 — successful Android ARM64 export](https://github.com/gilestech1nc-star/Supercell-Game/actions/runs/52566630879)
+- Godot: 4.5.1
+- APK: 30,196,321 bytes (28.80 MiB)
+- Android minimum SDK: 24 (Android 7.0), verified from the exported APK manifest by CI.
+- Android target SDK: 35, verified from the exported APK manifest by CI.
+- APK SHA-256: `d98aa092bf71d93cb7875d4e5c46561239bdf1ea8a5fe837debf128bf740726e`
+- Automated project import, nine-character audit, Emerson locomotion/HUD smoke test, APK export, SDK metadata check and artifact upload all passed.
+
+This is a development build for owner testing. The CI result does not establish visual quality, notch safety, touch comfort, thermal behaviour or stable 30 FPS on a physical phone. Stage 1B remains pending owner device acceptance. Stage 2 is locked until that approval.

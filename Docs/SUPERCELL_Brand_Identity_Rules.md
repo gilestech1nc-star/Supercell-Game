@@ -6,7 +6,7 @@ SUPERCELL is the game title. GILES TECH STUDIOS is the separate studio / organiz
 
 - **Studio identification:** show the GT broadcast-tower studio mark first in the studio bumper. Keep its proportions and red accent unchanged.
 - **Game identification:** show the SUPERCELL crest and wordmark after the studio bumper.
-- **Launcher icon:** use the standalone SUPERCELL crest. Do not put the Giles Tech studio logo, studio tagline, or a long wordmark inside the icon.
+- **Launcher icon:** use the safely padded GT broadcast-tower studio mark requested by the owner. The Android app label reads SUPERCELL. Do not combine the SUPERCELL wordmark with the studio mark.
 
 The studio bumper and game title reveal are separate moments. Do not combine them into one crowded lockup.
 
@@ -21,7 +21,7 @@ The studio bumper and game title reveal are separate moments. Do not combine the
 
 ## Asset masters
 
-- Assets/Art/Branding/SUPERCELL_GameIcon_Master.svg — simplified square launcher icon master. No text; safe for small sizes.
+- Assets/Art/Branding/SUPERCELL_GameIcon_Master.svg — separate game crest artwork, not the current Android launcher icon.
 - Assets/Art/Branding/SUPERCELL_Wordmark.svg — horizontal title lockup for menus, splash title and promotional layouts.
 - Assets/Art/Branding/SUPERCELL_AppIcon_Source.svg — earlier radar-emblem exploration; retained as an archived first-pass source and not the preferred launcher master.
 - Giles Tech's approved blue studio logo is a separate master and must be supplied from its official source artwork. Do not redraw or approximate it from memory.
@@ -30,7 +30,7 @@ The studio bumper and game title reveal are separate moments. Do not combine the
 
 1. Keep SVG masters as the source of truth.
 2. Export the launcher icon from the game-icon master at 1024 × 1024 and 512 × 512 PNG using Inkscape or another vector renderer.
-3. Preview at 48 dp, 72 dp and 96 dp on both light and dark wallpapers.
+3. Preview the GT launcher icon at 48 dp, 72 dp and 96 dp on both light and dark wallpapers; keep the broadcast-tower mark within the adaptive safe zone.
 4. Create Android adaptive icon foreground/background assets separately. Keep the crest within the platform safe area; do not use the rounded-square background as the foreground.
 5. Export the wordmark as transparent PNG only for workflows that cannot render SVG. Prefer vector use where supported.
 6. Do not add text to the launcher icon. The Android launcher already displays the app name below it.

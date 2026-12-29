@@ -33,6 +33,15 @@ func _run_smoke_test() -> void:
 
 	var player := game.get("player") as CharacterBody3D
 	var controller := game.get("player_action_controller") as CharacterActionController
+	if game.get("safe_root") == null or game.get("joystick_base") == null or game.get("jump_button") == null or game.get("pause_button") == null:
+		_fail("Stage 1B safe-area root, dynamic joystick, jump or pause control is missing.")
+		return
+	if game.get("objective_distance_label") == null or game.get("objective_arrow") == null or game.get("compass_label") == null:
+		_fail("Stage 1B objective distance/direction or compass HUD is missing.")
+		return
+	if game.get("health_bar") == null or game.get("stamina_bar") == null or game.get("ability_bar") == null:
+		_fail("Stage 1B player status bars are missing.")
+		return
 	if player == null or controller == null:
 		_fail("Emerson player or CharacterActionController was not created.")
 		return
@@ -144,6 +153,7 @@ func _run_smoke_test() -> void:
 	print("Generated fallback movement clips: ", controller.generated_locomotion)
 	print("Skeleton bone count: ", controller.skeleton.get_bone_count())
 	print("Verified live states: ", required_states)
+	print("Stage 1B HUD/control nodes: safe area, dynamic joystick, jump, pause, objective, compass, health, stamina and pulse status")
 	game.queue_free()
 	quit(0)
 

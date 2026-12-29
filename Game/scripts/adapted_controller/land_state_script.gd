@@ -2,11 +2,11 @@ extends State
 class_name LandState
 
 var state_name := "Land"
-var play_char: SupercellPlayerCharacter
+var play_char: Variant
 var elapsed := 0.0
 
 func enter(char_ref: CharacterBody3D) -> void:
-	play_char = char_ref as SupercellPlayerCharacter
+	play_char = char_ref
 	elapsed = 0.0
 	play_char.play_locomotion(&"land")
 

@@ -163,7 +163,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(Review/evidence/01-cast-lineup.png Review/evidence/02-emerson-diamond.png Review/evidence/03-skin-tone-range.png Review/evidence/04-antagonist-comparison.png Review/evidence/05-calder-daylight-city.png)
+          files=(Review/evidence/01-cast-lineup.png Review/evidence/02-emerson-diamond.png Review/evidence/03-hair-variation.png Review/evidence/04-antagonist-comparison.png Review/evidence/05-calder-daylight-city.png)
           for file in "${files[@]}"; do
             test -s "$file" || { echo "Missing screenshot: $file"; exit 1; }
           done

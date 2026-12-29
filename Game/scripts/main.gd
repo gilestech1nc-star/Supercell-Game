@@ -136,7 +136,7 @@ func _physics_process(delta: float) -> void:
 	pitch = lerp(pitch, camera_pitch_target, minf(1.0, delta * 13.0))
 	camera_pivot.rotation.y = yaw
 	camera_pivot.rotation.x = pitch
-	camera_pivot.position = camera_pivot.position.lerp(Vector3(0.0, 1.55, 0.0), minf(1.0, delta * 9.0))
+	camera_pivot.global_position = camera_pivot.global_position.lerp(player.global_position + Vector3(0.0, 1.55, 0.0), minf(1.0, delta * 8.5))
 	_update_hud(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -238,6 +238,14 @@ func _apply_safe_area() -> void:
 	safe_root.offset_right = 0
 	safe_root.offset_bottom = 0
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		move_touch = -1
+		look_touch = -1
+		move_vector = Vector2.ZERO
+		sprint_touch = false
+		_joystick_hide()
+
 func _find_character_animation_player(character: Node3D) -> AnimationPlayer:
 	return character.find_child("AnimationPlayer", true, false) as AnimationPlayer
 
@@ -268,9 +276,14 @@ func _update_player_animation(move_amount: float, speed: float, was_on_floor: bo
 	if player_action_controller.current_locomotion == &"land" and player_action_controller.animation_player != null and player_action_controller.animation_player.is_playing():
 		return
 	if move_amount > 0.08:
-		player_action_controller.play_locomotion(&"run" if speed >= SPRINT_SPEED else &"walk")
+		var running := speed >= SPRINT_SPEED
+		player_action_controller.play_locomotion(&"run" if running else &"walk")
+		if player_action_controller.animation_player != null:
+			player_action_controller.animation_player.speed_scale = clampf(speed / (SPRINT_SPEED if running else PLAYER_SPEED), 0.65, 1.25)
 	else:
 		player_action_controller.play_locomotion(&"idle")
+		if player_action_controller.animation_player != null:
+			player_action_controller.animation_player.speed_scale = 1.0
 
 func _update_interaction_state() -> void:
 	if diamond_character == null or dialogue_active:
@@ -608,7 +621,8 @@ func _build_player() -> void:
 	player.add_child(collision)
 	camera_pivot = Node3D.new()
 	camera_pivot.position = Vector3(0, 1.55, 0)
-	player.add_child(camera_pivot)
+	add_child(camera_pivot)
+	camera_pivot.global_position = player.global_position + Vector3(0.0, 1.55, 0.0)
 	var arm := SpringArm3D.new()
 	arm.spring_length = 6.2
 	arm.margin = 0.25

@@ -155,11 +155,11 @@ func _render_cast_lineup(women: bool) -> void:
     var male_paths := [MEN_DIR + "Casual_Hoodie.gltf", MEN_DIR + "Casual_2.gltf", MEN_DIR + "Suit.gltf", MEN_DIR + "Beach.gltf", MEN_DIR + "Worker.gltf"]
     for i in range(5):
         var x := (float(i) - 2.0) * 3.25
-        var skin := [Color(0.30,0.17,0.11), Color(0.43,0.27,0.18), Color(0.36,0.21,0.13), Color(0.49,0.31,0.20), Color(0.38,0.22,0.15)][i]
+        var skin: Color = [Color(0.30,0.17,0.11), Color(0.43,0.27,0.18), Color(0.36,0.21,0.13), Color(0.49,0.31,0.20), Color(0.38,0.22,0.15)][i]
         var hair := Color(0.012,0.008,0.006) if i % 2 == 0 else Color(0.085,0.038,0.018)
         var outfit := Color(0.02,0.55,0.62) if i % 2 == 0 else Color(0.04,0.30,0.35)
-        var path := paths[i] if women else male_paths[i]
-        var name := names[i] if women else male_names[i]
+        var path: String = paths[i] if women else male_paths[i]
+        var name: String = names[i] if women else male_names[i]
         _character(path, Vector3(x, 0, 0), skin, outfit, hair, 1.62)
         _label_at(name.to_upper(), Vector3(x - 0.85, 3.15, 0.2), Color(1,0.98,0.92), 34)
     _camera(Vector3(0, 5.0, 17.5), Vector3(0, 1.45, 0), 52)
@@ -219,7 +219,7 @@ func _render_city() -> void:
     for z in range(-15, 12, 3):
         _box("road_lane_dash", Vector3(0, 0.025, float(z)), Vector3(0.12, 0.025, 1.25), Color(0.88,0.84,0.70))
     for side in [-1.0, 1.0]:
-        var sx := side * 8.8
+        var sx: float = side * 8.8
         var sign_color := Color(0.04,0.32,0.40) if side < 0 else Color(0.48,0.20,0.08)
         _box("shop_awning", Vector3(sx, 2.35, -2.2), Vector3(3.2, 0.28, 1.1), sign_color)
         _box("shop_sign", Vector3(sx, 3.15, -2.65), Vector3(3.0, 0.62, 0.12), sign_color)

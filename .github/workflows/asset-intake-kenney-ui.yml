@@ -1,0 +1,92 @@
+name: Asset intake - Kenney UI proof
+on:
+  workflow_dispatch:
+  push:
+    branches: [asset-intake-ci]
+    paths:
+      - .github/workflows/asset-intake-kenney-ui.yml
+permissions:
+  contents: read
+  actions: write
+jobs:
+  fetch-verify-inventory:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout intake branch
+        uses: actions/checkout@v4
+      - name: Download and verify small Kenney UI pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p intake/download intake/extracted
+          URL="https://raw.githubusercontent.com/bill2432/kenney-2d-mirror/main/packs/ui-pack.zip"
+          EXPECTED_SHA="a8a14a234911eb648c062622915c93e79e94e97cb7f9f375a70f6617f1174318"
+          EXPECTED_BYTES="1229750"
+          curl --fail --location --retry 3 --retry-all-errors "$URL" -o intake/download/kenney_ui-pack.zip
+          ACTUAL_SHA="$(sha256sum intake/download/kenney_ui-pack.zip | cut -d' ' -f1)"
+          ACTUAL_BYTES="$(stat -c%s intake/download/kenney_ui-pack.zip)"
+          echo "URL=$URL"
+          echo "EXPECTED_SHA=$EXPECTED_SHA"
+          echo "ACTUAL_SHA=$ACTUAL_SHA"
+          echo "EXPECTED_BYTES=$EXPECTED_BYTES"
+          echo "ACTUAL_BYTES=$ACTUAL_BYTES"
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+          test "$ACTUAL_BYTES" = "$EXPECTED_BYTES"
+          unzip -t intake/download/kenney_ui-pack.zip
+          unzip -q intake/download/kenney_ui-pack.zip -d intake/extracted
+      - name: Verify mirror licence evidence and inventory archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location https://raw.githubusercontent.com/bill2432/kenney-2d-mirror/main/LICENSE.md -o intake/MIRROR_LICENSE.md
+          grep -Eqi 'CC0|Creative Commons Zero' intake/MIRROR_LICENSE.md
+          grep -Eqi 'Kenney' intake/MIRROR_LICENSE.md
+          curl --fail --location https://raw.githubusercontent.com/bill2432/kenney-2d-mirror/main/README.md -o intake/MIRROR_README.md
+          python3 - <<'PY'
+          import json, pathlib, zipfile, hashlib, re
+          from PIL import Image
+          root=pathlib.Path("intake")
+          archive=root/"download/kenney_ui-pack.zip"
+          out=root/"extracted"
+          rows=[]
+          for p in sorted(out.rglob("*")):
+              if not p.is_file(): continue
+              item={"path":str(p.relative_to(out)),"bytes":p.stat().st_size}
+              if p.suffix.lower() in {".png",".jpg",".jpeg",".webp"}:
+                  try:
+                      with Image.open(p) as im: item["dimensions_px"]=list(im.size)
+                  except Exception as e: item["image_probe_error"]=str(e)
+              rows.append(item)
+          license_files=[x for x in rows if re.search(r'(^|/)(license|licence|copying|readme)(\\.|$)',x["path"],re.I)]
+          report={
+            "pack":"Kenney UI Pack",
+            "original_publisher":"Kenney",
+            "official_source":"https://kenney.nl/assets/ui-pack",
+            "mirror":"https://github.com/bill2432/kenney-2d-mirror",
+            "download_url":"https://raw.githubusercontent.com/bill2432/kenney-2d-mirror/main/packs/ui-pack.zip",
+            "mirror_pinned_sha256":hashlib.sha256(archive.read_bytes()).hexdigest(),
+            "archive_bytes":archive.stat().st_size,
+            "mirror_license_file":"intake/MIRROR_LICENSE.md",
+            "license_claim":"CC0-1.0 (mirror repository claim; official Kenney pack page also publishes CC0)",
+            "archive_contains_license_or_readme":license_files,
+            "archive_files":rows,
+            "file_count":len(rows),
+            "note":"Archive-level licence document is reported separately; mirror licence is not misrepresented as an embedded archive file."
+          }
+          (root/"KENNEY_UI_INVENTORY.json").write_text(json.dumps(report,indent=2))
+          print(json.dumps({k:v for k,v in report.items() if k!="archive_files"},indent=2))
+          print("FILES:")
+          for x in rows: print(x)
+          PY
+      - name: Upload inspected archive and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: kenney-ui-intake-proof
+          path: |
+            intake/download/kenney_ui-pack.zip
+            intake/extracted/
+            intake/MIRROR_LICENSE.md
+            intake/MIRROR_README.md
+            intake/KENNEY_UI_INVENTORY.json
+          if-no-files-found: error
+          retention-days: 14

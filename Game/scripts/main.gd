@@ -161,14 +161,14 @@ func _unhandled_input(event: InputEvent) -> void:
 				look_touch = -1
 	elif event is InputEventScreenDrag:
 		if event.index == move_touch:
-			var offset := event.position - touch_start
-			var limited := offset.limit_length(joystick_radius)
-			var strength := limited.length() / joystick_radius
+			var offset: Vector2 = event.position - touch_start
+			var limited: Vector2 = offset.limit_length(joystick_radius)
+			var strength: float = limited.length() / joystick_radius
 			move_vector = Vector2.ZERO if strength < 0.14 else limited / joystick_radius
 			sprint_touch = strength >= 0.78
 			_joystick_update(limited)
 		elif event.index == look_touch:
-			var drag_delta := event.position - look_last_position
+			var drag_delta: Vector2 = event.position - look_last_position
 			look_last_position = event.position
 			camera_yaw_target -= drag_delta.x * camera_sensitivity
 			camera_pitch_target = clampf(camera_pitch_target - drag_delta.y * camera_sensitivity, -0.78, 0.24)

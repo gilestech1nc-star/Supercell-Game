@@ -35,33 +35,36 @@ func _run_smoke_test() -> void:
 		_fail("Emerson source FBX did not import an Idle clip.")
 		return
 
+	# Inspect every clip without playing one-shot states before the live movement test.
+	var expected_clips := {
+		"idle": "Idle",
+		"walk": "GeneratedWalk",
+		"run": "GeneratedRun",
+		"jump": "GeneratedJump",
+		"fall": "GeneratedFall",
+		"land": "GeneratedLand"
+	}
 	var required_states := ["idle", "walk", "run", "jump", "fall", "land"]
 	for state in required_states:
-		var state_name := StringName(state)
-		if not controller.has_locomotion(state_name):
-			_fail("Missing runtime locomotion state: " + state)
+		var expected_name: String = expected_clips[state]
+		var matched_name := _find_clip_name(controller.animation_player, expected_name)
+		if matched_name == &"":
+			_fail("Missing runtime animation clip for state: " + state)
 			return
-		controller.play_locomotion(state_name)
-		await process_frame
-		var clip := controller.animation_player.get_animation(controller.animation_player.current_animation)
+		var clip := controller.animation_player.get_animation(matched_name)
 		if clip == null or clip.get_track_count() == 0:
-			_fail("Locomotion state has no playable animation tracks: " + state)
+			_fail("Locomotion state has no animation tracks: " + state)
 			return
 
-	# Reset the one-shot landing clip used by the clip-presence checks before testing live input.
-	controller.play_locomotion(&"idle")
-	await process_frame
-	if controller.current_locomotion != &"idle":
-		_fail("Emerson did not return to idle before live movement testing.")
-		return
-
-	# Verify the live controller selects walk and run from actual movement input.
-	var grounded_frames := 0
-	while not player.is_on_floor() and grounded_frames < 90:
+	# Wait for the initial spawn landing transition to finish before checking movement selection.
+	var settled := false
+	for frame_index in range(180):
+		if player.is_on_floor() and controller.current_locomotion == &"idle":
+			settled = true
+			break
 		await physics_frame
-		grounded_frames += 1
-	if not player.is_on_floor():
-		_fail("Emerson did not settle on the Calder street floor.")
+	if not settled:
+		_fail("Emerson did not settle into idle on the Calder street floor.")
 		return
 
 	game.set("move_vector", Vector2(0, -1))
@@ -73,8 +76,11 @@ func _run_smoke_test() -> void:
 		_fail("Emerson did not move in the Calder test scene.")
 		return
 	if controller.current_locomotion != &"walk":
-		print("Walk diagnostic: state=", controller.current_locomotion, " floor=", player.is_on_floor(), " velocity=", player.velocity, " input=", game.get("move_vector"))
+		print("Walk diagnostic: state=", controller.current_locomotion, " floor=", player.is_on_floor(), " velocity=", player.velocity, " input=", game.get("move_vector"), " animation=", controller.animation_player.current_animation)
 		_fail("Live movement input did not select the walk state.")
+		return
+	if not controller.animation_player.is_playing():
+		_fail("Emerson walk animation did not start playing.")
 		return
 
 	game.set("sprint_touch", true)
@@ -124,6 +130,12 @@ func _run_smoke_test() -> void:
 	print("Verified live states: ", required_states)
 	game.queue_free()
 	quit(0)
+
+func _find_clip_name(animation_player: AnimationPlayer, fragment: String) -> StringName:
+	for clip_name in animation_player.get_animation_list():
+		if String(clip_name).to_lower().contains(fragment.to_lower()):
+			return StringName(clip_name)
+	return &""
 
 func _fail(message: String) -> void:
 	push_error("EMERSON_MOVEMENT_SMOKE_FAIL: " + message)

@@ -64,9 +64,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$FLAX_ROOT/Source/Platforms/Android"
-          ANDROID_TOOLS_URL="https://vps2.flaxengine.com/store/builds/${{ inputs.flax_package_folder }}/Android.zip"
+          ANDROID_TOOLS_URL="https://vps3.flaxengine.com/store/builds/${{ inputs.flax_package_folder }}/Android.zip"
           if ! curl --fail --location --retry 2 --output "$RUNNER_TEMP/flax-android-tools.zip" "$ANDROID_TOOLS_URL"; then
-            echo "::error::Could not retrieve the Android platform-tools archive for this Flax package. The smoke test is stopping before project creation; check the current official Flax download/package location."
+            echo "::error::Could not retrieve Android.zip from the verified Flax package host (vps3). Stopping securely; do not disable TLS verification. Confirm the Android platform-tools archive location with Flax support."
             exit 1
           fi
           unzip -q "$RUNNER_TEMP/flax-android-tools.zip" -d "$FLAX_ROOT/Source/Platforms/Android"

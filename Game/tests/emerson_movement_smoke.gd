@@ -8,7 +8,7 @@ func _initialize() -> void:
 func _run_smoke_test() -> void:
 	# Audit animation names from Godot's imported FBX scenes, not raw binary string guesses.
 	for character_name in CHARACTER_ROSTER:
-		var character_path := "res://Assets/ThirdParty/Characters/GameReady/" + character_name + ".fbx"
+		var character_path: String = "res://Assets/ThirdParty/Characters/GameReady/" + String(character_name) + ".fbx"
 		var character_scene := load(character_path) as PackedScene
 		if character_scene == null:
 			_fail("Could not load source FBX scene for " + character_name)

@@ -18,8 +18,8 @@ func _ready() -> void:
     _render_pair()
     await _capture("02-emerson-diamond.png")
     _clear_stage()
-    _render_skin_range()
-    await _capture("03-skin-tone-range.png")
+    _render_hair_variation()
+    await _capture("03-hair-variation.png")
     _clear_stage()
     _render_antagonist_group()
     await _capture("04-antagonist-comparison.png")
@@ -34,22 +34,24 @@ func _setup_world() -> void:
     env.background_mode = Environment.BG_SKY
     var sky := Sky.new()
     var sky_mat := ProceduralSkyMaterial.new()
-    sky_mat.sky_top_color = Color(0.22, 0.47, 0.75)
-    sky_mat.sky_horizon_color = Color(0.82, 0.76, 0.64)
-    sky_mat.ground_bottom_color = Color(0.20, 0.22, 0.24)
-    sky_mat.ground_horizon_color = Color(0.58, 0.54, 0.48)
+    sky_mat.sky_top_color = Color(0.16, 0.39, 0.68)
+    sky_mat.sky_horizon_color = Color(0.62, 0.72, 0.80)
+    sky_mat.ground_bottom_color = Color(0.18, 0.20, 0.21)
+    sky_mat.ground_horizon_color = Color(0.43, 0.44, 0.43)
     sky.sky_material = sky_mat
     env.sky = sky
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    env.ambient_light_color = Color(0.72, 0.75, 0.80)
-    env.ambient_light_energy = 0.85
+    env.ambient_light_color = Color(0.68, 0.72, 0.78)
+    env.ambient_light_energy = 0.55
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    env.tonemap_exposure = 0.82
     world.environment = env
     add_child(world)
     var sun := DirectionalLight3D.new()
-    sun.rotation_degrees = Vector3(-48, -32, 0)
-    sun.light_energy = 1.35
+    sun.rotation_degrees = Vector3(-42, -28, 0)
+    sun.light_energy = 0.82
     sun.shadow_enabled = true
+    sun.directional_shadow_max_distance = 65.0
     add_child(sun)
 
 func _camera(pos: Vector3, target: Vector3, fov := 48.0) -> void:
@@ -59,6 +61,7 @@ func _camera(pos: Vector3, target: Vector3, fov := 48.0) -> void:
     camera.name = "ReviewCamera"
     camera.position = pos
     camera.fov = fov
+    camera.near = 0.05
     add_child(camera)
     camera.look_at(target, Vector3.UP)
     camera.current = true
@@ -75,6 +78,19 @@ func _floor(size := Vector2(24, 18), color := Color(0.48, 0.43, 0.36)) -> void:
     ground.position.y = -0.06
     add_child(ground)
 
+func _box(name: String, pos: Vector3, size: Vector3, color: Color) -> void:
+    var item := MeshInstance3D.new()
+    item.name = name
+    var mesh := BoxMesh.new()
+    mesh.size = size
+    item.mesh = mesh
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = color
+    mat.roughness = 0.88
+    item.material_override = mat
+    item.position = pos
+    add_child(item)
+
 func _model(path: String, pos: Vector3, scale_value := 1.0, yaw := 0.0) -> Node3D:
     if not ResourceLoader.exists(path):
         push_warning("Missing review model: " + path)
@@ -90,8 +106,8 @@ func _model(path: String, pos: Vector3, scale_value := 1.0, yaw := 0.0) -> Node3
     actor.rotation.y = deg_to_rad(yaw)
     return actor
 
-func _character(path: String, pos: Vector3, skin: Color, outfit: Color, hair: Color, scale_value := 1.0) -> Node3D:
-    var actor := _model(path, pos, scale_value)
+func _character(path: String, pos: Vector3, skin: Color, outfit: Color, hair: Color, scale_value := 1.0, yaw := 0.0) -> Node3D:
+    var actor := _model(path, pos, scale_value, yaw)
     _recolor(actor, skin, outfit, hair)
     return actor
 
@@ -117,58 +133,72 @@ func _recolor(root: Node, skin: Color, outfit: Color, hair: Color) -> void:
                         mi.set_surface_override_material(surface, mat)
         _recolor(child, skin, outfit, hair)
 
-func _label(parent: Node3D, text_value: String, y := 2.15) -> void:
+func _label_at(text_value: String, pos: Vector3, color := Color(0.96, 0.98, 1.0), font_size := 44) -> void:
     var label := Label3D.new()
     label.text = text_value
-    label.font_size = 48
-    label.pixel_size = 0.008
-    label.position = Vector3(0, y, 0)
+    label.font_size = font_size
+    label.pixel_size = 0.009
+    label.position = pos
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-    label.modulate = Color(0.96, 0.98, 1.0)
-    parent.add_child(label)
+    label.modulate = color
+    label.outline_size = 8
+    label.outline_modulate = Color(0.06, 0.08, 0.10, 0.95)
+    add_child(label)
 
 func _render_cast_lineup() -> void:
-    _floor(Vector2(30, 22), Color(0.54, 0.48, 0.39))
+    _floor(Vector2(30, 22), Color(0.52, 0.45, 0.36))
+    _box("warm_backdrop", Vector3(0, 5.0, -5.8), Vector3(30, 10, 0.25), Color(0.46, 0.34, 0.25))
     var names := ["Emerson", "Tony", "Patrick", "Hubert", "Harrison", "Diamond", "Lawrencia", "Mary-Ann", "Patrice", "Antagonist"]
     for i in range(10):
-        var path: String = MEN_DIR + MEN[i] if i < 5 else WOMEN_DIR + WOMEN[i - 5]
-        var skin := Color(0.34 + float(i % 4) * 0.075, 0.19 + float(i % 4) * 0.045, 0.12 + float(i % 4) * 0.025)
-        var outfit := Color(0.02, 0.55, 0.62) if i % 2 == 0 else Color(0.05, 0.31, 0.38)
-        var row := 0.0 if i < 5 else -3.2
+        var female := i >= 5
+        var path: String = (WOMEN_DIR + WOMEN[i - 5]) if female else (MEN_DIR + MEN[i])
         var col := i if i < 5 else i - 5
-        var actor := _character(path, Vector3((float(col) - 2.0) * 2.25, 0, row), skin, outfit, Color(0.055, 0.025, 0.018), 1.05)
-        _label(actor, names[i], 2.05)
-    _camera(Vector3(0, 4.2, 13.8), Vector3(0, 1.0, -1.4), 48)
+        var zrow := 1.9 if i < 5 else -2.0
+        var x := (float(col) - 2.0) * 2.55
+        var skin := Color(0.30 + float(i % 4) * 0.085, 0.17 + float(i % 4) * 0.052, 0.11 + float(i % 4) * 0.032)
+        var outfit := Color(0.02, 0.55, 0.62) if i % 2 == 0 else Color(0.08, 0.30, 0.38)
+        var hair := Color(0.035, 0.018, 0.012) if i % 2 == 0 else Color(0.10, 0.045, 0.022)
+        _character(path, Vector3(x, 0, zrow), skin, outfit, hair, 1.42)
+        _label_at(names[i], Vector3(x, 2.55, zrow + 0.25), Color(1, 0.98, 0.92), 38)
+    _camera(Vector3(0, 6.3, 18.5), Vector3(0, 1.0, 0), 54)
 
 func _render_pair() -> void:
-    _floor(Vector2(12, 10))
-    var em := _character(MEN_DIR + "Casual_Hoodie.gltf", Vector3(-1.05, 0, 0), Color(0.30, 0.17, 0.11), Color(0.01, 0.62, 0.72), Color(0.035, 0.018, 0.012), 1.12)
-    var di := _character(WOMEN_DIR + "Casual.gltf", Vector3(1.05, 0, 0), Color(0.43, 0.27, 0.18), Color(0.02, 0.48, 0.43), Color(0.045, 0.022, 0.014), 1.12)
-    _label(em, "EMERSON", 2.08)
-    _label(di, "DIAMOND", 2.08)
-    _camera(Vector3(0, 2.4, 7.1), Vector3(0, 1.0, 0), 42)
+    _floor(Vector2(14, 12), Color(0.43, 0.38, 0.32))
+    _box("warm_wall", Vector3(0, 3.4, -3.4), Vector3(14, 7, 0.3), Color(0.48, 0.36, 0.28))
+    var em := _character(MEN_DIR + "Casual_Hoodie.gltf", Vector3(-0.92, 0, 0), Color(0.30, 0.17, 0.11), Color(0.01, 0.62, 0.72), Color(0.035, 0.018, 0.012), 1.32)
+    var di := _character(WOMEN_DIR + "Formal.gltf", Vector3(0.92, 0, 0), Color(0.43, 0.27, 0.18), Color(0.02, 0.48, 0.43), Color(0.10, 0.045, 0.022), 1.32)
+    _label_at("EMERSON", Vector3(-1.0, 2.75, 0.15), Color(0.98, 1, 1), 42)
+    _label_at("DIAMOND", Vector3(0.85, 2.75, 0.15), Color(0.98, 1, 1), 42)
+    _camera(Vector3(0, 2.45, 5.3), Vector3(0, 1.48, 0), 37)
 
-func _render_skin_range() -> void:
-    _floor(Vector2(12, 10))
-    var tones := [Color(0.25,0.13,0.08), Color(0.36,0.21,0.13), Color(0.49,0.31,0.20), Color(0.62,0.42,0.29)]
-    var names := ["Tone A", "Tone B", "Tone C", "Tone D"]
+func _render_hair_variation() -> void:
+    _floor(Vector2(15, 11), Color(0.42, 0.39, 0.35))
+    _box("hair_board_backdrop", Vector3(0, 3.5, -3.2), Vector3(15, 7, 0.25), Color(0.23, 0.29, 0.33))
+    var paths := [MEN_DIR + "Casual_Hoodie.gltf", WOMEN_DIR + "Casual.gltf", WOMEN_DIR + "Punk.gltf", MEN_DIR + "Suit.gltf"]
+    var names := ["EMERSON • BLACK", "DIAMOND • DARK BROWN", "LAWR E N C I A • BLACK", "PATRICK • DARK BROWN"]
+    var tones := [Color(0.30,0.17,0.11), Color(0.43,0.27,0.18), Color(0.36,0.21,0.13), Color(0.49,0.31,0.20)]
+    var hairs := [Color(0.012,0.008,0.006), Color(0.12,0.055,0.026), Color(0.018,0.012,0.009), Color(0.085,0.038,0.018)]
+    var outfits := [Color(0.01,0.62,0.72), Color(0.02,0.48,0.43), Color(0.24,0.18,0.34), Color(0.12,0.15,0.19)]
     for i in range(4):
-        var actor := _character(MEN_DIR + "Casual_Hoodie.gltf", Vector3((i - 1.5) * 1.65, 0, 0), tones[i], Color(0.02, 0.56, 0.68), Color(0.035, 0.018, 0.012), 0.92)
-        _label(actor, names[i], 2.05)
-    _camera(Vector3(0, 2.55, 8.2), Vector3(0, 1.0, 0), 46)
+        var x := (float(i) - 1.5) * 2.8
+        _character(paths[i], Vector3(x, 0, 0), tones[i], outfits[i], hairs[i], 1.22)
+        _label_at(names[i], Vector3(x, 2.55, 0.1), Color(1, 0.98, 0.91), 30)
+    _camera(Vector3(0, 3.0, 9.4), Vector3(0, 1.2, 0), 49)
 
 func _render_antagonist_group() -> void:
-    _floor(Vector2(12, 10), Color(0.30, 0.31, 0.33))
-    var em := _character(MEN_DIR + "Casual_Hoodie.gltf", Vector3(-2.0, 0, 0), Color(0.30,0.17,0.11), Color(0.01,0.62,0.72), Color(0.035,0.018,0.012), 1.0)
-    var pat := _character(MEN_DIR + "Suit.gltf", Vector3(0, 0, 0), Color(0.42,0.25,0.16), Color(0.12,0.15,0.19), Color(0.035,0.018,0.012), 1.0)
-    var ant := _character(MEN_DIR + "Casual_2.gltf", Vector3(2.0, 0, 0), Color(0.25,0.13,0.08), Color(0.12,0.10,0.12), Color(0.012,0.008,0.006), 1.0)
-    _label(em, "EMERSON", 2.05)
-    _label(pat, "PATRICK", 2.05)
-    _label(ant, "ANTAGONIST", 2.05)
-    _camera(Vector3(0, 2.6, 9.2), Vector3(0, 1.0, 0), 47)
+    _floor(Vector2(14, 11), Color(0.30, 0.31, 0.33))
+    _box("dark_comparison_backdrop", Vector3(0, 3.5, -3.2), Vector3(14, 7, 0.25), Color(0.16, 0.19, 0.23))
+    var xs := [-3.4, 0.0, 3.4]
+    _character(MEN_DIR + "Casual_Hoodie.gltf", Vector3(xs[0], 0, 0), Color(0.30,0.17,0.11), Color(0.01,0.62,0.72), Color(0.035,0.018,0.012), 1.28)
+    _character(MEN_DIR + "Suit.gltf", Vector3(xs[1], 0, 0), Color(0.42,0.25,0.16), Color(0.12,0.15,0.19), Color(0.10,0.045,0.022), 1.28)
+    _character(MEN_DIR + "Worker.gltf", Vector3(xs[2], 0, 0), Color(0.25,0.13,0.08), Color(0.13,0.10,0.12), Color(0.012,0.008,0.006), 1.40)
+    _label_at("EMERSON", Vector3(xs[0] - 0.7, 2.7, 0.1), Color(0.98,1,1), 42)
+    _label_at("PATRICK", Vector3(xs[1] - 0.7, 2.7, 0.1), Color(0.98,1,1), 42)
+    _label_at("ANTAGONIST", Vector3(xs[2] - 1.0, 2.9, 0.1), Color(1,0.76,0.70), 38)
+    _camera(Vector3(0, 3.2, 11.5), Vector3(0, 1.25, 0), 48)
 
 func _render_city() -> void:
-    _floor(Vector2(60, 48), Color(0.39,0.38,0.34))
+    _floor(Vector2(60, 48), Color(0.32,0.34,0.35))
     _model(DT + "Street_2Lane.gltf", Vector3(0, 0.0, 0), 1.5)
     _model(DT + "Sidewalk_Straight_3m.gltf", Vector3(-5.0, 0.02, 0), 1.5)
     _model(DT + "Sidewalk_Straight_3m.gltf", Vector3(5.0, 0.02, 0), 1.5)
@@ -176,19 +206,23 @@ func _render_city() -> void:
     _model(DT + "Building_Medium_2_001.gltf", Vector3(8.0, 0, -9), 1.0, -10)
     _model(DT + "Building_Small_1.gltf", Vector3(-9.0, 0, 3), 1.0, 8)
     _model(DT + "Building_Medium_2_001.gltf", Vector3(9.0, 0, 3), 0.9, -8)
-    _model(CARS + "sedan.glb", Vector3(-2.0, 0.1, -2.0), 1.2, 90)
-    _model(CARS + "suv.glb", Vector3(2.5, 0.1, -7.0), 1.2, 90)
-    _model(CARS + "taxi.glb", Vector3(2.0, 0.1, 2.5), 1.2, -90)
-    _model(NATURE + "CommonTree_1.gltf", Vector3(-6.0, 0, -3), 1.5)
-    _model(NATURE + "CommonTree_3.gltf", Vector3(6.0, 0, -4), 1.4)
-    _model(NATURE + "Pine_5.gltf", Vector3(-6.0, 0, 6), 1.25)
+    _model(CARS + "sedan.glb", Vector3(-4.2, 0.1, -2.0), 1.0, 90)
+    _model(CARS + "suv.glb", Vector3(4.2, 0.1, -7.0), 1.0, 90)
+    _model(CARS + "taxi.glb", Vector3(-4.2, 0.1, 3.5), 1.0, 90)
+    _model(NATURE + "CommonTree_1.gltf", Vector3(-6.0, 0, -3), 1.35)
+    _model(NATURE + "CommonTree_3.gltf", Vector3(6.0, 0, -4), 1.30)
+    _model(NATURE + "Pine_5.gltf", Vector3(-6.0, 0, 6), 1.15)
     _model(DT + "Prop_Planter_Single.gltf", Vector3(4.8, 0, 4.0), 1.0)
     _model(NATURE + "Bush_Common_Flowers.gltf", Vector3(4.8, 0.25, 4.0), 0.65)
-    var em := _character(MEN_DIR + "Casual_Hoodie.gltf", Vector3(-0.8, 0.0, 5.0), Color(0.30,0.17,0.11), Color(0.01,0.62,0.72), Color(0.035,0.018,0.012), 1.0)
-    var di := _character(WOMEN_DIR + "Casual.gltf", Vector3(0.8, 0.0, 5.2), Color(0.43,0.27,0.18), Color(0.02,0.48,0.43), Color(0.045,0.022,0.014), 1.0)
-    _label(em, "EMERSON", 2.0)
-    _label(di, "DIAMOND", 2.0)
-    _camera(Vector3(0, 5.0, 13.0), Vector3(0, 1.1, -1.5), 62)
+    for z in range(-15, 12, 3):
+        _box("road_lane_dash", Vector3(0, 0.025, float(z)), Vector3(0.12, 0.025, 1.25), Color(0.88,0.84,0.70))
+    _box("shop_sign_left", Vector3(-8.9, 3.2, -2.5), Vector3(2.8, 0.65, 0.12), Color(0.04,0.32,0.40))
+    _label_at("CALDER MARKET", Vector3(-10.0, 3.1, -2.35), Color(1,0.94,0.78), 24)
+    _box("shop_sign_right", Vector3(8.8, 3.2, -4.5), Vector3(2.8, 0.65, 0.12), Color(0.55,0.22,0.10))
+    _label_at("CALDER STORES", Vector3(7.8, 3.1, -4.35), Color(1,0.94,0.78), 24)
+    _character(MEN_DIR + "Casual_Hoodie.gltf", Vector3(-0.75, 0.0, 5.0), Color(0.30,0.17,0.11), Color(0.01,0.62,0.72), Color(0.035,0.018,0.012), 1.0, 180)
+    _character(WOMEN_DIR + "Formal.gltf", Vector3(0.75, 0.0, 5.2), Color(0.43,0.27,0.18), Color(0.02,0.48,0.43), Color(0.10,0.045,0.022), 1.0, 180)
+    _camera(Vector3(0, 2.15, 10.8), Vector3(0, 1.35, -2.5), 66)
 
 func _clear_stage() -> void:
     for child in get_children():

@@ -1,16 +1,15 @@
-#if UNITY_EDITOR && UNITY_CLOUD_BUILD
+#if UNITY_EDITOR
 using System;
 using System.IO;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace GilesTech.Supercell.EditorTools
 {
     /// <summary>
-    /// Unity Cloud Build starts from a clean checkout, so generated scenes do not
-    /// exist yet. Create the project scenes and register them before Cloud Build
-    /// validates the Build Settings scene list.
+    /// Generates and registers the required scenes when Unity opens this project
+    /// in batch mode. This intentionally does not depend on UNITY_CLOUD_BUILD:
+    /// that symbol may not be defined for the Editor assembly in every builder.
     /// </summary>
     [InitializeOnLoad]
     internal static class SupercellCloudBuildSceneBootstrap
@@ -21,23 +20,39 @@ namespace GilesTech.Supercell.EditorTools
 
         static SupercellCloudBuildSceneBootstrap()
         {
+            ConfigureForBatchBuild();
+        }
+
+        [InitializeOnLoadMethod]
+        private static void OnEditorInitialized()
+        {
+            ConfigureForBatchBuild();
+        }
+
+        private static void ConfigureForBatchBuild()
+        {
             if (!Application.isBatchMode || configured)
                 return;
 
             configured = true;
             try
             {
+                Debug.Log("[SUPERCELL] Batch bootstrap started. Generating required scenes when absent.");
+
                 if (!File.Exists(MainMenuScene))
                 {
-                    Debug.Log("[SUPERCELL] Cloud build: generating MainMenu scene.");
+                    Debug.Log("[SUPERCELL] Generating MainMenu scene.");
                     SupercellMainMenuBuilder.Build();
                 }
 
                 if (!File.Exists(CalderScene))
                 {
-                    Debug.Log("[SUPERCELL] Cloud build: generating Calder vertical-slice scene.");
+                    Debug.Log("[SUPERCELL] Generating Calder vertical-slice scene.");
                     CalderVerticalSliceBuilder.Build();
                 }
+
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
                 if (!File.Exists(MainMenuScene) || !File.Exists(CalderScene))
                     throw new FileNotFoundException(
@@ -50,13 +65,13 @@ namespace GilesTech.Supercell.EditorTools
                 };
 
                 AssetDatabase.SaveAssets();
-                AssetDatabase.Refresh();
-                Debug.Log("[SUPERCELL] Cloud build scene setup complete. Enabled scenes: MainMenu, Calder_Vertical_Slice.");
+                Debug.Log("[SUPERCELL] Batch bootstrap completed. Enabled scenes: " +
+                    string.Join(", ", Array.ConvertAll(EditorBuildSettings.scenes, scene => scene.path)));
             }
             catch (Exception exception)
             {
                 Debug.LogException(exception);
-                throw;
+                EditorApplication.Exit(1);
             }
         }
     }

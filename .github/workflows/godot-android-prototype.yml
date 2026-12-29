@@ -59,6 +59,11 @@ jobs:
         run: |
           "$GODOT_BIN" --headless --editor --path . --quit
 
+      - name: Run prototype scene headlessly
+        working-directory: GodotPrototype
+        run: |
+          "$GODOT_BIN" --headless --path . --quit-after 3
+
       - name: Create CI-only Android debug signing key
         run: |
           keytool -genkeypair -v -keystore "$RUNNER_TEMP/supercell-debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"

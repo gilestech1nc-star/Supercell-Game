@@ -1,17 +1,11 @@
 name: Godot visual review evidence
 on:
   push:
-    branches: [godot-visual-review]
-    paths:
-      - '.github/workflows/godot-visual-review.yml'
-      - 'Review/**'
-      - 'project.godot'
+    branches:
+      - godot-visual-review
   pull_request:
-    branches: [godot-main-game]
-    paths:
-      - '.github/workflows/godot-visual-review.yml'
-      - 'Review/**'
-      - 'project.godot'
+    branches:
+      - godot-main-game
   workflow_dispatch:
 permissions:
   contents: read
@@ -50,6 +44,8 @@ jobs:
             mkdir -p "$target"
             unzip -o "$archive" -d "$target"
           done
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Debug all extracted intake paths
         shell: bash
         run: |

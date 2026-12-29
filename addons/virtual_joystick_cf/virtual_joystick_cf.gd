@@ -95,7 +95,7 @@ enum Modes {
 # Visual Group
 @export_group("Visual")
 ## The texture used for the virtual joystick base.
-@export var base_texture: Texture2D = preload("res://addons/virtual_joystick_cf/textures/base_texture.svg"):
+@export var base_texture: Texture2D = null:
 	set(value):
 		base_texture = value
 		if not is_node_ready():
@@ -111,7 +111,7 @@ enum Modes {
 			update_configuration_warnings()
 
 ## The texture used for the virtual joystick stick.
-@export var stick_texture: Texture2D = preload("res://addons/virtual_joystick_cf/textures/stick_texture.svg"):
+@export var stick_texture: Texture2D = null:
 	set(value):
 		stick_texture = value
 		if not is_node_ready():
@@ -269,6 +269,10 @@ func _ready() -> void:
 	set_notify_transform(true)
 	%Base.show_behind_parent = true
 	%Stick.show_behind_parent = true
+	if base_texture == null:
+		base_texture = %Base.texture
+	if stick_texture == null:
+		stick_texture = %Stick.texture
 	if not Engine.is_editor_hint():
 		_set_input_deadzones()
 		await get_tree().process_frame

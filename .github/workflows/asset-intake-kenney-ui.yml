@@ -42,6 +42,7 @@ jobs:
           grep -Eqi 'CC0|Creative Commons Zero' intake/MIRROR_LICENSE.md
           grep -Eqi 'Kenney' intake/MIRROR_LICENSE.md
           curl --fail --location https://raw.githubusercontent.com/bill2432/kenney-2d-mirror/main/README.md -o intake/MIRROR_README.md
+          python3 -m pip install --disable-pip-version-check Pillow
           python3 - <<'PY'
           import json, pathlib, zipfile, hashlib, re
           from PIL import Image
@@ -49,6 +50,10 @@ jobs:
           archive=root/"download/kenney_ui-pack.zip"
           out=root/"extracted"
           rows=[]
+          license_path=next((p for p in out.rglob("*") if p.is_file() and p.name.lower() in {"license.txt","license","licence.txt","copying"}),None)
+          if license_path is None: raise SystemExit("No embedded licence file in archive; failing closed")
+          license_text=license_path.read_text(errors="replace")
+          if not re.search("CC0|Creative Commons Zero",license_text,re.I): raise SystemExit("Embedded archive licence does not explicitly identify CC0")
           for p in sorted(out.rglob("*")):
               if not p.is_file(): continue
               item={"path":str(p.relative_to(out)),"bytes":p.stat().st_size}
@@ -67,7 +72,9 @@ jobs:
             "mirror_pinned_sha256":hashlib.sha256(archive.read_bytes()).hexdigest(),
             "archive_bytes":archive.stat().st_size,
             "mirror_license_file":"intake/MIRROR_LICENSE.md",
-            "license_claim":"CC0-1.0 (mirror repository claim; official Kenney pack page also publishes CC0)",
+            "embedded_archive_license":str(license_path.relative_to(out)),
+            "embedded_license_excerpt":license_text[:1200],
+            "license_claim":"CC0-1.0 (embedded archive licence checked; mirror repo licence checked; official Kenney pack page publishes CC0)",
             "archive_contains_license_or_readme":license_files,
             "archive_files":rows,
             "file_count":len(rows),

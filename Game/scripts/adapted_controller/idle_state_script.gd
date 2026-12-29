@@ -2,10 +2,10 @@ extends State
 class_name IdleState
 
 var state_name := "Idle"
-var play_char: SupercellPlayerCharacter
+var play_char: Variant
 
 func enter(char_ref: CharacterBody3D) -> void:
-	play_char = char_ref as SupercellPlayerCharacter
+	play_char = char_ref
 	play_char.play_locomotion(&"idle")
 
 func physics_update(delta: float) -> void:

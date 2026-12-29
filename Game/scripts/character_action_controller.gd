@@ -125,7 +125,7 @@ func _install_generated_locomotion() -> void:
 			push_error("CharacterActionController: could not create animation library.")
 			return
 	for state in ["Walk", "Run", "Jump", "Fall", "Land"]:
-		var clip_name := "Generated" + state
+		var clip_name: String = "Generated" + state
 		if library.has_animation(clip_name):
 			continue
 		var clip := _make_bone_clip(state)
@@ -167,7 +167,7 @@ func _make_bone_clip(state: String) -> Animation:
 		animation.track_set_interpolation_type(track, Animation.INTERPOLATION_LINEAR)
 		var base_rotation := skeleton.get_bone_pose_rotation(bone_index)
 		for phase in phases:
-			var time := duration * phase
+			var time: float = duration * phase
 			var offset := _bone_rotation(state, bone_name, phase)
 			animation.track_insert_key(track, time, base_rotation * Quaternion.from_euler(offset))
 	return animation

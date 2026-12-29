@@ -3,7 +3,7 @@ extends Control
 const GAME_SCENE := "res://Game/scenes/main.tscn"
 const SAVE_PATH := "user://supercell_save.json"
 const CREDITS_SCENE := "res://Game/scenes/credits.tscn"
-const STUDIO_ICON_PATH := "res://Assets/Art/Branding/GilesTechStudios_Logo.svg"
+const STUDIO_ICON_PATH := "res://Assets/Art/Branding/GilesTechStudios_AppIcon.svg"
 var continue_button: Button
 var settings_panel: PanelContainer
 

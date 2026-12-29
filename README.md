@@ -42,6 +42,10 @@ Only one stage is active at a time. Stage 2 cannot begin until the owner approve
 
 The nine imported character FBX scenes currently contain authored `Idle`, `Walk`, `Run`, `Jump`, `Pulse` and `Talk` clips. Authored `Fall` and `Land` clips are not present. Emerson's current fall/land states use procedural pose-based fallback clips; these are placeholders, not final animation takes. The other eight characters are not yet wired into the playable controller.
 
+## Latest Stage 1B build
+
+The latest successful Android development export is [GitHub Actions run #71](https://github.com/gilestech1nc-star/Supercell-Game/actions/runs/52566630879), source commit `dc364defabc85f9601bc145d73fe598a5f`. APK size is 28.80 MiB; minimum Android API is 24 and target API is 35. This build has passed CI but still requires physical-phone visual and control acceptance.
+
 ## Android CI
 
 Workflow: [SUPERCELL Android Development Build](.github/workflows/supercell-android.yml)

@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   generate-assets:
@@ -75,6 +75,81 @@ jobs:
           test -s "$HOME/SUPERCELL_Character_Exports/UnityImport/README.txt"
           test "$(find "$HOME/SUPERCELL_Character_Exports/UnityImport/Assets/ThirdParty/Characters/GameReady" -maxdepth 1 -name '*.fbx' | wc -l)" -eq 9
           test "$(find "$HOME/SUPERCELL_Character_Exports/UnityImport/Assets/ThirdParty/Environment/StreetProps" -maxdepth 1 -name '*.fbx' | wc -l)" -eq 6
+
+      - name: Install validated FBX assets into the production Unity project
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil, uuid
+          source = Path.home() / "SUPERCELL_Character_Exports" / "UnityImport" / "Assets" / "ThirdParty"
+          target = Path("Assets/ThirdParty")
+          character_src = source / "Characters" / "GameReady"
+          prop_src = source / "Environment" / "StreetProps"
+          character_dst = target / "Characters" / "GameReady"
+          prop_dst = target / "Environment" / "StreetProps"
+          character_dst.mkdir(parents=True, exist_ok=True)
+          prop_dst.mkdir(parents=True, exist_ok=True)
+          files = list(character_src.glob("*.fbx")) + list(prop_src.glob("*.fbx"))
+          if len([p for p in files if p.parent == character_src]) != 9 or len([p for p in files if p.parent == prop_src]) != 6:
+              raise SystemExit("Expected exactly 9 character FBX and 6 prop FBX files")
+          for src in files:
+              dst = (character_dst if src.parent == character_src else prop_dst) / src.name
+              shutil.copy2(src, dst)
+              rel = dst.as_posix()
+              guid = uuid.uuid5(uuid.NAMESPACE_URL, "https://gilestech1nc-star/Supercell-Game/" + rel).hex
+              meta = dst.with_suffix(dst.suffix + ".meta")
+              meta.write_text(
+                  "fileFormatVersion: 2\\n"
+                  f"guid: {guid}\\n"
+                  "ModelImporter:\\n"
+                  "  serializedVersion: 22200\\n"
+                  "  internalIDToNameTable: []\\n"
+                  "  externalObjects: {}\\n"
+                  "  materials:\\n"
+                  "    materialImportMode: 2\\n"
+                  "    materialName: 0\\n"
+                  "    materialSearch: 1\\n"
+                  "    materialLocation: 1\\n"
+                  "  meshes:\\n"
+                  "    globalScale: 1\\n"
+                  "    meshCompression: 0\\n"
+                  "    addColliders: 0\\n"
+                  "    importBlendShapes: 1\\n"
+                  "    importCameras: 0\\n"
+                  "    importLights: 0\\n"
+                  "    keepQuads: 0\\n"
+                  "    weldVertices: 1\\n"
+                  "    preserveHierarchy: 0\\n"
+                  "    skinWeightsMode: 0\\n"
+                  "    maxBonesPerVertex: 4\\n"
+                  "    minBoneWeight: 0.001\\n"
+                  "    optimizeBones: 1\\n"
+                  "    assetBundleName:\\n"
+                  "    assetBundleVariant:\\n"
+                  "  animations:\\n"
+                  "    legacyGenerateAnimations: 4\\n"
+                  "    bakeSimulation: 0\\n"
+                  "    resampleCurves: 1\\n"
+                  "    animationCompression: 1\\n"
+                  "    animationRotationError: 0.5\\n"
+                  "    animationPositionError: 0.5\\n"
+                  "    animationScaleError: 0.5\\n"
+                  "    clipAnimations: []\\n",
+                  encoding="utf-8")
+          print(f"Installed {len(files)} FBX files and matching metadata files")
+          PY
+          test -s Assets/ThirdParty/Characters/GameReady/Emerson.fbx
+          test -s Assets/ThirdParty/Characters/GameReady/Diamond.fbx
+          test -s Assets/ThirdParty/Environment/StreetProps/Calder_Kiosk_07.fbx
+          git add Assets/ThirdParty/Characters/GameReady Assets/ThirdParty/Environment/StreetProps
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Add generated SUPERCELL character and environment assets"
+            git push
+          fi
 
       - name: Upload generated and validated 3D source assets
         uses: actions/upload-artifact@v4

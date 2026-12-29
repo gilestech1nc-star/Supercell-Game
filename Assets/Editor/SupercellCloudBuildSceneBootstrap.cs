@@ -7,45 +7,69 @@ using UnityEngine;
 namespace GilesTech.Supercell.EditorTools
 {
     /// <summary>
-    /// Generates and registers the required scenes when Unity opens this project
-    /// in batch mode. This intentionally does not depend on UNITY_CLOUD_BUILD:
-    /// that symbol may not be defined for the Editor assembly in every builder.
+    /// Generates and registers required scenes after the batch Editor has completed
+    /// its initial startup and Asset Database refresh.
     /// </summary>
     [InitializeOnLoad]
     internal static class SupercellCloudBuildSceneBootstrap
     {
         private const string MainMenuScene = "Assets/Scenes/MainMenu.unity";
         private const string CalderScene = "Assets/Scenes/Calder_Vertical_Slice.unity";
+        private static bool scheduled;
         private static bool configured;
 
         static SupercellCloudBuildSceneBootstrap()
         {
-            ConfigureForBatchBuild();
+            ScheduleBatchBootstrap();
         }
 
         [InitializeOnLoadMethod]
         private static void OnEditorInitialized()
         {
-            ConfigureForBatchBuild();
+            ScheduleBatchBootstrap();
+        }
+
+        private static void ScheduleBatchBootstrap()
+        {
+            if (!Application.isBatchMode || scheduled || configured)
+                return;
+
+            scheduled = true;
+            // delayCall runs after the current initialization/import callback has
+            // returned. This prevents NewScene from running inside Unity startup.
+            EditorApplication.delayCall += ConfigureForBatchBuild;
         }
 
         private static void ConfigureForBatchBuild()
         {
+            scheduled = false;
+
             if (!Application.isBatchMode || configured)
                 return;
+
+            // Unity can still be compiling or importing after the first delayed
+            // callback. Wait for a quiet Editor update before touching scenes.
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+            {
+                ScheduleBatchBootstrap();
+                return;
+            }
 
             configured = true;
             try
             {
-                Debug.Log("[SUPERCELL] Batch bootstrap started. Generating required scenes when absent.");
+                Debug.Log("[SUPERCELL] Batch bootstrap started after Editor initialization.");
 
-                if (!File.Exists(MainMenuScene))
+                if (!AssetDatabase.IsValidFolder("Assets/Scenes"))
+                    AssetDatabase.CreateFolder("Assets", "Scenes");
+
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(MainMenuScene) == null)
                 {
                     Debug.Log("[SUPERCELL] Generating MainMenu scene.");
                     SupercellMainMenuBuilder.Build();
                 }
 
-                if (!File.Exists(CalderScene))
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(CalderScene) == null)
                 {
                     Debug.Log("[SUPERCELL] Generating Calder vertical-slice scene.");
                     CalderVerticalSliceBuilder.Build();
@@ -54,9 +78,13 @@ namespace GilesTech.Supercell.EditorTools
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
-                if (!File.Exists(MainMenuScene) || !File.Exists(CalderScene))
+                if (AssetDatabase.LoadAssetAtPath<SceneAsset>(MainMenuScene) == null ||
+                    AssetDatabase.LoadAssetAtPath<SceneAsset>(CalderScene) == null ||
+                    !File.Exists(MainMenuScene) || !File.Exists(CalderScene))
+                {
                     throw new FileNotFoundException(
                         "SUPERCELL scene generation did not produce both required scenes.");
+                }
 
                 EditorBuildSettings.scenes = new[]
                 {

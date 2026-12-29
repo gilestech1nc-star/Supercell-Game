@@ -18,11 +18,11 @@ var yaw := 0.0
 var pitch := -0.16
 var hud: CanvasLayer
 var character_visual: Node3D
-var player_animation: AnimationPlayer
+var player_action_controller: CharacterActionController
 var diamond_animation: AnimationPlayer
-var player_animation_name := ""
 
 const CHARACTER_CATALOG = preload("res://Game/scripts/character_catalog.gd")
+const CHARACTER_ACTION_CONTROLLER = preload("res://Game/scripts/character_action_controller.gd")
 const CALDER_PROPS: Dictionary = {
 	"kiosk": preload("res://Assets/ThirdParty/Environment/StreetProps/Calder_Kiosk_07.fbx"),
 	"bench": preload("res://Assets/ThirdParty/Environment/StreetProps/Calder_Transit_Bench.fbx"),
@@ -65,6 +65,8 @@ func _physics_process(delta: float) -> void:
 	if dialogue_active:
 		player.velocity = Vector3.ZERO
 		return
+	var was_on_floor := player.is_on_floor()
+	var started_jump := was_on_floor and jump_requested
 	var input_vector := move_vector
 	if input_vector.length() < 0.05:
 		input_vector = Vector2(
@@ -76,15 +78,15 @@ func _physics_process(delta: float) -> void:
 	var speed := SPRINT_SPEED if sprint_touch or Input.is_key_pressed(KEY_SHIFT) else PLAYER_SPEED
 	player.velocity.x = direction.x * speed
 	player.velocity.z = direction.z * speed
-	if not player.is_on_floor():
+	if not was_on_floor:
 		player.velocity.y -= 9.8 * delta
-	elif jump_requested:
+	elif started_jump:
 		player.velocity.y = JUMP_VELOCITY
 	jump_requested = false
 	if direction.length() > 0.08:
 		player.rotation.y = lerp_angle(player.rotation.y, atan2(-direction.x, -direction.z), delta * 10.0)
 	player.move_and_slide()
-	_update_player_animation(direction.length(), speed)
+	_update_player_animation(direction.length(), speed, was_on_floor, started_jump)
 	_update_interaction_state()
 	if mission_stage == 2 and signal_revealed and player.global_position.distance_to(signal_receiver.global_position) <= 3.2:
 		_complete_first_mission()
@@ -145,13 +147,27 @@ func _play_animation(animation_player: AnimationPlayer, animation_key: String) -
 				animation_player.play(animation_name)
 			return
 
-func _update_player_animation(move_amount: float, speed: float) -> void:
-	var desired_animation := "Idle"
+func _update_player_animation(move_amount: float, speed: float, was_on_floor: bool, started_jump: bool) -> void:
+	if player_action_controller == null:
+		return
+	if started_jump:
+		player_action_controller.play_locomotion(&"jump")
+		return
+	if not player.is_on_floor():
+		if player.velocity.y < -0.12:
+			player_action_controller.play_locomotion(&"fall")
+		elif player_action_controller.current_locomotion != &"jump":
+			player_action_controller.play_locomotion(&"jump")
+		return
+	if not was_on_floor:
+		player_action_controller.play_locomotion(&"land")
+		return
+	if player_action_controller.current_locomotion == &"land" and player_action_controller.animation_player != null and player_action_controller.animation_player.is_playing():
+		return
 	if move_amount > 0.08:
-		desired_animation = "Run" if speed >= SPRINT_SPEED else "Walk"
-	if desired_animation != player_animation_name:
-		player_animation_name = desired_animation
-		_play_animation(player_animation, desired_animation)
+		player_action_controller.play_locomotion(&"run" if speed >= SPRINT_SPEED else &"walk")
+	else:
+		player_action_controller.play_locomotion(&"idle")
 
 func _update_interaction_state() -> void:
 	if diamond_character == null or dialogue_active:
@@ -475,8 +491,11 @@ func _build_player() -> void:
 	character_visual = CHARACTER_CATALOG.instantiate_character("emerson")
 	character_visual.name = "Emerson_Imported_Character"
 	player.add_child(character_visual)
-	player_animation = _find_character_animation_player(character_visual)
-	_play_animation(player_animation, "Idle")
+	player_action_controller = CHARACTER_ACTION_CONTROLLER.new() as CharacterActionController
+	player_action_controller.name = "CharacterActionController"
+	player.add_child(player_action_controller)
+	if not player_action_controller.bind_character(character_visual):
+		push_error("SUPERCELL could not bind Emerson's animation controller.")
 	var collision := CollisionShape3D.new()
 	var capsule_shape := CapsuleShape3D.new()
 	capsule_shape.radius = 0.42

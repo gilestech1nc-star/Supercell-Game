@@ -290,7 +290,7 @@ func _update_player_animation(move_amount: float, speed: float, was_on_floor: bo
 	if player_action_controller.current_locomotion == &"land" and player_action_controller.animation_player != null and player_action_controller.animation_player.is_playing():
 		return
 	if move_amount > 0.08:
-		var running := speed >= SPRINT_SPEED
+		var running := (sprint_touch or Input.is_key_pressed(KEY_SHIFT) or move_amount >= 0.78) and stamina_value > 0.0
 		player_action_controller.play_locomotion(&"run" if running else &"walk")
 		if player_action_controller.animation_player != null:
 			player_action_controller.animation_player.speed_scale = clampf(speed / (SPRINT_SPEED if running else PLAYER_SPEED), 0.65, 1.25)

@@ -1,0 +1,99 @@
+# SUPERCELL Engine Decision
+
+**Decision date:** 29 December 2026  
+**Decision owner:** Project owner  
+**Status:** Approved, conditional  
+**Official engine:** Godot 4.5.1  
+**Official development branch:** `godot-main-game`  
+**Preserved legacy branch:** `main` (Unity project)
+
+## Decision
+
+Godot 4.5.1 is the official engine for active SUPERCELL development. All new approved game work and Android development builds must use the `godot-main-game` branch.
+
+This decision is conditional on the project meeting its movement, animation, Android build and device-validation gates. If Emerson cannot move correctly with the required animation states, or Android exports repeatedly fail after reasonable diagnosis and fixes, development pauses for an explicit engine reassessment.
+
+## Engine lock and preservation rules
+
+1. No engine switch, migration or change of official engine is allowed without the project owner's explicit approval.
+2. `godot-main-game` is the active source of truth for Godot development and Android builds.
+3. `main` remains the preserved Unity branch. Do not delete it, force-push over it, rewrite its history, or remove its Unity project files without explicit permission.
+4. Unity-specific assets, scripts, scenes and pipeline work are legacy material; they are not assumed to be compatible with Godot.
+5. Do not silently move or archive Unity files. Any future folder reorganisation requires an explicit, reviewed plan and owner approval.
+6. Keep changes scoped to the approved stage. Stage 1 is Emerson locomotion only: idle, walk, run, jump, fall and land. Combat, dodge, abilities, mobile-button redesign and environment redesign are out of scope.
+
+## Animation evidence gate
+
+The nine character source FBX files currently expose an identifiable `Idle` animation take. The source files do not expose identifiable authored `Walk`, `Run`, `Jump`, `Fall` or `Land` takes in the current binary-name audit.
+
+The current Godot controller contains procedural pose-based movement clip generation for Emerson. These generated clips are placeholders, not authored source animation takes. Their runtime playback and visual quality must be tested; code presence is not proof of successful animation.
+
+## Android CI build
+
+The official workflow is:
+
+`.github/workflows/supercell-android.yml`
+
+It runs on pushes to `godot-main-game` when relevant Godot/game asset/workflow paths change, and can also be started manually with GitHub Actions' **Run workflow** control.
+
+The workflow currently:
+1. Checks out the repository branch.
+2. Installs Java 17 (Temurin).
+3. Installs Android SDK platform 35 and build-tools 35.0.0.
+4. Downloads Godot 4.5.1 stable and matching 4.5.1 Android export templates.
+5. Verifies the nine character FBX source files.
+6. Imports and headlessly validates the Godot project and main scene.
+7. Runs the Emerson movement smoke test.
+8. Creates an ephemeral CI-only Android debug signing key.
+9. Exports an ARM64 Android development APK.
+10. Uploads `SUPERCELL-Android-Development.apk` as the `SUPERCELL-Android-Development` workflow artifact for 14 days.
+
+A workflow run is not considered successful until all validation steps and the APK export/upload complete successfully. A previous successful run from before a code change does not validate that later change.
+
+## Local Android export prerequisites
+
+- Godot **4.5.1 stable**.
+- The matching Godot **4.5.1 Android export templates** installed through Godot's export-template manager.
+- Java 17.
+- Android SDK with platform 35 and build-tools 35.0.0.
+- The Android export preset in `export_presets.cfg`.
+
+Open the project in Godot 4.5.1, allow the initial asset import to finish, then use **Project → Export → Android** and choose the Android preset. For a development test build, export a debug APK. For a Play Store release, configure a separately protected release keystore and export an AAB; never commit keystore files or passwords to the repository.
+
+## Downloading the CI APK
+
+1. Open the repository's **Actions** tab.
+2. Open the successful **SUPERCELL Android Development Build** run for the exact commit being tested.
+3. Confirm the run's commit SHA matches the intended `godot-main-game` commit.
+4. Under **Artifacts**, download `SUPERCELL-Android-Development`.
+5. Extract the ZIP and install `SUPERCELL-Android-Development.apk` on a compatible ARM64 Android device.
+
+The artifact is a development/debug APK, not a Play Store release. Its size and minimum Android version must be reported from the actual exported APK and preset, not guessed from earlier builds.
+
+## Stage 1 acceptance and reporting
+
+Stage 1 is limited to Emerson in the live Calder player scene:
+- Idle while stationary.
+- Walk at normal movement speed.
+- Run while sprint input is held.
+- Jump on takeoff.
+- Fall while airborne and descending.
+- Land on ground contact and return cleanly to idle or locomotion.
+
+Before Stage 1 code changes, provide the nine-character source animation audit, with Emerson first. After implementation, run the Android GitHub Actions workflow, inspect logs, fix failures and rerun as necessary. Report only verified results, including:
+- commit SHA and workflow run link;
+- successful APK artifact link;
+- actual APK file size;
+- Android minimum version from the export configuration/APK metadata;
+- controls used to test movement;
+- which animations are authored source clips, procedural placeholders, missing or visually unverified.
+
+Do not call Stage 1 complete based solely on a successful script smoke test. It must also export successfully and receive a real-device movement check.
+
+## Current baseline at decision time
+
+The Godot branch head when this decision was recorded was:
+
+`d020fbd6d6fe110fbca20dcb8467303125e33925`
+
+This is a recorded baseline, not a claim that the latest Stage 1 implementation or Android export has passed.

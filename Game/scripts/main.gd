@@ -20,10 +20,13 @@ var hud: CanvasLayer
 var character_visual: Node3D
 
 const EMERSON_SCENE: PackedScene = preload("res://Assets/ThirdParty/Characters/GameReady/Emerson.fbx")
+const DIAMOND_SCENE: PackedScene = preload("res://Assets/ThirdParty/Characters/GameReady/Diamond.fbx")
+var diamond_character: Node3D
 
 func _ready() -> void:
 	_build_city()
 	_build_player()
+	_build_diamond()
 	_build_hud()
 
 func _physics_process(delta: float) -> void:
@@ -176,6 +179,26 @@ func _build_player() -> void:
 	camera.current = true
 	arm.add_child(camera)
 
+func _build_diamond() -> void:
+	diamond_character = DIAMOND_SCENE.instantiate() as Node3D
+	diamond_character.name = "Diamond_Story_Character"
+	diamond_character.position = Vector3(3.2, 0.0, -1.5)
+	add_child(diamond_character)
+	var marker := OmniLight3D.new()
+	marker.name = "Diamond_Signal_Marker"
+	marker.position = Vector3(0.0, 2.2, 0.0)
+	marker.light_color = Color(0.12, 0.78, 0.95)
+	marker.light_energy = 0.65
+	marker.omni_range = 4.0
+	diamond_character.add_child(marker)
+	var label := Label3D.new()
+	label.name = "Character_Name"
+	label.text = "DIAMOND"
+	label.position = Vector3(0.0, 2.15, 0.0)
+	label.font_size = 32
+	label.modulate = Color(0.55, 0.9, 1.0)
+	diamond_character.add_child(label)
+
 func _build_hud() -> void:
 	hud = CanvasLayer.new()
 	add_child(hud)
@@ -186,7 +209,7 @@ func _build_hud() -> void:
 	title.add_theme_color_override("font_color", Color(0.65, 0.92, 0.98))
 	hud.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "CALDER 2038  •  EMERSON"
+	subtitle.text = "CHAPTER 01  •  FIND DIAMOND"
 	subtitle.position = Vector2(30, 52)
 	subtitle.add_theme_font_size_override("font_size", 13)
 	subtitle.add_theme_color_override("font_color", Color(0.78, 0.84, 0.88))

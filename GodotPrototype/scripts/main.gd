@@ -17,6 +17,9 @@ var touch_start := Vector2.ZERO
 var yaw := 0.0
 var pitch := -0.16
 var hud: CanvasLayer
+var character_visual: Node3D
+
+const EMERSON_SCENE: PackedScene = preload("res://Assets/ThirdParty/Characters/GameReady/Emerson.fbx")
 
 func _ready() -> void:
 	_build_city()
@@ -72,7 +75,7 @@ func _input(event: InputEvent) -> void:
 				sprint_touch = false
 	elif event is InputEventScreenDrag:
 		if event.index == move_touch:
-			var offset := (event.position - touch_start) / Vector2(size.x, size.y)
+			var offset: Vector2 = (event.position - touch_start) / Vector2(size.x, size.y)
 			move_vector = Vector2(clampf(offset.x * 3.2, -1.0, 1.0), clampf(offset.y * 3.2, -1.0, 1.0))
 		elif event.index == look_touch:
 			yaw -= event.relative.x * LOOK_SENSITIVITY
@@ -151,18 +154,9 @@ func _build_player() -> void:
 	player.name = "Emerson_Player"
 	player.position = Vector3(0, 0.92, 7)
 	add_child(player)
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.42
-	capsule.height = 1.8
-	var body_mesh := MeshInstance3D.new()
-	body_mesh.mesh = capsule
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.08, 0.68, 0.78)
-	mat.metallic = 0.12
-	mat.roughness = 0.48
-	body_mesh.material_override = mat
-	body_mesh.position.y = 0.9
-	player.add_child(body_mesh)
+	character_visual = EMERSON_SCENE.instantiate() as Node3D
+	character_visual.name = "Emerson_Imported_Character"
+	player.add_child(character_visual)
 	var collision := CollisionShape3D.new()
 	var capsule_shape := CapsuleShape3D.new()
 	capsule_shape.radius = 0.42
@@ -192,7 +186,7 @@ func _build_hud() -> void:
 	title.add_theme_color_override("font_color", Color(0.65, 0.92, 0.98))
 	hud.add_child(title)
 	var subtitle := Label.new()
-	subtitle.text = "PROTOTYPE BUILD  •  EMERSON"
+	subtitle.text = "CALDER 2038  •  EMERSON"
 	subtitle.position = Vector2(30, 52)
 	subtitle.add_theme_font_size_override("font_size", 13)
 	subtitle.add_theme_color_override("font_color", Color(0.78, 0.84, 0.88))

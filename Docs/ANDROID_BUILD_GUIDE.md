@@ -12,6 +12,8 @@ The workflow installs:
 - Java 17 (Temurin)
 - Android SDK platform 35
 - Android build-tools 35.0.0
+- Export preset minimum Android API 24 (Android 7.0)
+- Export preset target Android API 35
 - Godot 4.5.1 stable
 - Matching Godot 4.5.1 Android export templates
 

@@ -26,6 +26,7 @@ func _build_menu() -> void:
 	title.text = "SUPERCELL"
 	title.anchor_left = 0.08
 	title.anchor_top = 0.12
+	title.anchor_bottom = 0.22
 	title.anchor_right = 0.92
 	title.add_theme_font_size_override("font_size", 54)
 	title.add_theme_color_override("font_color", Color(0.72, 0.94, 1.0))
@@ -36,6 +37,7 @@ func _build_menu() -> void:
 	subtitle.text = "CALDER  •  2038"
 	subtitle.anchor_left = 0.08
 	subtitle.anchor_top = 0.24
+	subtitle.anchor_bottom = 0.31
 	subtitle.anchor_right = 0.92
 	subtitle.add_theme_font_size_override("font_size", 18)
 	subtitle.add_theme_color_override("font_color", Color(0.48, 0.75, 0.82))
@@ -46,6 +48,7 @@ func _build_menu() -> void:
 	tagline.text = "One discovery will connect two families."
 	tagline.anchor_left = 0.08
 	tagline.anchor_top = 0.32
+	tagline.anchor_bottom = 0.40
 	tagline.anchor_right = 0.92
 	tagline.add_theme_font_size_override("font_size", 16)
 	tagline.add_theme_color_override("font_color", Color(0.72, 0.78, 0.84))

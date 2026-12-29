@@ -25,6 +25,16 @@ func _run_smoke_test() -> void:
 		_fail("Emerson Skeleton3D was not found.")
 		return
 
+	var source_clips := controller.get_source_animation_names()
+	var has_idle := false
+	for clip_name in source_clips:
+		if clip_name.to_lower().contains("idle"):
+			has_idle = true
+			break
+	if not has_idle:
+		_fail("Emerson source FBX did not import an Idle clip.")
+		return
+
 	var required_states := ["idle", "walk", "run", "jump", "fall", "land"]
 	for state in required_states:
 		var state_name := StringName(state)
@@ -38,24 +48,68 @@ func _run_smoke_test() -> void:
 			_fail("Locomotion state has no playable animation tracks: " + state)
 			return
 
-	var start_position := player.global_position
+	# Verify the live controller selects walk and run from actual movement input.
+	var grounded_frames := 0
+	while not player.is_on_floor() and grounded_frames < 90:
+		await physics_frame
+		grounded_frames += 1
+	if not player.is_on_floor():
+		_fail("Emerson did not settle on the Calder street floor.")
+		return
+
 	game.set("move_vector", Vector2(0, -1))
+	game.set("sprint_touch", false)
+	var walk_start := player.global_position
 	await physics_frame
-	if player.global_position.distance_to(start_position) < 0.001:
+	if player.global_position.distance_to(walk_start) < 0.001:
 		_fail("Emerson did not move in the Calder test scene.")
+		return
+	if controller.current_locomotion != &"walk":
+		_fail("Live movement input did not select the walk state.")
+		return
+
+	game.set("sprint_touch", true)
+	await physics_frame
+	if controller.current_locomotion != &"run":
+		_fail("Sprint input did not select the run state.")
 		return
 
 	game.set("move_vector", Vector2.ZERO)
+	game.set("sprint_touch", false)
+	await physics_frame
+	if controller.current_locomotion != &"idle":
+		_fail("Releasing movement did not return Emerson to idle.")
+		return
+
+	# Exercise the complete jump -> fall -> land transition in the live scene.
 	game.set("jump_requested", true)
 	await physics_frame
-	if player.velocity.y <= 0.0:
-		_fail("Emerson jump input did not produce upward velocity.")
+	if player.velocity.y <= 0.0 or controller.current_locomotion != &"jump":
+		_fail("Emerson jump input did not start the jump state.")
+		return
+
+	var fall_seen := false
+	var land_seen := false
+	for frame_index in range(150):
+		await physics_frame
+		if controller.current_locomotion == &"fall":
+			fall_seen = true
+		if controller.current_locomotion == &"land":
+			land_seen = true
+		if land_seen and player.is_on_floor():
+			break
+	if not fall_seen:
+		_fail("The live jump did not transition into the fall state.")
+		return
+	if not land_seen:
+		_fail("The live jump did not transition into the land state.")
 		return
 
 	print("EMERSON_MOVEMENT_SMOKE_PASS")
-	print("Source FBX clips: ", controller.get_source_animation_names())
+	print("Source FBX clips: ", source_clips)
 	print("Generated runtime movement clips: ", controller.generated_locomotion)
-	print("Verified states: ", required_states)
+	print("Skeleton bone count: ", controller.skeleton.get_bone_count())
+	print("Verified live states: ", required_states)
 	game.queue_free()
 	quit(0)
 

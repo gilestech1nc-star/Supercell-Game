@@ -61,14 +61,17 @@ func _run_smoke_test() -> void:
 	game.set("sprint_touch", false)
 	var walk_start := player.global_position
 	await physics_frame
+	await physics_frame
 	if player.global_position.distance_to(walk_start) < 0.001:
 		_fail("Emerson did not move in the Calder test scene.")
 		return
 	if controller.current_locomotion != &"walk":
+		print("Walk diagnostic: state=", controller.current_locomotion, " floor=", player.is_on_floor(), " velocity=", player.velocity, " input=", game.get("move_vector"))
 		_fail("Live movement input did not select the walk state.")
 		return
 
 	game.set("sprint_touch", true)
+	await physics_frame
 	await physics_frame
 	if controller.current_locomotion != &"run":
 		_fail("Sprint input did not select the run state.")
@@ -77,12 +80,14 @@ func _run_smoke_test() -> void:
 	game.set("move_vector", Vector2.ZERO)
 	game.set("sprint_touch", false)
 	await physics_frame
+	await physics_frame
 	if controller.current_locomotion != &"idle":
 		_fail("Releasing movement did not return Emerson to idle.")
 		return
 
 	# Exercise the complete jump -> fall -> land transition in the live scene.
 	game.set("jump_requested", true)
+	await physics_frame
 	await physics_frame
 	if player.velocity.y <= 0.0 or controller.current_locomotion != &"jump":
 		_fail("Emerson jump input did not start the jump state.")

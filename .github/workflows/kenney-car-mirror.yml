@@ -1,0 +1,70 @@
+name: Kenney Car Kit mirror intake
+on:
+  workflow_dispatch:
+  push:
+    branches: [asset-intake-ci]
+    paths:
+      - .github/workflows/kenney-car-mirror.yml
+permissions:
+  contents: read
+jobs:
+  kenney-car-mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare intake
+        run: mkdir -p intake/kenney-car-kit/source intake/kenney-car-kit/extracted/models
+      - name: Fetch pinned CC0 mirror manifest and selected vehicles
+        run: |
+          python - <<'PY'
+          import json, hashlib, urllib.request
+          from pathlib import Path
+          repo = "Papyszoo/CC0-Public-Domain-Models"
+          manifest_commit = "6eff5b79357bff6bf9b578f7a50b29d8cb42ed74"
+          files_commit = "9cfd381e85fd7903ac1bbe6d7cc5aeb16a085ddb"
+          base = f"https://raw.githubusercontent.com/{repo}/{manifest_commit}/"
+          def get(url):
+              req=urllib.request.Request(url,headers={"User-Agent":"GilesTech-Asset-Intake"})
+              with urllib.request.urlopen(req,timeout=90) as r: return r.read()
+          license_text=get(base+"LICENSE").decode("utf-8","ignore")
+          if "CC0 1.0 Universal" not in license_text:
+              raise SystemExit("Root CC0 legal text did not verify.")
+          pack=json.loads(get(base+"packs/kenney-car-kit/pack.json"))
+          if pack.get("license")!="CC0":
+              raise SystemExit("Pack metadata does not declare CC0.")
+          manifest=json.loads(get(base+"packs/kenney-car-kit/store-manifest.json"))
+          wanted={"Ambulance","Delivery","Delivery Flat","Hatchback Sports","Sedan","Sedan Sports","Suv","Taxi","Van","Truck"}
+          items={x["name"]:x for x in manifest["items"] if x.get("name") in wanted}
+          if set(items)!=wanted: raise SystemExit("Selected vehicle set incomplete.")
+          filemap={x["path"]:x for x in manifest["files"]}
+          root=Path("intake/kenney-car-kit")
+          (root/"LICENSE_EVIDENCE.txt").write_text(
+            "Original creator: Kenney\nOfficial page: https://kenney.nl/assets/car-kit\n"
+            "Transport mirror: https://github.com/"+repo+"\nPinned manifest commit: "+manifest_commit+
+            "\nPinned model commit: "+files_commit+"\nRoot CC0 1.0 legal text and pack.json CC0 metadata verified.\n")
+          selected=[]
+          for name in sorted(wanted):
+              item=items[name]
+              for f in item["files"]:
+                  entry=filemap.get(f["path"])
+                  if not entry: raise SystemExit("Missing file hash entry: "+f["path"])
+                  url=f"https://raw.githubusercontent.com/{repo}/{files_commit}/"+f["path"]
+                  data=get(url)
+                  digest=hashlib.sha256(data).hexdigest()
+                  if digest!=entry["sha256"]: raise SystemExit("SHA256 mismatch: "+f["path"])
+                  out=root/"extracted"/"models"/Path(f["path"]).name
+                  out.parent.mkdir(parents=True,exist_ok=True); out.write_bytes(data)
+                  selected.append({"name":name,"file":str(out.relative_to(root/"extracted")),
+                    "bytes":len(data),"sha256":digest,"source_path":f["path"]})
+          manifest_out={"creator":"Kenney","pack":"Car Kit","official_source":"https://kenney.nl/assets/car-kit",
+            "mirror":"https://github.com/"+repo,"manifest_commit":manifest_commit,"model_commit":files_commit,
+            "license":"CC0 1.0; root legal text and pack metadata verified",
+            "selected_vehicle_count":len(selected),"selected_vehicles":selected}
+          (root/"INVENTORY.json").write_text(json.dumps(manifest_out,indent=2))
+          print(json.dumps(manifest_out,indent=2))
+          PY
+      - name: Upload selected vehicle proof
+        uses: actions/upload-artifact@v4
+        with:
+          name: kenney-car-kit-selected-mirror
+          path: intake/kenney-car-kit
+          retention-days: 14

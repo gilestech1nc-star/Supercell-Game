@@ -781,6 +781,7 @@ func _build_hud() -> void:
 	joystick_base = load("res://addons/virtual_joystick_cf/virtual_joystick_cf.tscn").instantiate() as Control
 	joystick_base.name = "SUPERCELL_MovementJoystick"
 	joystick_base.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	safe_root.add_child(joystick_base)
 	joystick_base.set("mode", 1)
 	joystick_base.set("action_enabled", false)
 	joystick_base.set("dynamic_area_left_margin", 0.0)
@@ -790,7 +791,6 @@ func _build_hud() -> void:
 	joystick_base.set("joystick_scale", 0.72)
 	joystick_base.modulate.a = button_opacity
 	joystick_base.connect("direction_changed", Callable(self, "_on_joystick_direction_changed"))
-	safe_root.add_child(joystick_base)
 	jump_button = _make_hud_button("JUMP")
 	jump_button.name = "JumpButton"
 	jump_button.anchor_left = 0.875

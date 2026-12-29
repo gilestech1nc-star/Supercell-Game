@@ -76,6 +76,7 @@ var dodge_button: Button
 var health_warning: Label
 var fps_label: Label
 var world_environment: WorldEnvironment
+var last_safe_position := Vector3.ZERO
 var joystick_size_scale := 1.0
 var button_opacity := 0.86
 var brightness_value := 1.0
@@ -622,7 +623,10 @@ func _add_box(label: String, pos: Vector3, dimensions: Vector3, tint: Color, sol
 func _build_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "Emerson_Player"
+	player.floor_snap_length = 0.35
+	player.floor_max_angle = deg_to_rad(50.0)
 	player.position = Vector3(0, 0.92, 7)
+	last_safe_position = player.position
 	add_child(player)
 	character_visual = CHARACTER_CATALOG.instantiate_character("emerson")
 	character_visual.name = "Emerson_Imported_Character"

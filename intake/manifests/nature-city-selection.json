@@ -1,0 +1,76 @@
+{
+  "pack": "Quaternius Stylized Nature MegaKit Standard",
+  "licence": "CC0 1.0; embedded licence verified in successful intake run 52590143779",
+  "policy": "Small city-only subset; no broad foliage import. FBX model file sizes are source sizes, not Godot-imported or APK sizes.",
+  "selectedNatureModels": [
+    {
+      "name": "CommonTree_1",
+      "path": "source/FBX/CommonTree_1.fbx",
+      "bytes": 365068,
+      "role": "main street tree"
+    },
+    {
+      "name": "CommonTree_3",
+      "path": "source/FBX/CommonTree_3.fbx",
+      "bytes": 232284,
+      "role": "alternate street tree"
+    },
+    {
+      "name": "Pine_5",
+      "path": "source/FBX/Pine_5.fbx",
+      "bytes": 112124,
+      "role": "limited landmark/edge tree"
+    },
+    {
+      "name": "Bush_Common",
+      "path": "source/FBX/Bush_Common.fbx",
+      "bytes": 81580,
+      "role": "low shrub"
+    },
+    {
+      "name": "Bush_Common_Flowers",
+      "path": "source/FBX/Bush_Common_Flowers.fbx",
+      "bytes": 112316,
+      "role": "flowering shrub"
+    },
+    {
+      "name": "Plant_1",
+      "path": "source/FBX/Plant_1.fbx",
+      "bytes": 24412,
+      "role": "small planter filler"
+    },
+    {
+      "name": "Plant_7_Big",
+      "path": "source/FBX/Plant_7_Big.fbx",
+      "bytes": 24268,
+      "role": "larger planter foliage"
+    },
+    {
+      "name": "Fern_1",
+      "path": "source/FBX/Fern_1.fbx",
+      "bytes": 31884,
+      "role": "shaded planter foliage"
+    },
+    {
+      "name": "Grass_Common_Short",
+      "path": "source/FBX/Grass_Common_Short.fbx",
+      "bytes": 25996,
+      "role": "small verge patches only"
+    },
+    {
+      "name": "Grass_Wispy_Short",
+      "path": "source/FBX/Grass_Wispy_Short.fbx",
+      "bytes": 40620,
+      "role": "small verge variation"
+    }
+  ],
+  "existingDowntownPlanter": {
+    "name": "Prop_Planter_Single.gltf",
+    "bytes": 13560,
+    "source": "Downtown City MegaKit Standard selected intake",
+    "role": "container; use selected small plants above"
+  },
+  "natureModelTotalBytes": 1050552,
+  "natureModelTotalMiB": 1.001,
+  "note": "No separate Quaternius planter model is selected; reuse the verified Downtown planter. Keep vegetation sparse in urban Calder. Validate texture/material dependencies and Godot import sizes before production merge."
+}

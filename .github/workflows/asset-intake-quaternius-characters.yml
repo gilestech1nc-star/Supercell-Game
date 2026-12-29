@@ -32,7 +32,8 @@ jobs:
           PACK: ${{ matrix.pack }}
         run: |
           set -euo pipefail
-          BASE="https://raw.githubusercontent.com/agentkaerf/FreeModels/main"
+          MIRROR_COMMIT="db3df04d1e4714298a09510b26fb6de6645138a2"
+          BASE="https://raw.githubusercontent.com/agentkaerf/FreeModels/$MIRROR_COMMIT"
           if [ "$PACK" = "men" ]; then
             DIR="Ultimate%20Modular%20Men-%20Feb%202022"
             FILES=("Casual_2" "Casual_Hoodie" "Suit" "Worker" "Beach")
@@ -53,7 +54,8 @@ jobs:
             "Original creator: Quaternius" \
             "Official pack page: https://quaternius.com/packs/ultimatemodularcharacters.html" \
             "Official licence statement: CC0" \
-            "Mirror ref: main branch; individual everyday glTF variants only" \
+            "Mirror commit: db3df04d1e4714298a09510b26fb6de6645138a2" \
+            "Mirror scope: individual everyday glTF variants only" \
             "Selected variants exclude tactical/fantasy-only models." \
             > "intake/$PACK/evidence/SOURCE.txt"
           if [ "$PACK" = "women" ]; then
@@ -121,7 +123,7 @@ jobs:
                         "triangle_faces_estimate":sum(r["triangle_faces_estimate"] for r in records)}
           }
           (root/"INVENTORY.json").write_text(json.dumps(manifest,indent=2))
-          print(json.dumps(manifest["totals"],indent=2))
+          print(json.dumps(manifest,indent=2))
           PY
 
       - name: Package proof artifact

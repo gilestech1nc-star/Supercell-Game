@@ -115,7 +115,7 @@ namespace GilesTech.Supercell.EditorTools
             if (Application.isBatchMode && uniqueFound.Length != roster.Length)
                 throw new InvalidOperationException("Character prefab validation found " + uniqueFound.Length + " of " + roster.Length + " required unique prefabs.");
             string summary = "Character prefabs created: " + uniqueFound.Length + " of " + roster.Length + ".";
-            if (built < 9) summary += "\nPlace all nine roster FBX files in " + CharacterFolder + " and rerun import.";
+            if (uniqueFound.Length < roster.Length) summary += "\nPlace all nine roster FBX files in " + CharacterFolder + " and rerun import.";
             summary += "\nThe Blender generator supplies blocking Idle/Walk/Run/Jump/Pulse/Talk clips; this step builds a locomotion Blend Tree and Jump/Pulse trigger states when those clips are imported.";
             Debug.Log("[SUPERCELL] " + summary);
             if (!Application.isBatchMode) EditorUtility.DisplayDialog("SUPERCELL Character Prefabs", summary, "OK");

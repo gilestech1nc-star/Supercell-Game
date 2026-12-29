@@ -69,3 +69,16 @@ The in-game settings panel exposes Low/Medium/High/Auto graphics quality, bright
 ## Evidence required before calling a build complete
 
 Record the exact commit SHA and Actions run URL. Confirm all workflow steps pass and the APK artifact exists. Report the actual APK size and Android minimum version from the exported package/configuration. A smoke test is not a substitute for testing movement on a physical Android device.
+
+
+## Latest Stage 1B build
+
+The verified development build is GitHub Actions run [#71](https://github.com/gilestech1nc-star/Supercell-Game/actions/runs/52566630879), from source commit `dc364defabc85f9601bc145d73fe598a5f`.
+
+- APK size: **30,196,321 bytes (28.80 MiB)**.
+- Minimum SDK: **24 / Android 7.0**.
+- Target SDK: **35**.
+- Architecture: ARM64.
+- APK SHA-256: `d98aa092bf71d93cb7875d4e5c46561239bdf1ea8a5fe837debf128bf740726e`.
+
+The build is automated-test-passed, not phone-visual-verified. Stage 1B stays open until the owner tests the APK and approves the controls/HUD/fullscreen experience.

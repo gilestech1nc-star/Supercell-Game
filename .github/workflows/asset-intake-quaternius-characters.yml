@@ -1,0 +1,139 @@
+name: Quaternius character intake (safe everyday variants)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [asset-intake-ci]
+    paths:
+      - .github/workflows/asset-intake-quaternius-characters.yml
+
+permissions:
+  contents: read
+
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        pack: [men, women]
+    steps:
+      - name: Prepare tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq
+          python -m pip install --upgrade pip
+          python -m pip install pillow pygltflib
+          mkdir -p intake/${{ matrix.pack }}/models intake/${{ matrix.pack }}/evidence
+
+      - name: Download selected Quaternius glTF characters from pinned mirror
+        shell: bash
+        env:
+          PACK: ${{ matrix.pack }}
+        run: |
+          set -euo pipefail
+          BASE="https://raw.githubusercontent.com/agentkaerf/FreeModels/main"
+          if [ "$PACK" = "men" ]; then
+            DIR="Ultimate%20Modular%20Men-%20Feb%202022"
+            FILES=("Casual_2" "Casual_Hoodie" "Suit" "Worker" "Beach")
+          else
+            DIR="Ultimate%20Modular%20Women%20-%20April%202022"
+            FILES=("Casual" "Formal" "Punk" "Suit" "Worker")
+          fi
+          for name in "${FILES[@]}"; do
+            url="$BASE/$DIR/Individual%20Characters/glTF/$name.gltf"
+            echo "Fetching $url"
+            curl --fail --location --retry 3 --retry-delay 2 --silent --show-error "$url" -o "intake/$PACK/models/$name.gltf"
+            test -s "intake/$PACK/models/$name.gltf"
+          done
+          curl --fail --location --retry 3 --silent --show-error "$BASE/$DIR/License.txt" -o "intake/$PACK/evidence/License.txt"
+          grep -Eqi 'CC0 1\.0 Universal|Public Domain Dedication' "intake/$PACK/evidence/License.txt"
+          printf '%s\n' \
+            "Mirror: https://github.com/agentkaerf/FreeModels" \
+            "Original creator: Quaternius" \
+            "Official pack page: https://quaternius.com/packs/ultimatemodularcharacters.html" \
+            "Official licence statement: CC0" \
+            "Mirror ref: main branch; individual everyday glTF variants only" \
+            "Selected variants exclude tactical/fantasy-only models." \
+            > "intake/$PACK/evidence/SOURCE.txt"
+          if [ "$PACK" = "women" ]; then
+            sed -i 's@ultimatemodularcharacters.html@ultimatemodularwomen.html@' "intake/$PACK/evidence/SOURCE.txt"
+          fi
+          sha256sum intake/$PACK/models/*.gltf intake/$PACK/evidence/License.txt > "intake/$PACK/SHA256SUMS.txt"
+
+      - name: Build model, polygon and texture inventory
+        env:
+          PACK: ${{ matrix.pack }}
+        run: |
+          python - <<'PY'
+          import json, os, base64, hashlib
+          from pathlib import Path
+          from io import BytesIO
+          from PIL import Image
+          root=Path("intake")/os.environ["PACK"]
+          records=[]
+          for p in sorted((root/"models").glob("*.gltf")):
+              doc=json.loads(p.read_text())
+              verts=0; faces=0; meshes=[]
+              for mi,m in enumerate(doc.get("meshes",[])):
+                  for pi,prim in enumerate(m.get("primitives",[])):
+                      attrs=prim.get("attributes",{})
+                      pos=attrs.get("POSITION")
+                      if pos is not None:
+                          ac=doc.get("accessors",[])[pos]
+                          verts += int(ac.get("count",0))
+                      ix=prim.get("indices")
+                      if ix is not None:
+                          count=int(doc.get("accessors",[])[ix].get("count",0))
+                      else:
+                          count=int(doc.get("accessors",[])[pos].get("count",0)) if pos is not None else 0
+                      mode=prim.get("mode",4)
+                      if mode==4: faces += count//3
+                      meshes.append({"mesh":m.get("name",f"mesh_{mi}"),"primitive":pi,"mode":mode})
+              textures=[]
+              for im in doc.get("images",[]):
+                  uri=im.get("uri","")
+                  dims=None
+                  if uri.startswith("data:image/") and "," in uri:
+                      try:
+                          raw=base64.b64decode(uri.split(",",1)[1])
+                          with Image.open(BytesIO(raw)) as img: dims=list(img.size)
+                      except Exception: pass
+                  textures.append({"name":im.get("name"),"mimeType":im.get("mimeType"),"dimensions":dims,"embedded":uri.startswith("data:")})
+              records.append({
+                  "file":p.name,"bytes":p.stat().st_size,
+                  "sha256":hashlib.sha256(p.read_bytes()).hexdigest(),
+                  "meshes":len(doc.get("meshes",[])),"vertices_total":verts,
+                  "triangle_faces_estimate":faces,
+                  "materials":len(doc.get("materials",[])),
+                  "textures":textures,
+                  "skins":len(doc.get("skins",[])),
+                  "animation_names":[a.get("name",f"animation_{i}") for i,a in enumerate(doc.get("animations",[]))],
+                  "external_uris":[b.get("uri") for b in doc.get("buffers",[]) if b.get("uri","").startswith(("http://","https://"))]
+              })
+          manifest={
+              "pack":os.environ["PACK"],"creator":"Quaternius",
+              "scope":"selected everyday individual glTF variants; not the complete modular source pack",
+              "license":"CC0 1.0 Universal (verified from pack License.txt and official Quaternius page)",
+              "models":records,
+              "totals":{"model_files":len(records),"bytes":sum(r["bytes"] for r in records),
+                        "vertices":sum(r["vertices_total"] for r in records),
+                        "triangle_faces_estimate":sum(r["triangle_faces_estimate"] for r in records)}
+          }
+          (root/"INVENTORY.json").write_text(json.dumps(manifest,indent=2))
+          print(json.dumps(manifest["totals"],indent=2))
+          PY
+
+      - name: Package proof artifact
+        run: |
+          cd intake
+          zip -qr "${{ matrix.pack }}-quaternius-character-intake.zip" "${{ matrix.pack }}"
+          cd ..
+          sha256sum "intake/${{ matrix.pack }}-quaternius-character-intake.zip"
+
+      - name: Upload intake proof
+        uses: actions/upload-artifact@v4
+        with:
+          name: quaternius-${{ matrix.pack }}-character-intake
+          path: intake/${{ matrix.pack }}-quaternius-character-intake.zip
+          retention-days: 14

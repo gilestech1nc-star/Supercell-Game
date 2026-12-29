@@ -22,9 +22,9 @@ func _ready() -> void:
 
     var camera := Camera3D.new()
     camera.position = Vector3(0, 2.2, 12)
+    add_child(camera)
     camera.look_at(Vector3(0, 1.0, 0))
     camera.current = true
-    add_child(camera)
 
     var floor_mesh := MeshInstance3D.new()
     var plane := PlaneMesh.new()
@@ -60,6 +60,7 @@ func _ready() -> void:
 
     await get_tree().create_timer(2.0).timeout
     var image := get_viewport().get_texture().get_image()
-    DirAccess.make_dir_recursive_absolute("Review/evidence")
-    image.save_png("Review/evidence/cast-lineup.png")
+    var evidence_dir := ProjectSettings.globalize_path("res://Review/evidence")
+    DirAccess.make_dir_recursive_absolute(evidence_dir)
+    image.save_png(evidence_dir.path_join("cast-lineup.png"))
     get_tree().quit()

@@ -4,3 +4,5 @@
 
 [node name="GodotVisualReview" type="Node3D"]
 script = ExtResource("1")
+
+; Trigger verification: this scene is intentionally kept in the review-only branch.

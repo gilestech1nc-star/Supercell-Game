@@ -189,7 +189,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			sprint_touch = strength >= 0.82
 			_joystick_update(offset)
 		elif event.index == look_touch:
-			var drag := event.position - look_last_position
+			var drag: Vector2 = event.position - look_last_position
 			look_last_position = event.position
 			camera_yaw_target -= drag.x * camera_sensitivity
 			camera_pitch_target = clampf(camera_pitch_target - drag.y * camera_sensitivity, -0.78, 0.24)
@@ -1050,10 +1050,13 @@ func _save_settings() -> void:
 	file.store_string(JSON.stringify({"sensitivity":camera_sensitivity,"joystick_size":joystick_size_scale,"button_opacity":button_opacity,"brightness":brightness_value,"graphics":graphics_quality,"fps":fps_counter_enabled}))
 	file.close()
 
-func _apply_settings() -> void:
+func _apply_brightness() -> void:
 	if world_environment != null and world_environment.environment != null:
 		world_environment.environment.adjustment_enabled = true
 		world_environment.environment.adjustment_brightness = brightness_value
+
+func _apply_settings() -> void:
+	_apply_brightness()
 	var viewport := get_viewport()
 	if viewport != null:
 		viewport.scaling_3d_scale = [0.72, 0.85, 1.0][graphics_quality]

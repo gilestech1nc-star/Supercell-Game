@@ -52,7 +52,7 @@ jobs:
       - name: Download Nature intake
         uses: actions/download-artifact@v4
         with:
-          name: stylized-nature-quaternius-intake-proof
+          name: quaternius-stylized-nature-intake-proof
           path: /tmp/intake/nature
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}

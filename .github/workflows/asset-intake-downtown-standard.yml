@@ -120,3 +120,5 @@ jobs:
           name: downtown-city-standard-selected
           path: intake/downtown-city-standard-selected.zip
           retention-days: 14
+
+# Intake workflow activation check

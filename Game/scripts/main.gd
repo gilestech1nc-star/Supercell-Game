@@ -6,6 +6,7 @@ const JUMP_VELOCITY := 5.0
 const LOOK_SENSITIVITY := 0.0048
 
 var player: CharacterBody3D
+var player_controller: Node
 var camera_pivot: Node3D
 var camera: Camera3D
 var move_touch := -1
@@ -20,8 +21,7 @@ var camera_yaw_target := 0.0
 var camera_pitch_target := -0.16
 var hud: CanvasLayer
 var safe_root: Control
-var joystick_base: Panel
-var joystick_knob: Panel
+var joystick_base: Control
 var jump_button: Button
 var pause_button: Button
 var pause_panel: PanelContainer
@@ -44,6 +44,7 @@ var diamond_animation: AnimationPlayer
 
 const CHARACTER_CATALOG = preload("res://Game/scripts/character_catalog.gd")
 const CHARACTER_ACTION_CONTROLLER = preload("res://Game/scripts/character_action_controller.gd")
+const SUPERCELL_PLAYER_CONTROLLER = preload("res://Game/scripts/adapted_controller/supercell_player_character.gd")
 const CALDER_PROPS: Dictionary = {
 	"kiosk": preload("res://Assets/ThirdParty/Environment/StreetProps/Calder_Kiosk_07.fbx"),
 	"bench": preload("res://Assets/ThirdParty/Environment/StreetProps/Calder_Transit_Bench.fbx"),
@@ -106,12 +107,6 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if not player:
 		return
-	if dialogue_active or get_tree().paused:
-		player.velocity = Vector3.ZERO
-		return
-
-	var was_on_floor := player.is_on_floor()
-	var started_jump := was_on_floor and jump_requested
 	var input_vector := move_vector
 	var keyboard_input := Vector2(
 		float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
@@ -119,107 +114,65 @@ func _physics_process(delta: float) -> void:
 	).limit_length(1.0)
 	if input_vector.length() < 0.05:
 		input_vector = keyboard_input
+	if dialogue_active:
+		input_vector = Vector2.ZERO
 
 	var input_strength := clampf(input_vector.length(), 0.0, 1.0)
-	var basis := Basis(Vector3.UP, yaw)
-	var direction := (basis * Vector3(input_vector.x, 0.0, input_vector.y)).normalized()
-	var wants_run := sprint_touch or Input.is_key_pressed(KEY_SHIFT) or input_strength >= 0.78
-	if wants_run and input_strength > 0.12 and stamina_value > 0.0:
+	var wants_run := (sprint_touch or Input.is_key_pressed(KEY_SHIFT) or input_strength >= 0.78) and stamina_value > 0.0
+	if wants_run and input_strength > 0.12:
 		stamina_value = maxf(0.0, stamina_value - 27.0 * delta)
 	else:
 		stamina_value = minf(100.0, stamina_value + 19.0 * delta)
 	if stamina_value <= 0.0:
 		wants_run = false
 
-	var speed := 0.0
-	if input_strength > 0.14:
-		if wants_run:
-			speed = SPRINT_SPEED
-		else:
-			speed = lerpf(2.0, PLAYER_SPEED, clampf((input_strength - 0.14) / 0.64, 0.0, 1.0))
-	var target_velocity := direction * speed
-	player.velocity.x = move_toward(player.velocity.x, target_velocity.x, 19.0 * delta)
-	player.velocity.z = move_toward(player.velocity.z, target_velocity.z, 19.0 * delta)
-
-	if not was_on_floor:
-		player.velocity.y -= 9.8 * delta
-	elif started_jump:
-		player.velocity.y = JUMP_VELOCITY
-	jump_requested = false
-
-	if direction.length() > 0.08:
-		player.rotation.y = lerp_angle(player.rotation.y, atan2(-direction.x, -direction.z), minf(1.0, delta * 11.0))
-	player.move_and_slide()
-	if player.is_on_floor():
-		last_safe_position = player.global_position
-	elif player.global_position.y < -4.0 or absf(player.global_position.x) > 48.0 or absf(player.global_position.z) > 78.0:
-		player.global_position = last_safe_position + Vector3(0.0, 0.18, 0.0)
-		player.velocity = Vector3.ZERO
-	_update_player_animation(input_strength, Vector2(player.velocity.x, player.velocity.z).length(), was_on_floor, started_jump)
-	_update_interaction_state()
-	if mission_stage == 2 and signal_revealed and player.global_position.distance_to(signal_receiver.global_position) <= 3.2:
-		_complete_first_mission()
-
 	yaw = lerp_angle(yaw, camera_yaw_target, minf(1.0, delta * 13.0))
 	pitch = lerp(pitch, camera_pitch_target, minf(1.0, delta * 13.0))
 	camera_pivot.rotation.y = yaw
 	camera_pivot.rotation.x = pitch
 	camera_pivot.global_position = camera_pivot.global_position.lerp(player.global_position + Vector3(0.0, 1.55, 0.0), minf(1.0, delta * 8.5))
+	if player_controller != null:
+		player_controller.call("set_control", input_vector, wants_run, jump_requested and not dialogue_active, yaw)
+	jump_requested = false
+
+	if player.is_on_floor():
+		last_safe_position = player.global_position
+	elif player.global_position.y < -4.0 or absf(player.global_position.x) > 48.0 or absf(player.global_position.z) > 78.0:
+		player.global_position = last_safe_position + Vector3(0.0, 0.18, 0.0)
+		player.velocity = Vector3.ZERO
+	_update_interaction_state()
+	if mission_stage == 2 and signal_revealed and player.global_position.distance_to(signal_receiver.global_position) <= 3.2:
+		_complete_first_mission()
 	_update_hud(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
 	var size := get_viewport().get_visible_rect().size
 	if event is InputEventScreenTouch:
-		if event.pressed:
-			if event.position.x < size.x * 0.48 and event.position.y > size.y * 0.30 and move_touch == -1:
-				move_touch = event.index
-				touch_start = event.position
-				move_vector = Vector2.ZERO
-				sprint_touch = false
-				_joystick_show(event.position)
-			elif event.position.x >= size.x * 0.48 and look_touch == -1:
-				look_touch = event.index
-				look_last_position = event.position
-		else:
-			if event.index == move_touch:
-				move_touch = -1
-				move_vector = Vector2.ZERO
-				sprint_touch = false
-				_joystick_hide()
-			if event.index == look_touch:
-				look_touch = -1
-	elif event is InputEventScreenDrag:
-		if event.index == move_touch:
-			var offset: Vector2 = (event.position - touch_start).limit_length(joystick_radius)
-			var strength := offset.length() / maxf(joystick_radius, 1.0)
-			move_vector = Vector2.ZERO if strength < 0.14 else offset / maxf(joystick_radius, 1.0)
-			sprint_touch = strength >= 0.82
-			_joystick_update(offset)
-		elif event.index == look_touch:
-			var drag: Vector2 = event.position - look_last_position
+		if event.pressed and event.position.x >= size.x * 0.48 and look_touch == -1:
+			look_touch = event.index
 			look_last_position = event.position
-			camera_yaw_target -= drag.x * camera_sensitivity
-			camera_pitch_target = clampf(camera_pitch_target - drag.y * camera_sensitivity, -0.78, 0.24)
+		elif not event.pressed and event.index == look_touch:
+			look_touch = -1
+	elif event is InputEventScreenDrag and event.index == look_touch:
+		var drag: Vector2 = event.position - look_last_position
+		look_last_position = event.position
+		camera_yaw_target -= drag.x * camera_sensitivity
+		camera_pitch_target = clampf(camera_pitch_target - drag.y * camera_sensitivity, -0.78, 0.24)
+	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		camera_yaw_target -= event.relative.x * camera_sensitivity
+		camera_pitch_target = clampf(camera_pitch_target - event.relative.y * camera_sensitivity, -0.78, 0.24)
 	elif event is InputEventKey:
-		if event.pressed and event.keycode == KEY_ESCAPE: _toggle_pause()
-		if event.pressed and event.keycode == KEY_SPACE: jump_requested = true
-		if event.pressed and event.keycode == KEY_E and not dialogue_active: _interact_with_diamond()
-		if event.keycode == KEY_SHIFT: sprint_touch = event.pressed
+		if event.pressed and event.keycode == KEY_ESCAPE:
+			_toggle_pause()
+		if event.pressed and event.keycode == KEY_SPACE:
+			jump_requested = true
+		if event.pressed and event.keycode == KEY_E and not dialogue_active:
+			_interact_with_diamond()
+		if event.keycode == KEY_SHIFT:
+			sprint_touch = event.pressed
 
-func _joystick_show(pos: Vector2) -> void:
-	if joystick_base == null or safe_root == null: return
-	joystick_base.visible = true
-	joystick_base.position = pos - safe_root.global_position - Vector2.ONE * joystick_radius
-	joystick_knob.position = Vector2(joystick_radius - joystick_knob.size.x * 0.5, joystick_radius - joystick_knob.size.y * 0.5)
-	joystick_knob.visible = true
-
-func _joystick_update(offset: Vector2) -> void:
-	if joystick_knob == null: return
-	joystick_knob.position = Vector2(joystick_radius - joystick_knob.size.x * 0.5, joystick_radius - joystick_knob.size.y * 0.5) + offset * 0.62
-
-func _joystick_hide() -> void:
-	if joystick_base != null: joystick_base.visible = false
-	if joystick_knob != null: joystick_knob.visible = false
+func _on_joystick_direction_changed(input_direction: Vector2) -> void:
+	move_vector = input_direction.limit_length(1.0)
 
 func _toggle_pause() -> void:
 	if pause_panel == null:
@@ -265,7 +218,9 @@ func _notification(what: int) -> void:
 		move_vector = Vector2.ZERO
 		sprint_touch = false
 		jump_requested = false
-		_joystick_hide()
+		if joystick_base != null:
+			joystick_base.set("disabled", true)
+			joystick_base.set_deferred("disabled", false)
 
 func _find_character_animation_player(character: Node3D) -> AnimationPlayer:
 	return character.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -630,12 +585,12 @@ func _add_box(label: String, pos: Vector3, dimensions: Vector3, tint: Color, sol
 
 func _build_player() -> void:
 	player = CharacterBody3D.new()
+	player.set_script(SUPERCELL_PLAYER_CONTROLLER)
 	player.name = "Emerson_Player"
-	player.floor_snap_length = 0.35
-	player.floor_max_angle = deg_to_rad(50.0)
 	player.position = Vector3(0, 0.92, 7)
 	last_safe_position = player.position
 	add_child(player)
+	player_controller = player
 	character_visual = CHARACTER_CATALOG.instantiate_character("emerson")
 	character_visual.name = "Emerson_Imported_Character"
 	player.add_child(character_visual)
@@ -644,6 +599,8 @@ func _build_player() -> void:
 	player.add_child(player_action_controller)
 	if not player_action_controller.bind_character(character_visual):
 		push_error("SUPERCELL could not bind Emerson's animation controller.")
+	player.set("visual_root", character_visual)
+	player.set("action_controller", player_action_controller)
 	var collision := CollisionShape3D.new()
 	var capsule_shape := CapsuleShape3D.new()
 	capsule_shape.radius = 0.42
@@ -658,6 +615,7 @@ func _build_player() -> void:
 	var arm := SpringArm3D.new()
 	arm.spring_length = 6.2
 	arm.margin = 0.25
+	arm.collision_mask = 1
 	camera_pivot.add_child(arm)
 	camera = Camera3D.new()
 	camera.position = Vector3(0, 0, 0)
@@ -820,19 +778,19 @@ func _build_hud() -> void:
 	interaction_prompt.add_theme_font_size_override("font_size", 15)
 	interaction_prompt.add_theme_color_override("font_color", Color("#F2F4F7"))
 	safe_root.add_child(interaction_prompt)
-	joystick_base = Panel.new()
-	joystick_base.name = "DynamicJoystickBase"
-	joystick_base.size = Vector2.ONE * joystick_radius * 2.0
-	joystick_base.visible = false
-	joystick_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	joystick_base.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.08, 0.15, 0.20, 0.52), true))
+	joystick_base = load("res://addons/virtual_joystick_cf/virtual_joystick_cf.tscn").instantiate() as Control
+	joystick_base.name = "SUPERCELL_MovementJoystick"
+	joystick_base.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	joystick_base.set("mode", 1)
+	joystick_base.set("action_enabled", false)
+	joystick_base.set("dynamic_area_left_margin", 0.0)
+	joystick_base.set("dynamic_area_top_margin", 0.30)
+	joystick_base.set("dynamic_area_right_margin", 0.48)
+	joystick_base.set("dynamic_area_bottom_margin", 1.0)
+	joystick_base.set("joystick_scale", 0.72)
+	joystick_base.modulate.a = button_opacity
+	joystick_base.connect("direction_changed", Callable(self, "_on_joystick_direction_changed"))
 	safe_root.add_child(joystick_base)
-	joystick_knob = Panel.new()
-	joystick_knob.name = "DynamicJoystickKnob"
-	joystick_knob.size = Vector2(56, 56)
-	joystick_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	joystick_knob.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.40, 0.83, 0.92, 0.84), true))
-	joystick_base.add_child(joystick_knob)
 	jump_button = _make_hud_button("JUMP")
 	jump_button.name = "JumpButton"
 	jump_button.anchor_left = 0.875
@@ -1142,9 +1100,8 @@ func _apply_audio_settings() -> void:
 func _update_touch_settings() -> void:
 	joystick_radius = 76.0 * joystick_size_scale
 	if joystick_base != null:
-		joystick_base.size = Vector2.ONE * joystick_radius * 2.0
+		joystick_base.set("joystick_scale", 0.72 * joystick_size_scale)
 		joystick_base.modulate.a = button_opacity
-	if joystick_knob != null: joystick_knob.modulate.a = button_opacity
 	for control in [jump_button, interact_button, pulse_button, dodge_button, pause_button, settings_button]:
 		if control != null:
 			control.modulate.a = button_opacity

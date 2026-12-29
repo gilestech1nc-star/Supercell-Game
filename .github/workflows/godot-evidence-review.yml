@@ -1,0 +1,146 @@
+name: SUPERCELL Godot Evidence Review
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [godot-evidence-review]
+    paths:
+      - '.github/workflows/godot-evidence-review.yml'
+      - 'Review/**'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  godot-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout temporary review branch
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Download approved character intake
+        uses: actions/download-artifact@v4
+        with:
+          name: quaternius-men-character-intake
+          path: /tmp/intake/men
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 52576457013
+
+      - name: Download approved women intake
+        uses: actions/download-artifact@v4
+        with:
+          name: quaternius-women-character-intake
+          path: /tmp/intake/women
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 52576457013
+
+      - name: Download Downtown Standard intake
+        uses: actions/download-artifact@v4
+        with:
+          name: downtown-city-standard-selected
+          path: /tmp/intake/downtown
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 52590143779
+
+      - name: Download Nature intake
+        uses: actions/download-artifact@v4
+        with:
+          name: stylized-nature-quaternius-intake-proof
+          path: /tmp/intake/nature
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 52590143779
+
+      - name: Download Kenney car intake
+        uses: actions/download-artifact@v4
+        with:
+          name: kenney-car-kit-selected-mirror
+          path: /tmp/intake/cars
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 52594677172
+
+      - name: Stage only approved review assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p Review/Assets/Characters/Men Review/Assets/Characters/Women Review/Assets/Downtown Review/Assets/Cars Review/Assets/Nature Review/Output
+          unzip -q /tmp/intake/men/men-quaternius-character-intake.zip -d /tmp/men
+          unzip -q /tmp/intake/women/women-quaternius-character-intake.zip -d /tmp/women
+          unzip -q /tmp/intake/downtown/downtown-city-standard-selected.zip -d /tmp/downtown
+          unzip -q /tmp/intake/nature/stylized-nature-quaternius-intake-proof.zip -d /tmp/nature
+          cp -a /tmp/men/men/models/. Review/Assets/Characters/Men/
+          cp -a /tmp/women/women/models/. Review/Assets/Characters/Women/
+          DT="/tmp/downtown/downtown-standard/source/Exports/glTF (Godot)"
+          for f in Building_Small_1.gltf Building_Medium_2_001.gltf Building_Large_2.gltf Street_2Lane.gltf Street_4Lane.gltf Street_4WayIntersection.gltf Sidewalk_Straight_3m.gltf Prop_Planter_Single.gltf; do
+            cp "$DT/$f" Review/Assets/Downtown/
+            stem="${f%.gltf}"
+            [ ! -f "$DT/$stem.bin" ] || cp "$DT/$stem.bin" Review/Assets/Downtown/
+          done
+          cp "$DT"/*.png Review/Assets/Downtown/
+          for f in sedan.glb suv.glb taxi.glb; do cp "/tmp/intake/cars/extracted/models/$f" Review/Assets/Cars/; done
+          NF="/tmp/nature/stylized-nature/extracted/source/FBX"
+          for f in CommonTree_1.fbx CommonTree_3.fbx Pine_5.fbx Bush_Common.fbx Bush_Common_Flowers.fbx Plant_1.fbx Plant_7_Big.fbx Fern_1.fbx Grass_Common_Short.fbx Grass_Wispy_Short.fbx; do cp "$NF/$f" Review/Assets/Nature/; done
+          find Review/Assets -type f -printf '%P %s bytes\n' | sort > Review/Output/source-import-inventory.txt
+          du -sb Review/Assets | tee Review/Output/source-import-total-bytes.txt
+          sha256sum Review/Assets/Characters/Men/*.gltf Review/Assets/Characters/Women/*.gltf Review/Assets/Cars/*.glb > Review/Output/staged-model-sha256.txt
+
+      - name: Install Godot and capture dependencies
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb ffmpeg mesa-utils libgl1-mesa-dri
+          wget -q https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.5.1-stable_linux.x86_64
+          echo "/tmp/godot" >> "$GITHUB_PATH"
+
+      - name: Import review assets
+        run: xvfb-run -a Godot_v4.5.1-stable_linux.x86_64 --headless --path . --editor --import --quit
+
+      - name: Render Godot evidence and animation frames
+        shell: bash
+        run: |
+          set -euo pipefail
+          xvfb-run -a Godot_v4.5.1-stable_linux.x86_64 --path . --editor --path . --quit-after 2 >/tmp/godot-editor.log 2>&1 || { cat /tmp/godot-editor.log; exit 1; }
+          xvfb-run -a Godot_v4.5.1-stable_linux.x86_64 --path . --scene res://Review/review_scene.tscn --rendering-method gl_compatibility --quit-after 900 2>&1 | tee Review/Output/godot-run.log
+          test -s Review/Output/cast-front.png
+          test -s Review/Output/recolor-closeup.png
+          test -s Review/Output/skin-tone-range.png
+          test -s Review/Output/antagonist-comparison.png
+          test -s Review/Output/city-street-daylight.png
+          test -s Review/Output/animation-preview.gif
+          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 Review/Output/animation-preview.gif | tee Review/Output/animation-duration.txt
+
+      - name: Record import size and environment performance
+        shell: bash
+        run: |
+          {
+            echo "Godot version:"
+            Godot_v4.5.1-stable_linux.x86_64 --version
+            echo "Source assets:"
+            du -sb Review/Assets
+            echo "Imported cache:"
+            du -sb .godot/imported 2>/dev/null || true
+            echo "System:"
+            lscpu | grep -E 'Model name|CPU\(s\)' | head -2
+            echo "Renderer:"
+            glxinfo -B 2>/dev/null | grep -E 'OpenGL renderer|OpenGL version' || true
+          } | tee Review/Output/performance-and-import-report.txt
+
+      - name: Upload Godot review evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: supercell-godot-evidence-review
+          path: |
+            Review/Output/
+            .godot/imported/
+          if-no-files-found: error
+          retention-days: 14

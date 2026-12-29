@@ -1,0 +1,89 @@
+name: Godot visual review evidence
+on:
+  push:
+    branches: [godot-visual-review]
+    paths:
+      - '.github/workflows/godot-visual-review.yml'
+      - 'Review/**'
+      - 'project.godot'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  godot-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download verified intake artifacts
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 52576457013
+          path: /tmp/intake/characters
+      - name: Download Downtown, Nature and Kenney artifacts
+        shell: bash
+        run: |
+          mkdir -p /tmp/intake/downtown /tmp/intake/nature /tmp/intake/cars
+          gh run download 52590143779 -R "${GITHUB_REPOSITORY}" -n downtown-city-standard-selected -D /tmp/intake/downtown
+          gh run download 52590143779 -R "${GITHUB_REPOSITORY}" -n stylized-nature-quaternius-intake-proof -D /tmp/intake/nature
+          gh run download 52594677172 -R "${GITHUB_REPOSITORY}" -n kenney-car-kit-selected-mirror -D /tmp/intake/cars
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract selected source assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p Review/assets/characters/men Review/assets/characters/women Review/assets/downtown Review/assets/nature Review/assets/cars
+          find /tmp/intake/characters -type f -name '*.zip' -print
+          for z in $(find /tmp/intake/characters -type f -name '*.zip'); do unzip -oq "$z" -d /tmp/chars; done
+          find /tmp/chars -path '*/models/*.gltf' -exec cp {} Review/assets/characters/men/ \; 2>/dev/null || true
+          # Rebuild explicit gender folders from the two intake archive roots.
+          find /tmp/chars/men/models -maxdepth 1 -type f -name '*.gltf' -exec cp {} Review/assets/characters/men/ \;
+          find /tmp/chars/women/models -maxdepth 1 -type f -name '*.gltf' -exec cp {} Review/assets/characters/women/ \;
+          unzip -oq /tmp/intake/downtown/*.zip -d /tmp/dt
+          cp /tmp/dt/downtown-standard/source/Exports/glTF\ (Godot)/* Review/assets/downtown/
+          unzip -oq /tmp/intake/nature/*.zip -d /tmp/nat
+          for n in CommonTree_1 CommonTree_3 Pine_5 Bush_Common Bush_Common_Flowers Plant_1 Plant_7_Big Fern_1 Grass_Common_Short Grass_Wispy_Short; do
+            cp "/tmp/nat/stylized-nature/extracted/source/glTF/$n.gltf" Review/assets/nature/
+          done
+          unzip -oq /tmp/intake/cars/*.zip -d /tmp/car
+          cp /tmp/car/extracted/models/{sedan.glb,suv.glb,taxi.glb} Review/assets/cars/
+      - name: Install Godot 4.5.1 and headless display
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
+          wget -q https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.5.1-stable_linux.x86_64
+          echo "/tmp/godot" >> "$GITHUB_PATH"
+      - name: Import assets
+        run: xvfb-run -a Godot_v4.5.1-stable_linux.x86_64 --editor --path . --import --rendering-method gl_compatibility --quit
+      - name: Render review screenshots
+        run: xvfb-run -a Godot_v4.5.1-stable_linux.x86_64 --path . --rendering-method gl_compatibility --scene res://Review/review_scene.tscn --quit-after 180
+      - name: Inventory imported review assets
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, json
+          root='Review/assets'
+          rows=[]
+          for base,_,files in os.walk(root):
+            for f in files:
+              p=os.path.join(base,f)
+              rows.append({'path':p,'bytes':os.path.getsize(p)})
+          os.makedirs('Review/evidence',exist_ok=True)
+          with open('Review/evidence/import_inventory.json','w') as h: json.dump({'files':rows,'total_source_bytes':sum(x['bytes'] for x in rows)},h,indent=2)
+          print('files',len(rows),'bytes',sum(x['bytes'] for x in rows))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: godot-visual-review-evidence
+          path: |
+            Review/evidence/
+            Review/assets/
+          retention-days: 14

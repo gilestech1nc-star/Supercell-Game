@@ -6,6 +6,12 @@ on:
       - '.github/workflows/godot-visual-review.yml'
       - 'Review/**'
       - 'project.godot'
+  pull_request:
+    branches: [godot-main-game]
+    paths:
+      - '.github/workflows/godot-visual-review.yml'
+      - 'Review/**'
+      - 'project.godot'
   workflow_dispatch:
 permissions:
   contents: read

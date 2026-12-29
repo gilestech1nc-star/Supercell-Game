@@ -128,6 +128,24 @@ jobs:
           echo "Pinned .NET SDK:"
           dotnet --version
           dotnet --list-sdks
+          # Flax launches its build tools from the engine installation, so pin
+          # SDK selection there as well as in the checked-out project.
+          cp "$GITHUB_WORKSPACE/global.json" "$FLAX_ROOT/global.json"
+          (cd "$FLAX_ROOT" && dotnet --version)
+
+      - name: Install Vulkan SDK required by the Linux Flax editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          VULKAN_VERSION="1.4.363.0"
+          VULKAN_ROOT="$RUNNER_TEMP/VulkanSDK"
+          mkdir -p "$VULKAN_ROOT"
+          wget --https-only --tries=3 --timeout=60 \
+            "https://sdk.lunarg.com/sdk/download/$VULKAN_VERSION/linux/vulkansdk-linux-x86_64-$VULKAN_VERSION.tar.xz" \
+            -O "$RUNNER_TEMP/vulkan-sdk.tar.xz"
+          tar -xf "$RUNNER_TEMP/vulkan-sdk.tar.xz" -C "$VULKAN_ROOT"
+          echo "VULKAN_SDK=$VULKAN_ROOT/$VULKAN_VERSION/x86_64" >> "$GITHUB_ENV"
+          echo "Vulkan SDK installed at $VULKAN_ROOT/$VULKAN_VERSION/x86_64"
 
       - name: Create clean Flax test project
         shell: bash
@@ -142,6 +160,8 @@ jobs:
           echo "Editor: $FLAX_EDITOR"
           echo "Flax root: $FLAX_ROOT"
           echo "Project: $PROJECT"
+          echo "Vulkan SDK: $VULKAN_SDK"
+          echo "Selected SDK from Flax root: $(cd "$FLAX_ROOT" && dotnet --version)"
           set +e
           timeout --foreground --signal=TERM --kill-after=30s 15m \
             "$FLAX_EDITOR" -new -project "$PROJECT" -headless -mute -null -std 2>&1 | tee "$LOG"

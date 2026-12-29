@@ -3,10 +3,9 @@ on:
   push:
     branches:
       - godot-visual-review
-  pull_request:
-    branches:
-      - godot-main-game
-  workflow_dispatch:
+concurrency:
+  group: godot-visual-review-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
   actions: read
@@ -140,10 +139,26 @@ jobs:
           Path("Review/evidence/texture-reduction-report.json").write_text(json.dumps(report,indent=2))
           print(json.dumps({k:v for k,v in report.items() if k!="textures"},indent=2))
           PY
-      - name: Import assets
-        run: xvfb-run -a Godot_v4.5.1-stable_linux.x86_64 --editor --path . --import --rendering-method gl_compatibility --quit
-      - name: Render review screenshots
-        run: xvfb-run -a Godot_v4.5.1-stable_linux.x86_64 --path . --rendering-method gl_compatibility --scene res://Review/review_scene.tscn --quit-after 180
+      - name: Import assets and reject GDScript parse errors
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o pipefail
+          xvfb-run -a Godot_v4.5.1-stable_linux.x86_64 --editor --path . --import --rendering-method gl_compatibility --quit 2>&1 | tee Review/evidence/godot-import.log
+          if grep -Ein 'SCRIPT ERROR|Parse Error|Parser Error|Failed to load script|Parse failed' Review/evidence/godot-import.log; then
+            echo "Godot import log contains a script parse/load error."
+            exit 1
+          fi
+      - name: Render review screenshots and reject GDScript parse errors
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o pipefail
+          xvfb-run -a Godot_v4.5.1-stable_linux.x86_64 --path . --rendering-method gl_compatibility --scene res://Review/review_scene.tscn --quit-after 180 2>&1 | tee Review/evidence/godot-render.log
+          if grep -Ein 'SCRIPT ERROR|Parse Error|Parser Error|Failed to load script|Parse failed' Review/evidence/godot-render.log; then
+            echo "Godot render log contains a script parse/load error."
+            exit 1
+          fi
       - name: Verify five rendered screenshots
         shell: bash
         run: |

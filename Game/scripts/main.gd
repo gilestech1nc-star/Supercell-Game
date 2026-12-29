@@ -276,7 +276,7 @@ func _update_interaction_state() -> void:
 	if diamond_character == null or dialogue_active:
 		return
 	diamond_in_range = player.global_position.distance_to(diamond_character.global_position) <= 4.8
-	interaction_prompt.text = "TAP TO TALK" if diamond_in_range else "TAP: JUMP"
+	interaction_prompt.text = "TAP TO TALK" if diamond_in_range else "EXPLORE CALDER SECTOR"
 	interaction_prompt.visible = true
 
 func _interact_with_diamond() -> void:
@@ -429,7 +429,7 @@ func _build_pulse_button() -> void:
 	pulse_button.visible = false
 	pulse_button.add_theme_font_size_override("font_size", 17)
 	pulse_button.pressed.connect(_on_pulse_pressed)
-	hud.add_child(pulse_button)
+	safe_root.add_child(pulse_button)
 
 func _on_pulse_pressed() -> void:
 	if not pulse_unlocked or signal_revealed:
@@ -473,7 +473,7 @@ func _build_dialogue_ui() -> void:
 	panel_style.content_margin_top = 14
 	panel_style.content_margin_bottom = 14
 	dialogue_panel.add_theme_stylebox_override("panel", panel_style)
-	hud.add_child(dialogue_panel)
+	safe_root.add_child(dialogue_panel)
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 8)
 	dialogue_panel.add_child(layout)
@@ -812,6 +812,17 @@ func _hud_panel_style(color: Color, circular := false) -> StyleBoxFlat:
 	style.content_margin_top = 7
 	style.content_margin_bottom = 7
 	return style
+
+func _make_button(caption: String) -> Button:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(0, 48)
+	button.add_theme_font_size_override("font_size", 18)
+	button.add_theme_color_override("font_color", Color("#F2F4F7"))
+	button.add_theme_stylebox_override("normal", _hud_panel_style(Color(0.035, 0.09, 0.12, 0.90)))
+	button.add_theme_stylebox_override("hover", _hud_panel_style(Color(0.08, 0.22, 0.28, 0.96)))
+	button.add_theme_stylebox_override("pressed", _hud_panel_style(Color(0.13, 0.38, 0.45, 0.98)))
+	return button
 
 func _make_hud_button(caption: String) -> Button:
 	var button := Button.new()

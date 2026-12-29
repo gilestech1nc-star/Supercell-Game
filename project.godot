@@ -16,6 +16,8 @@ window/handheld/orientation=2
 window/window_width_override=1280
 window/window_height_override=720
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/stretch/scale=1.0
 
 [rendering]
 renderer/rendering_method="gl_compatibility"

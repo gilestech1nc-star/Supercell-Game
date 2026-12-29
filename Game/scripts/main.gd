@@ -143,7 +143,12 @@ func _physics_process(delta: float) -> void:
 	if direction.length() > 0.08:
 		player.rotation.y = lerp_angle(player.rotation.y, atan2(-direction.x, -direction.z), minf(1.0, delta * 11.0))
 	player.move_and_slide()
-	_update_player_animation(input_strength, speed, was_on_floor, started_jump)
+	if player.is_on_floor():
+		last_safe_position = player.global_position
+	elif player.global_position.y < -4.0 or absf(player.global_position.x) > 48.0 or absf(player.global_position.z) > 78.0:
+		player.global_position = last_safe_position + Vector3(0.0, 0.18, 0.0)
+		player.velocity = Vector3.ZERO
+	_update_player_animation(input_strength, Vector2(player.velocity.x, player.velocity.z).length(), was_on_floor, started_jump)
 	_update_interaction_state()
 	if mission_stage == 2 and signal_revealed and player.global_position.distance_to(signal_receiver.global_position) <= 3.2:
 		_complete_first_mission()
@@ -252,6 +257,7 @@ func _notification(what: int) -> void:
 		look_touch = -1
 		move_vector = Vector2.ZERO
 		sprint_touch = false
+		jump_requested = false
 		_joystick_hide()
 
 func _find_character_animation_player(character: Node3D) -> AnimationPlayer:
@@ -295,10 +301,18 @@ func _update_player_animation(move_amount: float, speed: float, was_on_floor: bo
 
 func _update_interaction_state() -> void:
 	if diamond_character == null or dialogue_active:
+		if interact_button != null:
+			interact_button.visible = false
 		return
-	diamond_in_range = player.global_position.distance_to(diamond_character.global_position) <= 4.8
-	interaction_prompt.text = "TAP TO TALK" if diamond_in_range else "EXPLORE CALDER SECTOR"
+	var distance := player.global_position.distance_to(diamond_character.global_position)
+	diamond_in_range = distance <= 4.8
+	if diamond_in_range:
+		interaction_prompt.text = "DIAMOND  •  TAP INTERACT"
+	else:
+		interaction_prompt.text = "EXPLORE CALDER SECTOR"
 	interaction_prompt.visible = true
+	if interact_button != null:
+		interact_button.visible = diamond_in_range
 
 func _interact_with_diamond() -> void:
 	if not diamond_in_range or dialogue_active:

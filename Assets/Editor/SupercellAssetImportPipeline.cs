@@ -82,10 +82,11 @@ namespace GilesTech.Supercell.EditorTools
             AssetDatabase.Refresh();
             Debug.Log("[SUPERCELL] Import settings applied. Models: " + models + ", textures: " + textures +
                 ". Review materials, normals, scale and licence records manually.");
-            EditorUtility.DisplayDialog("SUPERCELL Asset Import",
-                "Configured " + models + " model(s) and " + textures +
-                " texture(s). Character FBX files under Characters/GameReady were configured as Humanoid. Run Build Character Prefabs next.",
-                "OK");
+            if (!Application.isBatchMode)
+                EditorUtility.DisplayDialog("SUPERCELL Asset Import",
+                    "Configured " + models + " model(s) and " + textures +
+                    " texture(s). Character FBX files under Characters/GameReady were configured as Humanoid. Run Build Character Prefabs next.",
+                    "OK");
         }
 
         [MenuItem("Tools/SUPERCELL/Build Character Prefabs")]

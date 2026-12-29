@@ -9,6 +9,7 @@ const NATURE := "res://Review/Assets/Nature/"
 
 var camera: Camera3D
 var world: WorldEnvironment
+var stage_floor: MeshInstance3D
 var frame_index := 0
 var emerson: Node3D
 var emerson_player: AnimationPlayer
@@ -49,7 +50,8 @@ func _setup_lighting() -> void:
 	camera.current = true
 	camera.fov = 38.0
 	add_child(camera)
-	var floor := MeshInstance3D.new()
+	stage_floor = MeshInstance3D.new()
+	var floor := stage_floor
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(80, 80)
 	floor.mesh = plane
@@ -96,7 +98,8 @@ func _fit(root: Node3D, target_height: float) -> AABB:
 		return b
 	root.scale *= target_height / b.size.y
 	b = _mesh_bounds(root)
-	root.global_position -= Vector3(b.get_center().x, b.position.y, b.get_center().z)
+	var anchor := root.global_position
+	root.global_position += Vector3(anchor.x - b.get_center().x, anchor.y - b.position.y, anchor.z - b.get_center().z)
 	return _mesh_bounds(root)
 
 func _label(text_value: String, pos: Vector3, font_size := 64) -> void:
@@ -113,7 +116,7 @@ func _label(text_value: String, pos: Vector3, font_size := 64) -> void:
 
 func _clear_review_nodes() -> void:
 	for child in get_children():
-		if child != world and child != camera:
+		if child != world and child != camera and child != stage_floor:
 			child.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -261,9 +264,9 @@ func _city_instance(path: String, pos: Vector3, height: float, rotation_y := 0.0
 	return node
 
 func _capture_city() -> void:
-	var street := _city_instance(DT + "Street_4WayIntersection.gltf", Vector3(0, 0, 0), 0.08)
+	var street := _load_model(DT + "Street_4WayIntersection.gltf")
 	if street:
-		street.scale = Vector3(1, 1, 1)
+		street.position = Vector3.ZERO
 	_city_instance(DT + "Building_Large_2.gltf", Vector3(-11, 0, -5), 10.0)
 	_city_instance(DT + "Building_Medium_2_001.gltf", Vector3(10, 0, -7), 7.0)
 	_city_instance(DT + "Building_Small_1.gltf", Vector3(11, 0, 9), 4.5)

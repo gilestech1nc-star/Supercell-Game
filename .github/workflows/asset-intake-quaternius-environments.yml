@@ -263,3 +263,71 @@ jobs:
           name: downtown-city-standard-selected
           path: intake/downtown-city-standard-selected.zip
           retention-days: 14
+
+  kenney-cars:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prepare Kenney vehicle intake
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pillow
+          mkdir -p intake/kenney-car-kit/source intake/kenney-car-kit/extracted
+
+      - name: Download official Kenney Car Kit
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 5 --retry-all-errors --retry-delay 10 \
+            "https://kenney.nl/media/pages/assets/car-kit/1a312ec241-1775131960/kenney_car-kit.zip" \
+            -o intake/kenney-car-kit/source/kenney_car-kit.zip
+          sha256sum intake/kenney-car-kit/source/kenney_car-kit.zip > intake/kenney-car-kit/SOURCE_SHA256SUMS.txt
+
+      - name: Extract and verify CC0 licence
+        run: |
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          root=Path("intake/kenney-car-kit")
+          with zipfile.ZipFile(root/"source/kenney_car-kit.zip") as z:
+              bad=z.testzip()
+              if bad: raise SystemExit("Corrupt archive member: "+bad)
+              z.extractall(root/"extracted")
+          licences=[]
+          for p in (root/"extracted").rglob("*"):
+              if p.is_file() and p.name.lower() in {"license.txt","licence.txt","license","licence","readme.txt"}:
+                  t=p.read_text(errors="ignore")
+                  if "CC0" in t.upper() or "CREATIVE COMMONS ZERO" in t.upper(): licences.append(str(p))
+          if not licences: raise SystemExit("No embedded CC0 licence evidence found.")
+          (root/"LICENSE_EVIDENCE.txt").write_text("Official source: https://kenney-assets.itch.io/car-kit\nCC0 evidence:\n"+"\n".join(licences)+"\n")
+          print("CC0 verified:",licences)
+          PY
+
+      - name: Inventory vehicle models and textures
+        run: |
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from PIL import Image
+          root=Path("intake/kenney-car-kit"); models=[]; textures=[]; files=[]
+          for p in sorted((root/"extracted").rglob("*")):
+              if not p.is_file(): continue
+              rel=str(p.relative_to(root/"extracted"))
+              files.append({"file":rel,"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()})
+              if p.suffix.lower() in {".fbx",".obj",".gltf",".glb",".blend"}: models.append({"file":rel,"format":p.suffix[1:],"bytes":p.stat().st_size})
+              if p.suffix.lower() in {".png",".jpg",".jpeg",".webp"}:
+                  try:
+                      with Image.open(p) as im: textures.append({"file":rel,"width":im.width,"height":im.height})
+                  except Exception: pass
+          manifest={"creator":"Kenney","pack":"Car Kit","official_source":"https://kenney-assets.itch.io/car-kit",
+            "license":"CC0 1.0; embedded licence verified","model_count":len(models),"texture_count":len(textures),
+            "file_count":len(files),"total_bytes":sum(x["bytes"] for x in files),
+            "models":models,"textures":textures,"files":files}
+          (root/"INVENTORY.json").write_text(json.dumps(manifest,indent=2))
+          print(json.dumps({k:manifest[k] for k in ["model_count","texture_count","file_count","total_bytes"]},indent=2))
+          PY
+
+      - name: Upload Kenney vehicle proof
+        uses: actions/upload-artifact@v4
+        with:
+          name: kenney-car-kit-intake-proof
+          path: intake/kenney-car-kit
+          retention-days: 14

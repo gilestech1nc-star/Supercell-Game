@@ -41,7 +41,7 @@ jobs:
           PACK: ${{ matrix.pack }}
         run: |
           set -euo pipefail
-          gdown --folder "https://drive.google.com/drive/folders/$DRIVE_ID" -O "intake/$PACK/source" --remaining-ok
+          gdown --folder "https://drive.google.com/drive/folders/$DRIVE_ID" -O "intake/$PACK/source"
           test "$(find "intake/$PACK/source" -type f | wc -l)" -gt 0
 
       - name: Extract archives and verify CC0 evidence

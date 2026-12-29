@@ -54,6 +54,8 @@ func _build_screen() -> void:
 	_add_credit(credits, "WORLD & ENVIRONMENT", "Calder World Team", "Environment design, world building, level layout and asset integration")
 	_add_credit(credits, "MUSIC & SOUND", "Audio Production", "Original score and sound effects are in production. Individual composers and sound contributors will be credited when their work is added and verified.")
 	_add_credit(credits, "TECHNOLOGY", "Godot Engine", "Built with Godot. Third-party assets and tools will be listed in the in-game legal notices and project asset register.")
+	_add_credit(credits, "THIRD-PARTY CONTROLLER CODE", "Jeh3no — Godot Third Person Controller", "Adapted state-machine controller architecture. MIT License. https://github.com/Jeh3no/Godot-Third-Person-Controller")
+	_add_credit(credits, "MOBILE INPUT ADDON", "CF Studios — Virtual Joystick CF 2.0.1", "Dynamic mobile joystick. MIT License. https://github.com/CfStudiosDev/Virtual-Joystick-CF")
 
 	var note := Label.new()
 	note.text = "Credits are updated as verified contributors and licensed assets join production."

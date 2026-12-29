@@ -1,0 +1,112 @@
+name: SUPERCELL Stage A Android Verification
+
+on:
+  push:
+    branches:
+      - stage-a-adapted-controller
+    paths:
+      - 'Game/**'
+      - 'addons/**'
+      - 'Assets/ThirdParty/Characters/GameReady/**'
+      - 'Assets/ThirdParty/Environment/StreetProps/**'
+      - 'GameData/**'
+      - 'Docs/THIRD_PARTY_LICENSES.md'
+      - 'project.godot'
+      - 'export_presets.cfg'
+      - '.github/workflows/supercell-stage-a-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supercell-stage-a-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android:
+    name: Validate Stage A and export Android APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout SUPERCELL Stage A
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK components
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+
+      - name: Install pinned Godot 4.5.1 and Android export templates
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/4.5.1.stable"
+          curl -fsSL https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot/editor.zip"
+          unzip -q "$RUNNER_TEMP/godot/editor.zip" -d "$RUNNER_TEMP/godot"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot" -maxdepth 2 -type f -name 'Godot_v4.5.1-stable_linux.x86_64' | head -n 1)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          curl -fsSL https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_export_templates.tpz -o "$RUNNER_TEMP/godot/templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot/templates.tpz" -d "$RUNNER_TEMP/godot/templates"
+          cp -a "$RUNNER_TEMP/godot/templates/templates/." "$HOME/.local/share/godot/export_templates/4.5.1.stable/"
+          test -f "$HOME/.local/share/godot/export_templates/4.5.1.stable/android_debug.apk"
+
+      - name: Verify nine original character sources
+        run: |
+          for character in Emerson Diamond Lawrencia Mary-Ann Tony Patrick Patrice Hubert Harrison; do
+            test -s "Assets/ThirdParty/Characters/GameReady/${character}.fbx" || { echo "Missing character model: ${character}.fbx"; exit 1; }
+          done
+
+      - name: Import and parse Godot project
+        run: |
+          "$GODOT_BIN" --headless --editor --path . --quit
+          "$GODOT_BIN" --headless --path . --quit-after 3
+
+      - name: Run Emerson movement and mobile-control smoke test
+        run: |
+          "$GODOT_BIN" --headless --path . --script res://Game/tests/emerson_movement_smoke.gd
+
+      - name: Create CI-only Android debug signing key
+        run: |
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/supercell-debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=SUPERCELL Development,O=Giles Tech,C=GH"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$RUNNER_TEMP/supercell-debug.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+
+      - name: Export ARM64 Android development APK
+        run: |
+          mkdir -p build
+          "$GODOT_BIN" --headless --path . --export-debug Android build/SUPERCELL-Stage-A.apk
+          test -s build/SUPERCELL-Stage-A.apk
+          file build/SUPERCELL-Stage-A.apk
+
+      - name: Verify APK SDK metadata and report size
+        run: |
+          APK="build/SUPERCELL-Stage-A.apk"
+          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
+          test -x "$AAPT"
+          "$AAPT" dump badging "$APK" | tee "$RUNNER_TEMP/supercell-stage-a-badging.txt"
+          grep -q "sdkVersion:'24'" "$RUNNER_TEMP/supercell-stage-a-badging.txt"
+          grep -q "targetSdkVersion:'35'" "$RUNNER_TEMP/supercell-stage-a-badging.txt"
+          echo "APK_SIZE_BYTES=$(stat -c '%s' "$APK")"
+          sha256sum "$APK"
+
+      - name: Upload verified Stage A APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SUPERCELL-Stage-A-Android
+          path: build/SUPERCELL-Stage-A.apk
+          if-no-files-found: error
+          retention-days: 14

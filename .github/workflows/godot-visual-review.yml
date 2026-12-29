@@ -38,12 +38,14 @@ jobs:
           gh run download 52590143779 -R "${GITHUB_REPOSITORY}" -n downtown-city-standard-selected -D /tmp/intake/downtown
           gh run download 52590143779 -R "${GITHUB_REPOSITORY}" -n quaternius-stylized-nature-intake-proof -D /tmp/intake/nature
           gh run download 52594677172 -R "${GITHUB_REPOSITORY}" -n kenney-car-kit-selected-mirror -D /tmp/intake/cars
-          for archive in /tmp/intake/downtown/*.zip /tmp/intake/nature/*.zip /tmp/intake/cars/*.zip; do
-            test -f "$archive"
+          shopt -s nullglob
+          archives=(/tmp/intake/downtown/*.zip /tmp/intake/nature/*.zip /tmp/intake/cars/*.zip)
+          for archive in "${archives[@]}"; do
             target="${archive%.zip}-unpacked"
             mkdir -p "$target"
             unzip -o "$archive" -d "$target"
           done
+          echo "Archive extraction complete; direct-file artifacts are kept in place."
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Debug all extracted intake paths
@@ -73,8 +75,8 @@ jobs:
             MODEL="$(find /tmp/intake/characters/women -type f -iname "$n.gltf" -print -quit)"
             test -n "$MODEL"; cp "$MODEL" "Review/assets/characters/women/$n.gltf"
           done
-          BUILDING="$(find /tmp/intake/downtown -type f -iname 'Building_Small_1.gltf' -print -quit)"
-          STREET="$(find /tmp/intake/downtown -type f -iname 'Street_2Lane.gltf' -print -quit)"
+          BUILDING="$(find /tmp/intake/downtown -type f -iname 'Building_*.gltf' -print -quit)"
+          STREET="$(find /tmp/intake/downtown -type f \( -iname 'Street_*.gltf' -o -iname 'Sidewalk_*.gltf' \) -print -quit)"
           test -n "$BUILDING"; test -n "$STREET"
           cp -a "$(dirname "$BUILDING")/." Review/assets/downtown/
           for n in CommonTree_1 CommonTree_3 Pine_5 Bush_Common Bush_Common_Flowers Plant_1 Plant_7_Big Fern_1 Grass_Common_Short Grass_Wispy_Short; do

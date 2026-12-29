@@ -24,9 +24,23 @@ This decision is conditional on the project meeting its movement, animation, And
 
 ## Animation evidence gate
 
-The nine character source FBX files currently expose an identifiable `Idle` animation take. The source files do not expose identifiable authored `Walk`, `Run`, `Jump`, `Fall` or `Land` takes in the current binary-name audit.
+The Godot 4.5.1 imported-scene audit on 29 December 2026 confirmed the same six authored animation clips in all nine character FBX scenes: `Idle`, `Jump`, `Pulse`, `Run`, `Talk` and `Walk`.
 
-The current Godot controller contains procedural pose-based movement clip generation for Emerson. These generated clips are placeholders, not authored source animation takes. Their runtime playback and visual quality must be tested; code presence is not proof of successful animation.
+| Character | Authored source clips | Missing Stage 1 source clips |
+|---|---|---|
+| Emerson | Idle, Walk, Run, Jump | Fall, Land |
+| Diamond | Idle, Walk, Run, Jump | Fall, Land |
+| Harrison | Idle, Walk, Run, Jump | Fall, Land |
+| Hubert | Idle, Walk, Run, Jump | Fall, Land |
+| Lawrencia | Idle, Walk, Run, Jump | Fall, Land |
+| Mary-Ann | Idle, Walk, Run, Jump | Fall, Land |
+| Patrice | Idle, Walk, Run, Jump | Fall, Land |
+| Patrick | Idle, Walk, Run, Jump | Fall, Land |
+| Tony | Idle, Walk, Run, Jump | Fall, Land |
+
+Every character also has authored `Pulse` and `Talk` clips. Those are not part of Stage 1.
+
+Emerson's live controller now prefers the imported `Idle`, `Walk`, `Run` and `Jump` clips. It generates only `Fall` and `Land` as procedural pose-based fallbacks because those two source clips are absent. The generated fall/land clips are placeholders, not authored animation takes. CI verifies clip selection and live state transitions; visual polish still requires a physical-device review.
 
 ## Android CI build
 

@@ -8,8 +8,8 @@ on:
         required: true
         default: "Package_1_13_07014"
         type: string
-      eula_accepted:
-        description: "Confirm you have read and accepted the Flax EULA"
+      guardian_approved:
+        description: "Confirm a parent or guardian has reviewed and approved the Flax EULA"
         required: true
         default: "no"
         type: choice
@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   android-smoke:
-    if: ${{ inputs.eula_accepted == 'yes' }}
+    if: ${{ inputs.guardian_approved == 'yes' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:

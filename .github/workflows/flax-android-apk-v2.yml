@@ -162,9 +162,12 @@ jobs:
           echo "Project: $PROJECT"
           echo "Vulkan SDK: $VULKAN_SDK"
           echo "Selected SDK from Flax root: $(cd "$FLAX_ROOT" && dotnet --version)"
+          # Run outside the Unity repository so Flax cannot auto-detect the
+          # repository working directory as the project instead of PROJECT.
+          cd "$RUNNER_TEMP"
           set +e
           timeout --foreground --signal=TERM --kill-after=30s 15m \
-            "$FLAX_EDITOR" -new -project "$PROJECT" -headless -mute -null -std 2>&1 | tee "$LOG"
+            "$FLAX_EDITOR" -new -project "$PROJECT" -skipcompile -headless -mute -null -std 2>&1 | tee "$LOG"
           CREATE_STATUS=${PIPESTATUS[0]}
           set -e
           if [[ "$CREATE_STATUS" -ne 0 ]]; then
@@ -175,11 +178,13 @@ jobs:
             find "$GITHUB_WORKSPACE/.flax-smoke" -maxdepth 5 -type f -printf '%p (%s bytes)\\n' 2>/dev/null | head -n 150 || true
             exit "$CREATE_STATUS"
           fi
-          if [[ ! -d "$PROJECT" ]]; then
-            echo "::error::Flax returned success but did not create the smoke-test project."
+          if [[ ! -f "$PROJECT/AndroidSmoke.flaxproj" ]]; then
+            echo "::error::Flax did not create the expected AndroidSmoke.flaxproj at the requested project path."
             tail -n 250 "$LOG" || true
+            find "$GITHUB_WORKSPACE/.flax-smoke" -maxdepth 5 -type f -printf '%p (%s bytes)\\n' 2>/dev/null | head -n 150 || true
             exit 1
           fi
+          echo "Verified project file: $PROJECT/AndroidSmoke.flaxproj"
           echo "FLAX_PROJECT=$PROJECT" >> "$GITHUB_ENV"
 
       - name: Cook Android ARM64 smoke-test APK

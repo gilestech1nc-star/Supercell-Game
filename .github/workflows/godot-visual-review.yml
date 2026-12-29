@@ -34,7 +34,7 @@ jobs:
         run: |
           mkdir -p /tmp/intake/downtown /tmp/intake/nature /tmp/intake/cars
           gh run download 52590143779 -R "${GITHUB_REPOSITORY}" -n downtown-city-standard-selected -D /tmp/intake/downtown
-          gh run download 52590143779 -R "${GITHUB_REPOSITORY}" -n stylized-nature-quaternius-intake-proof -D /tmp/intake/nature
+          gh run download 52590143779 -R "${GITHUB_REPOSITORY}" -n quaternius-stylized-nature-intake-proof -D /tmp/intake/nature
           gh run download 52594677172 -R "${GITHUB_REPOSITORY}" -n kenney-car-kit-selected-mirror -D /tmp/intake/cars
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -43,8 +43,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p Review/assets/characters/men Review/assets/characters/women Review/assets/downtown Review/assets/nature Review/assets/cars
-          cp /tmp/intake/characters/men/models/*.gltf Review/assets/characters/men/
-          cp /tmp/intake/characters/women/models/*.gltf Review/assets/characters/women/
+          cp /tmp/intake/characters/quaternius-men-character-intake/men/models/*.gltf Review/assets/characters/men/
+          cp /tmp/intake/characters/quaternius-women-character-intake/women/models/*.gltf Review/assets/characters/women/
           cp "/tmp/intake/downtown/downtown-standard/source/Exports/glTF (Godot)/Building_Small_1.gltf" Review/assets/downtown/
           cp "/tmp/intake/downtown/downtown-standard/source/Exports/glTF (Godot)/Building_Small_1.bin" Review/assets/downtown/
           cp "/tmp/intake/downtown/downtown-standard/source/Exports/glTF (Godot)/Street_2Lane.gltf" Review/assets/downtown/

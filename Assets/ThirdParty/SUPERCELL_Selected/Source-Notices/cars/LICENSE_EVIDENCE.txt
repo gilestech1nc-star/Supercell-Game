@@ -1,0 +1,6 @@
+Original creator: Kenney
+Official page: https://kenney.nl/assets/car-kit
+Transport mirror: https://github.com/Papyszoo/CC0-Public-Domain-Models
+Pinned manifest commit: 6eff5b79357bff6bf9b578f7a50b29d8cb42ed74
+Pinned model commit: 9cfd381e85fd7903ac1bbe6d7cc5aeb16a085ddb
+Root CC0 1.0 legal text and pack.json CC0 metadata verified.

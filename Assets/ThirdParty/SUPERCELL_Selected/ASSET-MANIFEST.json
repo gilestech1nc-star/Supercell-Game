@@ -1,0 +1,408 @@
+{
+  "game": "SUPERCELL",
+  "milestone": "Gate 2 playable vertical slice",
+  "policy": "Selected optimized assets only; source notices copied when present. Verify each included license notice before public release.",
+  "files": [
+    {
+      "path": "Kenney/Cars/sedan.glb",
+      "bytes": 184548
+    },
+    {
+      "path": "Kenney/Cars/suv.glb",
+      "bytes": 219892
+    },
+    {
+      "path": "Kenney/Cars/taxi.glb",
+      "bytes": 187940
+    },
+    {
+      "path": "Quaternius/Characters/Men/Beach.gltf",
+      "bytes": 3166143
+    },
+    {
+      "path": "Quaternius/Characters/Men/Casual_2.gltf",
+      "bytes": 3058092
+    },
+    {
+      "path": "Quaternius/Characters/Men/Casual_Hoodie.gltf",
+      "bytes": 3104001
+    },
+    {
+      "path": "Quaternius/Characters/Men/Suit.gltf",
+      "bytes": 3315342
+    },
+    {
+      "path": "Quaternius/Characters/Men/Worker.gltf",
+      "bytes": 2967023
+    },
+    {
+      "path": "Quaternius/Characters/Women/Casual.gltf",
+      "bytes": 3131788
+    },
+    {
+      "path": "Quaternius/Characters/Women/Formal.gltf",
+      "bytes": 3082953
+    },
+    {
+      "path": "Quaternius/Characters/Women/Punk.gltf",
+      "bytes": 3063914
+    },
+    {
+      "path": "Quaternius/Characters/Women/Suit.gltf",
+      "bytes": 3142156
+    },
+    {
+      "path": "Quaternius/Characters/Women/Worker.gltf",
+      "bytes": 3095030
+    },
+    {
+      "path": "Quaternius/Downtown/Brick_Plain_1.bin",
+      "bytes": 440
+    },
+    {
+      "path": "Quaternius/Downtown/Brick_Plain_1.gltf",
+      "bytes": 4576
+    },
+    {
+      "path": "Quaternius/Downtown/Brick_Window_Square_Single.bin",
+      "bytes": 17260
+    },
+    {
+      "path": "Quaternius/Downtown/Brick_Window_Square_Single.gltf",
+      "bytes": 10672
+    },
+    {
+      "path": "Quaternius/Downtown/Building_Large_2.bin",
+      "bytes": 3345228
+    },
+    {
+      "path": "Quaternius/Downtown/Building_Large_2.gltf",
+      "bytes": 22880
+    },
+    {
+      "path": "Quaternius/Downtown/Building_Medium_2_001.bin",
+      "bytes": 2443288
+    },
+    {
+      "path": "Quaternius/Downtown/Building_Medium_2_001.gltf",
+      "bytes": 25244
+    },
+    {
+      "path": "Quaternius/Downtown/Building_Small_1.bin",
+      "bytes": 1556100
+    },
+    {
+      "path": "Quaternius/Downtown/Building_Small_1.gltf",
+      "bytes": 27435
+    },
+    {
+      "path": "Quaternius/Downtown/Door_1.bin",
+      "bytes": 43256
+    },
+    {
+      "path": "Quaternius/Downtown/Door_1.gltf",
+      "bytes": 2372
+    },
+    {
+      "path": "Quaternius/Downtown/Prop_Bollard.bin",
+      "bytes": 10140
+    },
+    {
+      "path": "Quaternius/Downtown/Prop_Bollard.gltf",
+      "bytes": 2394
+    },
+    {
+      "path": "Quaternius/Downtown/Prop_Planter_Single.bin",
+      "bytes": 9428
+    },
+    {
+      "path": "Quaternius/Downtown/Prop_Planter_Single.gltf",
+      "bytes": 4132
+    },
+    {
+      "path": "Quaternius/Downtown/Roof_4x4.bin",
+      "bytes": 560
+    },
+    {
+      "path": "Quaternius/Downtown/Roof_4x4.gltf",
+      "bytes": 2105
+    },
+    {
+      "path": "Quaternius/Downtown/Sidewalk_Corner_Flat_3m.bin",
+      "bytes": 6296
+    },
+    {
+      "path": "Quaternius/Downtown/Sidewalk_Corner_Flat_3m.gltf",
+      "bytes": 2630
+    },
+    {
+      "path": "Quaternius/Downtown/Sidewalk_Straight_3m.bin",
+      "bytes": 4296
+    },
+    {
+      "path": "Quaternius/Downtown/Sidewalk_Straight_3m.gltf",
+      "bytes": 2586
+    },
+    {
+      "path": "Quaternius/Downtown/Street_2Lane.bin",
+      "bytes": 15912
+    },
+    {
+      "path": "Quaternius/Downtown/Street_2Lane.gltf",
+      "bytes": 6364
+    },
+    {
+      "path": "Quaternius/Downtown/Street_4Lane.bin",
+      "bytes": 18024
+    },
+    {
+      "path": "Quaternius/Downtown/Street_4Lane.gltf",
+      "bytes": 6307
+    },
+    {
+      "path": "Quaternius/Downtown/Street_4WayIntersection.bin",
+      "bytes": 54360
+    },
+    {
+      "path": "Quaternius/Downtown/Street_4WayIntersection.gltf",
+      "bytes": 6432
+    },
+    {
+      "path": "Quaternius/Downtown/Street_TIntersection.bin",
+      "bytes": 58668
+    },
+    {
+      "path": "Quaternius/Downtown/Street_TIntersection.gltf",
+      "bytes": 6406
+    },
+    {
+      "path": "Quaternius/Downtown/T_Concrete_Asphalt_BaseColor.png",
+      "bytes": 320627
+    },
+    {
+      "path": "Quaternius/Downtown/T_Concrete_BaseColor.png",
+      "bytes": 447155
+    },
+    {
+      "path": "Quaternius/Downtown/T_Concrete_Normal.png",
+      "bytes": 1171233
+    },
+    {
+      "path": "Quaternius/Downtown/T_Concrete_ORM.png",
+      "bytes": 282197
+    },
+    {
+      "path": "Quaternius/Downtown/T_Dirt_BaseColor.png",
+      "bytes": 462758
+    },
+    {
+      "path": "Quaternius/Downtown/T_Dirt_Normal.png",
+      "bytes": 2499700
+    },
+    {
+      "path": "Quaternius/Downtown/T_Dirt_ORM.png",
+      "bytes": 339397
+    },
+    {
+      "path": "Quaternius/Downtown/T_MarbleFloor_BaseColor.png",
+      "bytes": 1095714
+    },
+    {
+      "path": "Quaternius/Downtown/T_MarbleFloor_Normal.png",
+      "bytes": 429321
+    },
+    {
+      "path": "Quaternius/Downtown/T_MarbleFloor_ORM.png",
+      "bytes": 567860
+    },
+    {
+      "path": "Quaternius/Downtown/T_MetalConcrete_BaseColor.png",
+      "bytes": 471467
+    },
+    {
+      "path": "Quaternius/Downtown/T_MetalConcrete_Normal.png",
+      "bytes": 1256500
+    },
+    {
+      "path": "Quaternius/Downtown/T_MetalConcrete_ORM.png",
+      "bytes": 534999
+    },
+    {
+      "path": "Quaternius/Downtown/T_RedBrick_BaseColor.png",
+      "bytes": 611215
+    },
+    {
+      "path": "Quaternius/Downtown/T_RedBrick_Normal.png",
+      "bytes": 1975505
+    },
+    {
+      "path": "Quaternius/Downtown/T_RedBrick_ORM.png",
+      "bytes": 642456
+    },
+    {
+      "path": "Quaternius/Downtown/T_Street_Decals.png",
+      "bytes": 1265013
+    },
+    {
+      "path": "Quaternius/Downtown/T_Trim_BaseColor.png",
+      "bytes": 1075987
+    },
+    {
+      "path": "Quaternius/Downtown/T_Trim_Normal.png",
+      "bytes": 1021036
+    },
+    {
+      "path": "Quaternius/Downtown/T_Trim_ORM.png",
+      "bytes": 632610
+    },
+    {
+      "path": "Quaternius/Downtown/T_dark_interior.png",
+      "bytes": 325090
+    },
+    {
+      "path": "Quaternius/Downtown/T_lit_interior_1.png",
+      "bytes": 395226
+    },
+    {
+      "path": "Quaternius/Downtown/T_lit_interior_2.png",
+      "bytes": 316427
+    },
+    {
+      "path": "Quaternius/Nature/Bark_NormalTree.png",
+      "bytes": 245299
+    },
+    {
+      "path": "Quaternius/Nature/Bark_NormalTree_Normal.png",
+      "bytes": 287399
+    },
+    {
+      "path": "Quaternius/Nature/Bush_Common.bin",
+      "bytes": 91800
+    },
+    {
+      "path": "Quaternius/Nature/Bush_Common.gltf",
+      "bytes": 2101
+    },
+    {
+      "path": "Quaternius/Nature/Bush_Common_Flowers.bin",
+      "bytes": 128928
+    },
+    {
+      "path": "Quaternius/Nature/Bush_Common_Flowers.gltf",
+      "bytes": 3654
+    },
+    {
+      "path": "Quaternius/Nature/CommonTree_1.bin",
+      "bytes": 491576
+    },
+    {
+      "path": "Quaternius/Nature/CommonTree_1.gltf",
+      "bytes": 3869
+    },
+    {
+      "path": "Quaternius/Nature/CommonTree_3.bin",
+      "bytes": 296984
+    },
+    {
+      "path": "Quaternius/Nature/CommonTree_3.gltf",
+      "bytes": 3864
+    },
+    {
+      "path": "Quaternius/Nature/Fern_1.bin",
+      "bytes": 11448
+    },
+    {
+      "path": "Quaternius/Nature/Fern_1.gltf",
+      "bytes": 2058
+    },
+    {
+      "path": "Quaternius/Nature/Flowers.png",
+      "bytes": 182068
+    },
+    {
+      "path": "Quaternius/Nature/Grass.png",
+      "bytes": 33605
+    },
+    {
+      "path": "Quaternius/Nature/Grass_Common_Short.bin",
+      "bytes": 7052
+    },
+    {
+      "path": "Quaternius/Nature/Grass_Common_Short.gltf",
+      "bytes": 2023
+    },
+    {
+      "path": "Quaternius/Nature/Grass_Wispy_Short.bin",
+      "bytes": 25324
+    },
+    {
+      "path": "Quaternius/Nature/Grass_Wispy_Short.gltf",
+      "bytes": 2025
+    },
+    {
+      "path": "Quaternius/Nature/Leaf_Pine_C.png",
+      "bytes": 23603
+    },
+    {
+      "path": "Quaternius/Nature/Leaves.png",
+      "bytes": 222116
+    },
+    {
+      "path": "Quaternius/Nature/Leaves_NormalTree_C.png",
+      "bytes": 70433
+    },
+    {
+      "path": "Quaternius/Nature/Leaves_TwistedTree_C.png",
+      "bytes": 61746
+    },
+    {
+      "path": "Quaternius/Nature/Pine_5.bin",
+      "bytes": 120996
+    },
+    {
+      "path": "Quaternius/Nature/Pine_5.gltf",
+      "bytes": 3815
+    },
+    {
+      "path": "Quaternius/Nature/Plant_1.bin",
+      "bytes": 5520
+    },
+    {
+      "path": "Quaternius/Nature/Plant_1.gltf",
+      "bytes": 2057
+    },
+    {
+      "path": "Quaternius/Nature/Plant_7_Big.bin",
+      "bytes": 4704
+    },
+    {
+      "path": "Quaternius/Nature/Plant_7_Big.gltf",
+      "bytes": 1857
+    },
+    {
+      "path": "Source-Notices/cars/LICENSE_EVIDENCE.txt",
+      "bytes": 332
+    },
+    {
+      "path": "Source-Notices/characters/men/men/evidence/License.txt",
+      "bytes": 372
+    },
+    {
+      "path": "Source-Notices/characters/women/women/evidence/License.txt",
+      "bytes": 372
+    },
+    {
+      "path": "Source-Notices/downtown/downtown-city-standard-selected-unpacked/downtown-standard/source/License_Standard.txt",
+      "bytes": 826
+    },
+    {
+      "path": "Source-Notices/nature/stylized-nature-quaternius-intake-proof-unpacked/stylized-nature/LICENSE_EVIDENCE.txt",
+      "bytes": 267
+    },
+    {
+      "path": "Source-Notices/nature/stylized-nature-quaternius-intake-proof-unpacked/stylized-nature/extracted/source/License_Standard.txt",
+      "bytes": 852
+    }
+  ],
+  "total_bytes": 59915051
+}

@@ -197,7 +197,7 @@ jobs:
         run: |
           set -euo pipefail
           set -o pipefail
-          xvfb-run -a Godot_v4.5.1-stable_linux.x86_64 --path . --rendering-method gl_compatibility --scene res://Review/review_scene.tscn --quit-after 180 2>&1 | tee Review/evidence/godot-render.log
+          xvfb-run -a Godot_v4.5.1-stable_linux.x86_64 --path . res://Review/review_scene.tscn --rendering-method gl_compatibility --quit-after 180 2>&1 | tee Review/evidence/godot-render.log
           if grep -Ein 'SCRIPT ERROR|Parse Error|Parser Error|Failed to load script|Parse failed' Review/evidence/godot-render.log; then
             echo "Godot render log contains a script parse/load error."
             exit 1

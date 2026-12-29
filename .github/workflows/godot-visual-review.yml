@@ -45,22 +45,55 @@ jobs:
           gh run download 52594677172 -R "${GITHUB_REPOSITORY}" -n kenney-car-kit-selected-mirror -D /tmp/intake/cars
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Debug downloaded artifact paths
+        shell: bash
+        run: |
+          echo "=== Intake file paths (first 100) ==="
+          find /tmp/intake -maxdepth 7 -type f | sort | head -100
+          echo "=== Downtown model candidates ==="
+          find /tmp/intake/downtown -type f \\( -iname 'Building_Small_1.gltf' -o -iname 'Street_2Lane.gltf' \\) -print
+          echo "=== Nature model candidates ==="
+          find /tmp/intake/nature -type f -iname '*.gltf' | head -30
+          echo "=== Vehicle candidates ==="
+          find /tmp/intake/cars -type f -iname '*.glb' | head -30
       - name: Stage selected source assets
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p Review/assets/characters/men Review/assets/characters/women Review/assets/downtown Review/assets/nature Review/assets/cars
-          cp /tmp/intake/characters/men/men/models/*.gltf Review/assets/characters/men/
-          cp /tmp/intake/characters/women/women/models/*.gltf Review/assets/characters/women/
-          cp "/tmp/intake/downtown/downtown-standard/source/Exports/glTF (Godot)/Building_Small_1.gltf" Review/assets/downtown/
-          cp "/tmp/intake/downtown/downtown-standard/source/Exports/glTF (Godot)/Building_Small_1.bin" Review/assets/downtown/
-          cp "/tmp/intake/downtown/downtown-standard/source/Exports/glTF (Godot)/Street_2Lane.gltf" Review/assets/downtown/
-          cp "/tmp/intake/downtown/downtown-standard/source/Exports/glTF (Godot)/Street_2Lane.bin" Review/assets/downtown/
+          find /tmp/intake/characters/men -type f -iname '*.gltf' -exec cp {} Review/assets/characters/men/ \\;
+          find /tmp/intake/characters/women -type f -iname '*.gltf' -exec cp {} Review/assets/characters/women/ \\;
+          test "$(find Review/assets/characters/men -type f -iname '*.gltf' | wc -l)" -ge 5
+          test "$(find Review/assets/characters/women -type f -iname '*.gltf' | wc -l)" -ge 5
+          # Locate the exact Downtown export directory from the artifact rather than assuming its wrapper path.
+          BUILDING="$(find /tmp/intake/downtown -type f -iname 'Building_Small_1.gltf' -print -quit)"
+          STREET="$(find /tmp/intake/downtown -type f -iname 'Street_2Lane.gltf' -print -quit)"
+          test -n "$BUILDING" && test -n "$STREET"
+          cp -a "$(dirname "$BUILDING")/." Review/assets/downtown/
+          # Copy selected nature GLTFs and their sibling dependency files from their actual source directory.
           for n in CommonTree_1 CommonTree_3 Pine_5 Bush_Common Bush_Common_Flowers Plant_1 Plant_7_Big Fern_1 Grass_Common_Short Grass_Wispy_Short; do
-            cp "/tmp/intake/nature/stylized-nature/extracted/source/glTF/$n.gltf" Review/assets/nature/
-            cp "/tmp/intake/nature/stylized-nature/extracted/source/glTF/$n.bin" Review/assets/nature/ 2>/dev/null || true
+            MODEL="$(find /tmp/intake/nature -type f -iname "$n.gltf" -print -quit)"
+            test -n "$MODEL"
+            cp "$MODEL" Review/assets/nature/
+            python3 - "$MODEL" Review/assets/nature/ <<'PY'
+          import json,sys,shutil
+          from pathlib import Path
+          model=Path(sys.argv[1]); dest=Path(sys.argv[2])
+          doc=json.loads(model.read_text())
+          for item in [*doc.get('buffers',[]),*doc.get('images',[])]:
+              uri=item.get('uri','')
+              if uri and not uri.startswith('data:'):
+                  src=(model.parent/uri).resolve()
+                  if src.is_file(): shutil.copy2(src,dest/src.name)
+          PY
           done
-          cp /tmp/intake/cars/extracted/models/{sedan.glb,suv.glb,taxi.glb} Review/assets/cars/
+          for n in sedan suv taxi; do
+            MODEL="$(find /tmp/intake/cars -type f -iname "$n.glb" -print -quit)"
+            test -n "$MODEL"
+            cp "$MODEL" Review/assets/cars/
+          done
+          echo "Staged asset counts:"
+          find Review/assets -type f | sort
       - name: Install Godot 4.5.1 and headless display
         shell: bash
         run: |

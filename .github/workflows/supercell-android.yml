@@ -61,6 +61,8 @@ jobs:
           cp -a "$RUNNER_TEMP/godot/templates/templates/." "$HOME/.local/share/godot/export_templates/4.5.1.stable/"
           test -f "$HOME/.local/share/godot/export_templates/4.5.1.stable/android_debug.apk"
           test -f "$HOME/.local/share/godot/export_templates/4.5.1.stable/android_release.apk"
+          echo "Installed Android export templates:"
+          ls -lh "$HOME/.local/share/godot/export_templates/4.5.1.stable/"
 
       - name: Verify complete nine-character source roster
         run: |
@@ -71,6 +73,8 @@ jobs:
 
       - name: Import and validate complete game project
         run: |
+          test -f Game/scripts/main.gd
+          test -f Game/scenes/main.tscn
           "$GODOT_BIN" --headless --editor --path . --quit
           "$GODOT_BIN" --headless --path . --quit-after 3
 

@@ -86,7 +86,7 @@ func _run_smoke_test() -> void:
 		_fail("Emerson did not settle into idle on the Calder street floor.")
 		return
 
-	game.set("move_vector", Vector2(0, -1))
+	game.set("move_vector", Vector2(0, -0.5))
 	game.set("sprint_touch", false)
 	var walk_start := player.global_position
 	await physics_frame
@@ -102,7 +102,8 @@ func _run_smoke_test() -> void:
 		_fail("Emerson did not play the imported Walk animation.")
 		return
 
-	game.set("sprint_touch", true)
+	game.set("move_vector", Vector2(0, -1))
+	game.set("sprint_touch", false)
 	await physics_frame
 	await physics_frame
 	if controller.current_locomotion != &"run" or controller.animation_player.current_animation != selected_clips["run"]:

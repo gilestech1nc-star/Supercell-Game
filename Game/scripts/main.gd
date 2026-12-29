@@ -18,6 +18,9 @@ var yaw := 0.0
 var pitch := -0.16
 var hud: CanvasLayer
 var character_visual: Node3D
+var player_animation: AnimationPlayer
+var diamond_animation: AnimationPlayer
+var player_animation_name := ""
 
 const CHARACTER_CATALOG = preload("res://Game/scripts/character_catalog.gd")
 const CALDER_PROPS: Dictionary = {
@@ -71,6 +74,7 @@ func _physics_process(delta: float) -> void:
 	if direction.length() > 0.08:
 		player.rotation.y = lerp_angle(player.rotation.y, atan2(-direction.x, -direction.z), delta * 10.0)
 	player.move_and_slide()
+	_update_player_animation(direction.length(), speed)
 	_update_interaction_state()
 	camera_pivot.rotation.y = yaw
 	camera_pivot.rotation.x = pitch
@@ -116,6 +120,26 @@ func _input(event: InputEvent) -> void:
 			_interact_with_diamond()
 		if event.keycode == KEY_SHIFT:
 			sprint_touch = event.pressed
+
+func _find_character_animation_player(character: Node3D) -> AnimationPlayer:
+	return character.find_child("AnimationPlayer", true, false) as AnimationPlayer
+
+func _play_animation(animation_player: AnimationPlayer, animation_key: String) -> void:
+	if animation_player == null:
+		return
+	for animation_name in animation_player.get_animation_list():
+		if animation_name.to_lower().contains(animation_key.to_lower()):
+			if animation_player.current_animation != animation_name:
+				animation_player.play(animation_name)
+			return
+
+func _update_player_animation(move_amount: float, speed: float) -> void:
+	var desired_animation := "Idle"
+	if move_amount > 0.08:
+		desired_animation = "Run" if speed >= SPRINT_SPEED else "Walk"
+	if desired_animation != player_animation_name:
+		player_animation_name = desired_animation
+		_play_animation(player_animation, desired_animation)
 
 func _update_interaction_state() -> void:
 	if diamond_character == null or dialogue_active:
@@ -299,6 +323,8 @@ func _build_player() -> void:
 	character_visual = CHARACTER_CATALOG.instantiate_character("emerson")
 	character_visual.name = "Emerson_Imported_Character"
 	player.add_child(character_visual)
+	player_animation = _find_character_animation_player(character_visual)
+	_play_animation(player_animation, "Idle")
 	var collision := CollisionShape3D.new()
 	var capsule_shape := CapsuleShape3D.new()
 	capsule_shape.radius = 0.42
@@ -323,6 +349,8 @@ func _build_diamond() -> void:
 	diamond_character.name = "Diamond_Story_Character"
 	diamond_character.position = Vector3(3.2, 0.0, -1.5)
 	add_child(diamond_character)
+	diamond_animation = _find_character_animation_player(diamond_character)
+	_play_animation(diamond_animation, "Idle")
 	var marker := OmniLight3D.new()
 	marker.name = "Diamond_Signal_Marker"
 	marker.position = Vector3(0.0, 2.2, 0.0)

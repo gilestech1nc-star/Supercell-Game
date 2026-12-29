@@ -105,7 +105,7 @@ func _recolor(root: Node, skin: Color, outfit: Color, hair: Color) -> void:
                     if source == null: continue
                     var mat := source.duplicate() as StandardMaterial3D
                     if mat == null: continue
-                    var key := source.resource_name.to_lower()
+                    var key := mi.mesh.surface_get_name(surface).to_lower() + " " + source.resource_name.to_lower()
                     if key.contains("skin"):
                         mat.albedo_color = skin
                         mi.set_surface_override_material(surface, mat)
@@ -120,23 +120,25 @@ func _recolor(root: Node, skin: Color, outfit: Color, hair: Color) -> void:
 func _label(parent: Node3D, text_value: String, y := 2.15) -> void:
     var label := Label3D.new()
     label.text = text_value
-    label.font_size = 42
-    label.pixel_size = 0.004
+    label.font_size = 48
+    label.pixel_size = 0.008
     label.position = Vector3(0, y, 0)
     label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     label.modulate = Color(0.96, 0.98, 1.0)
     parent.add_child(label)
 
 func _render_cast_lineup() -> void:
-    _floor(Vector2(22, 12))
+    _floor(Vector2(30, 22), Color(0.54, 0.48, 0.39))
     var names := ["Emerson", "Tony", "Patrick", "Hubert", "Harrison", "Diamond", "Lawrencia", "Mary-Ann", "Patrice", "Antagonist"]
     for i in range(10):
-        var path := MEN_DIR + MEN[i % 5] if i < 5 else WOMEN_DIR + WOMEN[i - 5]
+        var path := MEN_DIR + MEN[i] if i < 5 else WOMEN_DIR + WOMEN[i - 5]
         var skin := Color(0.34 + float(i % 4) * 0.075, 0.19 + float(i % 4) * 0.045, 0.12 + float(i % 4) * 0.025)
         var outfit := Color(0.02, 0.55, 0.62) if i % 2 == 0 else Color(0.05, 0.31, 0.38)
-        var actor := _character(path, Vector3((i - 4.5) * 1.55, 0, 0), skin, outfit, Color(0.055, 0.025, 0.018), 0.9)
+        var row := 0.0 if i < 5 else -3.2
+        var col := i if i < 5 else i - 5
+        var actor := _character(path, Vector3((float(col) - 2.0) * 2.25, 0, row), skin, outfit, Color(0.055, 0.025, 0.018), 1.05)
         _label(actor, names[i], 2.05)
-    _camera(Vector3(0, 3.1, 16.5), Vector3(0, 1.0, 0), 54)
+    _camera(Vector3(0, 4.2, 13.8), Vector3(0, 1.0, -1.4), 48)
 
 func _render_pair() -> void:
     _floor(Vector2(12, 10))

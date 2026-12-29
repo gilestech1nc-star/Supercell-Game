@@ -48,6 +48,13 @@ func _run_smoke_test() -> void:
 			_fail("Locomotion state has no playable animation tracks: " + state)
 			return
 
+	# Reset the one-shot landing clip used by the clip-presence checks before testing live input.
+	controller.play_locomotion(&"idle")
+	await process_frame
+	if controller.current_locomotion != &"idle":
+		_fail("Emerson did not return to idle before live movement testing.")
+		return
+
 	# Verify the live controller selects walk and run from actual movement input.
 	var grounded_frames := 0
 	while not player.is_on_floor() and grounded_frames < 90:

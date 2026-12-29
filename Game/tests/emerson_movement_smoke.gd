@@ -34,8 +34,8 @@ func _run_smoke_test() -> void:
 	var player_controller := game.get("player_controller") as Node
 	var controller := game.get("player_action_controller") as CharacterActionController
 	var joystick := game.get("joystick_base") as Control
-	if joystick == null or joystick.get_script() == null or not joystick.has_signal("direction_changed"):
-		_fail("Virtual Joystick CF is not instantiated and connected.")
+	if joystick == null or joystick.get_script() == null or not joystick.has_signal("direction_changed") or int(joystick.get("mode")) != 1 or bool(joystick.get("action_enabled")):
+		_fail("Virtual Joystick CF is not instantiated in dynamic signal-driven mode.")
 		return
 	if player_controller == null or player_controller.get_script() == null or player_controller.get_node_or_null("AdaptedThirdPersonStateMachine") == null:
 		_fail("Jeh3no-derived adapted controller state machine is missing.")

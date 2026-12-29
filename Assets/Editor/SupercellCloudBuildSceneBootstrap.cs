@@ -29,14 +29,38 @@ namespace GilesTech.Supercell.EditorTools
             ScheduleBatchBootstrap();
         }
 
+        [DidReloadScripts]
+        private static void OnScriptsReloaded()
+        {
+            // Unity may reload this assembly after the initial startup callback.
+            // Re-arm the readiness poll so scene setup runs after compilation.
+            ScheduleBatchBootstrap();
+        }
+
         private static void ScheduleBatchBootstrap()
         {
             if (!Application.isBatchMode || scheduled || configured)
                 return;
 
             scheduled = true;
-            // delayCall runs after the current initialization/import callback has
-            // returned. This prevents NewScene from running inside Unity startup.
+            // Poll Editor readiness rather than relying on a single delayCall:
+            // Unity Cloud Build can still be compiling/importing at startup.
+            EditorApplication.update += WaitForEditorReady;
+        }
+
+        private static void WaitForEditorReady()
+        {
+            if (!Application.isBatchMode || configured)
+            {
+                EditorApplication.update -= WaitForEditorReady;
+                scheduled = false;
+                return;
+            }
+
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+                return;
+
+            EditorApplication.update -= WaitForEditorReady;
             EditorApplication.delayCall += ConfigureForBatchBuild;
         }
 
@@ -47,8 +71,6 @@ namespace GilesTech.Supercell.EditorTools
             if (!Application.isBatchMode || configured)
                 return;
 
-            // Unity can still be compiling or importing after the first delayed
-            // callback. Wait for a quiet Editor update before touching scenes.
             if (EditorApplication.isCompiling || EditorApplication.isUpdating)
             {
                 ScheduleBatchBootstrap();

@@ -13,7 +13,6 @@ on:
       - 'Docs/THIRD_PARTY_LICENSES.md'
       - 'project.godot'
       - 'export_presets.cfg'
-      - '.github/workflows/supercell-stage-a-android.yml'
   workflow_dispatch:
 
 permissions:
@@ -71,8 +70,17 @@ jobs:
 
       - name: Import and parse Godot project
         run: |
-          "$GODOT_BIN" --headless --editor --path . --quit
-          "$GODOT_BIN" --headless --path . --quit-after 3
+          set -o pipefail
+          "$GODOT_BIN" --headless --editor --path . --quit 2>&1 | tee "$RUNNER_TEMP/godot-import.log"
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR: Failed to load script" "$RUNNER_TEMP/godot-import.log"; then
+            echo "Godot editor import reported a script error."
+            exit 1
+          fi
+          "$GODOT_BIN" --headless --path . --quit-after 3 2>&1 | tee "$RUNNER_TEMP/godot-runtime.log"
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR: Failed to load script" "$RUNNER_TEMP/godot-runtime.log"; then
+            echo "Godot runtime startup reported a script error."
+            exit 1
+          fi
 
       - name: Run Emerson movement and mobile-control smoke test
         run: |

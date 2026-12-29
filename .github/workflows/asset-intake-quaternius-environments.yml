@@ -1,0 +1,149 @@
+name: Quaternius environment intake (small packs)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [asset-intake-ci]
+    paths:
+      - .github/workflows/asset-intake-quaternius-environments.yml
+
+permissions:
+  contents: read
+
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pack: cars
+            drive_id: 1fKlbDry77iY8KlEoxzUxIAZQL_XhzWlA
+            official_page: https://quaternius.com/packs/cars.html
+          - pack: modular-streets
+            drive_id: 1-YvMpLDYBIy-0Ms7ZlFmUpChTbHku8IJ
+            official_page: https://quaternius.com/packs/modularstreets.html
+          - pack: stylized-nature
+            drive_id: 1IV3bXHzkNvuNWFHPi4KPx-G4ghuxIuT-
+            official_page: https://quaternius.com/packs/ultimatestylizednature.html
+    steps:
+      - name: Prepare download and inspection tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install gdown pillow pygltflib
+          sudo apt-get update
+          sudo apt-get install -y assimp-utils
+          mkdir -p "intake/${{ matrix.pack }}/source" "intake/${{ matrix.pack }}/extracted"
+
+      - name: Download official Quaternius public Drive folder
+        env:
+          DRIVE_ID: ${{ matrix.drive_id }}
+          PACK: ${{ matrix.pack }}
+        run: |
+          set -euo pipefail
+          gdown --folder "https://drive.google.com/drive/folders/$DRIVE_ID" -O "intake/$PACK/source" --remaining-ok
+          test "$(find "intake/$PACK/source" -type f | wc -l)" -gt 0
+
+      - name: Extract archives and verify CC0 evidence
+        env:
+          PACK: ${{ matrix.pack }}
+          OFFICIAL_PAGE: ${{ matrix.official_page }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os, zipfile, shutil
+          from pathlib import Path
+          root=Path("intake")/os.environ["PACK"]
+          src=root/"source"; dst=root/"extracted"
+          archives=list(src.rglob("*.zip"))
+          for z in archives:
+              target=dst/z.stem
+              target.mkdir(parents=True,exist_ok=True)
+              with zipfile.ZipFile(z) as f:
+                  bad=f.testzip()
+                  if bad: raise SystemExit(f"Corrupt archive member: {bad}")
+                  f.extractall(target)
+          if not any(dst.rglob("*")):
+              for p in src.iterdir():
+                  if p.is_file(): shutil.copy2(p,dst/p.name)
+                  elif p.is_dir(): shutil.copytree(p,dst/p.name,dirs_exist_ok=True)
+          licenses=[]
+          for p in list(src.rglob("*"))+list(dst.rglob("*")):
+              if p.is_file() and p.name.lower() in {"license.txt","licence.txt","license","licence","copying","readme.txt"}:
+                  try:
+                      txt=p.read_text(errors="ignore")
+                      if "CC0" in txt.upper() or "CREATIVE COMMONS ZERO" in txt.upper():
+                          licenses.append(str(p))
+                  except Exception: pass
+          if not licenses:
+              raise SystemExit("No embedded CC0 licence file found; refusing to publish an intake artifact.")
+          (root/"LICENSE_EVIDENCE.txt").write_text("\n".join(licenses)+"\n")
+          print(f"Archives checked: {len(archives)}; CC0 evidence files: {len(licenses)}")
+          PY
+          find "intake/$PACK/source" -type f -print0 | sort -z | xargs -0 sha256sum > "intake/$PACK/SOURCE_SHA256SUMS.txt"
+
+      - name: Inventory model, texture and file metadata
+        env:
+          PACK: ${{ matrix.pack }}
+          OFFICIAL_PAGE: ${{ matrix.official_page }}
+        run: |
+          python - <<'PY'
+          import os, json, hashlib, subprocess
+          from pathlib import Path
+          from PIL import Image
+          root=Path("intake")/os.environ["PACK"]
+          files=[]; models=[]; textures=[]
+          for p in sorted((root/"extracted").rglob("*")):
+              if not p.is_file(): continue
+              rel=str(p.relative_to(root/"extracted"))
+              rec={"file":rel,"bytes":p.stat().st_size,"sha256":hashlib.sha256(p.read_bytes()).hexdigest()}
+              files.append(rec)
+              ext=p.suffix.lower()
+              if ext in {".fbx",".obj",".gltf",".glb",".blend"}:
+                  m={"file":rel,"format":ext[1:],"bytes":p.stat().st_size}
+                  if ext==".obj":
+                      verts=faces=0
+                      for line in p.open(errors="ignore"):
+                          if line.startswith("v "): verts+=1
+                          elif line.startswith("f "): faces+=1
+                      m.update({"vertices":verts,"faces":faces})
+                  elif ext==".gltf":
+                      try:
+                          d=json.loads(p.read_text())
+                          m.update({"mesh_count":len(d.get("meshes",[])),"animation_names":[a.get("name",f"animation_{i}") for i,a in enumerate(d.get("animations",[]))]})
+                      except Exception: pass
+                  elif ext in {".fbx",".glb"}:
+                      try:
+                          out=subprocess.run(["assimp","info",str(p)],capture_output=True,text=True,timeout=30)
+                          txt=out.stdout+out.stderr
+                          import re
+                          for key,pat in [("mesh_count",r"Meshes:\s*(\d+)"),("vertex_count",r"Vertices:\s*(\d+)"),("face_count",r"Faces:\s*(\d+)")]:
+                              mm=re.search(pat,txt)
+                              if mm: m[key]=int(mm.group(1))
+                      except Exception: pass
+                  models.append(m)
+              if ext in {".png",".jpg",".jpeg",".webp",".tga"}:
+                  try:
+                      with Image.open(p) as im:
+                          textures.append({"file":rel,"width":im.width,"height":im.height,"format":im.format,"bytes":p.stat().st_size})
+                  except Exception: pass
+          manifest={"pack":os.environ["PACK"],"official_source":os.environ["OFFICIAL_PAGE"],"license":"CC0; embedded licence file verified",
+                    "file_count":len(files),"model_count":len(models),"texture_count":len(textures),
+                    "total_extracted_bytes":sum(x["bytes"] for x in files),"models":models,"textures":textures,"files":files}
+          (root/"INVENTORY.json").write_text(json.dumps(manifest,indent=2))
+          print(json.dumps({k:manifest[k] for k in ["pack","file_count","model_count","texture_count","total_extracted_bytes"]},indent=2))
+          PY
+
+      - name: Package intake proof
+        run: |
+          cd intake
+          zip -qr "${{ matrix.pack }}-quaternius-intake-proof.zip" "${{ matrix.pack }}"
+          cd ..
+          sha256sum "intake/${{ matrix.pack }}-quaternius-intake-proof.zip"
+
+      - name: Upload intake proof
+        uses: actions/upload-artifact@v4
+        with:
+          name: quaternius-${{ matrix.pack }}-intake-proof
+          path: intake/${{ matrix.pack }}-quaternius-intake-proof.zip
+          retention-days: 14

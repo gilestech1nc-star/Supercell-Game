@@ -29,6 +29,13 @@ jobs:
           repository: ${{ github.repository }}
           run-id: 52576457013
           path: /tmp/intake/characters
+      - name: Extract nested character intake archives
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/intake/characters/men /tmp/intake/characters/women
+          unzip -o /tmp/intake/characters/quaternius-men-character-intake/men-quaternius-character-intake.zip -d /tmp/intake/characters/men
+          unzip -o /tmp/intake/characters/quaternius-women-character-intake/women-quaternius-character-intake.zip -d /tmp/intake/characters/women
+
       - name: Download Downtown, Nature and Kenney artifacts
         shell: bash
         run: |
@@ -43,8 +50,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p Review/assets/characters/men Review/assets/characters/women Review/assets/downtown Review/assets/nature Review/assets/cars
-          cp /tmp/intake/characters/quaternius-men-character-intake/men/models/*.gltf Review/assets/characters/men/
-          cp /tmp/intake/characters/quaternius-women-character-intake/women/models/*.gltf Review/assets/characters/women/
+          cp /tmp/intake/characters/men/men/models/*.gltf Review/assets/characters/men/
+          cp /tmp/intake/characters/women/women/models/*.gltf Review/assets/characters/women/
           cp "/tmp/intake/downtown/downtown-standard/source/Exports/glTF (Godot)/Building_Small_1.gltf" Review/assets/downtown/
           cp "/tmp/intake/downtown/downtown-standard/source/Exports/glTF (Godot)/Building_Small_1.bin" Review/assets/downtown/
           cp "/tmp/intake/downtown/downtown-standard/source/Exports/glTF (Godot)/Street_2Lane.gltf" Review/assets/downtown/

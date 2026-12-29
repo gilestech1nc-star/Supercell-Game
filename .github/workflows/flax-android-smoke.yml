@@ -33,8 +33,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ ! "${{ inputs.flax_package_folder }}" =~ ^Package_[0-9]+_[0-9]+$ ]]; then
-            echo "::error::Invalid Flax package folder. Expected format Package_X_XXXXXX."
+          if [[ ! "${{ inputs.flax_package_folder }}" =~ ^Package_[0-9]+_[0-9]+_[0-9]+$ ]]; then
+            echo "::error::Invalid Flax package folder. Expected format Package_X_XX_XXXXX."
             exit 1
           fi
 

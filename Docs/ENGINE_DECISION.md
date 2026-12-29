@@ -84,6 +84,20 @@ Open the project in Godot 4.5.1, allow the initial asset import to finish, then 
 
 The artifact is a development/debug APK, not a Play Store release. Its size and minimum Android version must be reported from the actual exported APK and preset, not guessed from earlier builds.
 
+## Stage 1B — controls, HUD and full-screen acceptance
+
+Stage 1B follows the Emerson animation gate and is limited to the live Calder gameplay scene and phone presentation. It does not expand combat, add new abilities, redesign the Calder environment or begin Stage 2.
+
+Required work:
+- landscape immersive fullscreen with expand-to-fill aspect handling and notch-safe UI;
+- dynamic left joystick with a deadzone, graded walk/run input, independent multi-touch camera drag and reliable release/focus-loss reset;
+- smooth third-person follow and turn, collision-aware spring arm, jump input and safe recovery if the player leaves the playable floor;
+- readable objective/distance/direction, health, stamina and Pulse status, compass/radar, pause/settings and contextual interaction prompt;
+- Dodge remains visibly unavailable until its later approved gameplay stage;
+- settings are reported honestly by whether each setting is implemented and actually affects the runtime.
+
+The Stage 1B automated smoke test checks required HUD/control nodes, fullscreen landscape project settings, and the existing Emerson locomotion state transitions. This is an automated structural/logic gate only. It does not certify screen layout, touch ergonomics, visual animation quality, notch behaviour or performance on the owner's phone. Physical-device acceptance remains mandatory.
+
 ## Stage 1 acceptance and reporting
 
 Stage 1 is limited to Emerson in the live Calder player scene:

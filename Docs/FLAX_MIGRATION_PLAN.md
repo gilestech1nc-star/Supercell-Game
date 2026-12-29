@@ -40,7 +40,9 @@ Do not delete or modify the Unity project while this spike is underway.
 
 Preferred first cloud CI host: **GitHub Actions**, using a hosted Linux runner. Flax documents headless command-line builds and supports Android on Linux. A cloud build will need a compatible Flax Editor distribution plus Android SDK, Android NDK, Java, and the .NET Android workload.
 
-The exact runner image, Flax version, Android toolchain versions, and build command must be proven by a small smoke-test project before attempting the full game port. Do not add third-party container images or secrets until their provenance and requirements have been checked.
+A manual GitHub Actions smoke-test workflow has been added at `.github/workflows/flax-android-smoke.yml`. It targets Ubuntu 24.04, downloads the official Flax Linux Editor and Android platform tools, installs Java/.NET/Android SDK components, creates a clean project, and attempts an Android ARM64 cook. It uploads an APK only if one is actually produced.
+
+The workflow is intentionally manual. The Flax Android platform-tools archive URL follows the package layout documented by Flax community guidance, so the first run must verify that the current package is available. If the download or cooker command differs for this release, the workflow should fail with logs rather than pretending the APK exists. No third-party container image or user secret is required for this smoke test.
 
 Official Android setup requirements:
 - Android SDK
@@ -48,7 +50,7 @@ Official Android setup requirements:
 - Java
 - .NET Android workload
 
-Flax documents headless builds using the Editor executable and a build configuration. The final Android build command must be confirmed against the selected Flax release and project configuration.
+Flax documents headless builds using the Editor executable and a build configuration. The current smoke-test command is `-build "Development.Android ARM64"`; its validity is one of the items the smoke test must prove.
 
 ## Licensing checkpoint
 
@@ -71,8 +73,8 @@ Flax's published license allows free educational/non-commercial use. Its publish
 - [x] Isolated migration branch created from the current Unity `main`.
 - [x] Engine and Android/cloud-build feasibility researched.
 - [ ] Flax project created.
-- [ ] GitHub Actions Android smoke test configured and passed.
+- [x] GitHub Actions Android smoke-test workflow committed (not yet run).
 - [ ] Gameplay and scene port started.
 - [ ] Android package produced and installed/tested.
 
-No Flax project or Android package has been built yet.
+No Flax project or Android package has been built yet. Before the first workflow run, a parent or guardian should review and approve Flax's EULA. The workflow has a guardian-approval confirmation input and will skip the job unless it is set to yes.

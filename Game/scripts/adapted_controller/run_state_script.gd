@@ -2,10 +2,10 @@ extends State
 class_name RunState
 
 var state_name := "Run"
-var play_char: SupercellPlayerCharacter
+var play_char: Variant
 
 func enter(char_ref: CharacterBody3D) -> void:
-	play_char = char_ref as SupercellPlayerCharacter
+	play_char = char_ref
 	play_char.play_locomotion(&"run")
 
 func physics_update(delta: float) -> void:

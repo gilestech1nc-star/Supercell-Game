@@ -64,7 +64,7 @@ The project uses landscape immersive fullscreen and an expand-to-fill viewport a
 
 ## Stage 1B settings boundary
 
-The current in-game settings panel exposes graphics quality, brightness, camera sensitivity, joystick size, button opacity and an FPS counter. Values are saved locally. Audio channels, vibration and subtitle controls are not claimed as complete until their runtime systems are connected and tested.
+The in-game settings panel exposes Low/Medium/High/Auto graphics quality, brightness, camera sensitivity, joystick size, button size and opacity, master/music/SFX bus sliders, vibration, dialogue subtitles and an FPS counter. Values are saved locally and applied immediately. The audio sliders control the Godot audio buses; no final music or sound assets are included yet, so their audible effect must be tested once audio is present.
 
 ## Evidence required before calling a build complete
 

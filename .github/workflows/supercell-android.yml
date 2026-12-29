@@ -1,0 +1,97 @@
+name: SUPERCELL Android Development Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - godot-main-game
+    paths:
+      - 'GodotPrototype/**'
+      - 'Assets/ThirdParty/Characters/GameReady/**'
+      - 'Assets/ThirdParty/Environment/StreetProps/**'
+      - 'project.godot'
+      - 'export_presets.cfg'
+      - 'GameData/**'
+      - '.github/workflows/supercell-android.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supercell-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Validate SUPERCELL and export Android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout SUPERCELL game branch
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK components
+        run: |
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+
+      - name: Download pinned Godot editor and Android templates
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/4.5.1.stable"
+          curl -fsSL https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot/editor.zip"
+          unzip -q "$RUNNER_TEMP/godot/editor.zip" -d "$RUNNER_TEMP/godot"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot" -maxdepth 2 -type f -name 'Godot_v4.5.1-stable_linux.x86_64' | head -n 1)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          curl -fsSL https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_export_templates.tpz -o "$RUNNER_TEMP/godot/templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot/templates.tpz" -d "$RUNNER_TEMP/godot/templates"
+          cp -a "$RUNNER_TEMP/godot/templates/templates/." "$HOME/.local/share/godot/export_templates/4.5.1.stable/"
+          test -f "$HOME/.local/share/godot/export_templates/4.5.1.stable/android_debug.apk"
+          test -f "$HOME/.local/share/godot/export_templates/4.5.1.stable/android_release.apk"
+
+      - name: Verify complete nine-character source roster
+        run: |
+          for character in Emerson Diamond Lawrencia Mary-Ann Tony Patrick Patrice Hubert Harrison; do
+            test -s "Assets/ThirdParty/Characters/GameReady/${character}.fbx" || { echo "Missing character model: ${character}.fbx"; exit 1; }
+          done
+          echo "All nine original SUPERCELL character FBX files are present."
+
+      - name: Import and validate complete game project
+        run: |
+          "$GODOT_BIN" --headless --editor --path . --quit
+          "$GODOT_BIN" --headless --path . --quit-after 3
+
+      - name: Create CI-only Android debug signing key
+        run: |
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/supercell-debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=SUPERCELL Development,O=Giles Tech,C=GH"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$RUNNER_TEMP/supercell-debug.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+
+      - name: Export SUPERCELL Android ARM64 development APK
+        run: |
+          mkdir -p build
+          "$GODOT_BIN" --headless --path . --export-debug Android build/SUPERCELL-Android-Development.apk
+          test -s build/SUPERCELL-Android-Development.apk
+          file build/SUPERCELL-Android-Development.apk
+
+      - name: Upload SUPERCELL Android development build
+        uses: actions/upload-artifact@v4
+        with:
+          name: SUPERCELL-Android-Development
+          path: build/SUPERCELL-Android-Development.apk
+          if-no-files-found: error
+          retention-days: 14

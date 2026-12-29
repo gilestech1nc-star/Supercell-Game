@@ -175,7 +175,7 @@ func _render_hair_variation() -> void:
     _floor(Vector2(15, 11), Color(0.42, 0.39, 0.35))
     _box("hair_board_backdrop", Vector3(0, 3.5, -3.2), Vector3(15, 7, 0.25), Color(0.23, 0.29, 0.33))
     var paths := [MEN_DIR + "Casual_Hoodie.gltf", WOMEN_DIR + "Casual.gltf", WOMEN_DIR + "Punk.gltf", MEN_DIR + "Suit.gltf"]
-    var names := ["EMERSON • BLACK", "DIAMOND • DARK BROWN", "LAWR E N C I A • BLACK", "PATRICK • DARK BROWN"]
+    var names := ["EMERSON • BLACK", "DIAMOND • DARK BROWN", "LAWRENCIA•BLACK", "PATRICK • DARK BROWN"]
     var tones := [Color(0.30,0.17,0.11), Color(0.43,0.27,0.18), Color(0.36,0.21,0.13), Color(0.49,0.31,0.20)]
     var hairs := [Color(0.012,0.008,0.006), Color(0.12,0.055,0.026), Color(0.018,0.012,0.009), Color(0.085,0.038,0.018)]
     var outfits := [Color(0.01,0.62,0.72), Color(0.02,0.48,0.43), Color(0.24,0.18,0.34), Color(0.12,0.15,0.19)]

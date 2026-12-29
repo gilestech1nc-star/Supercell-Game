@@ -19,8 +19,7 @@ var pitch := -0.16
 var hud: CanvasLayer
 var character_visual: Node3D
 
-const EMERSON_SCENE: PackedScene = preload("res://Assets/ThirdParty/Characters/GameReady/Emerson.fbx")
-const DIAMOND_SCENE: PackedScene = preload("res://Assets/ThirdParty/Characters/GameReady/Diamond.fbx")
+const CHARACTER_CATALOG = preload("res://Game/scripts/character_catalog.gd")
 var diamond_character: Node3D
 
 func _ready() -> void:
@@ -157,7 +156,7 @@ func _build_player() -> void:
 	player.name = "Emerson_Player"
 	player.position = Vector3(0, 0.92, 7)
 	add_child(player)
-	character_visual = EMERSON_SCENE.instantiate() as Node3D
+	character_visual = CHARACTER_CATALOG.instantiate_character("emerson")
 	character_visual.name = "Emerson_Imported_Character"
 	player.add_child(character_visual)
 	var collision := CollisionShape3D.new()
@@ -180,7 +179,7 @@ func _build_player() -> void:
 	arm.add_child(camera)
 
 func _build_diamond() -> void:
-	diamond_character = DIAMOND_SCENE.instantiate() as Node3D
+	diamond_character = CHARACTER_CATALOG.instantiate_character("diamond")
 	diamond_character.name = "Diamond_Story_Character"
 	diamond_character.position = Vector3(3.2, 0.0, -1.5)
 	add_child(diamond_character)

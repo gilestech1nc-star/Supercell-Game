@@ -24,7 +24,7 @@ jobs:
   android-smoke:
     if: ${{ inputs.guardian_approved == 'yes' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - name: Checkout migration branch
         uses: actions/checkout@v4
@@ -115,14 +115,32 @@ jobs:
       - name: Create clean Flax test project
         shell: bash
         run: |
-          set -euo pipefail
+          set -Eeuo pipefail
           PROJECT="$GITHUB_WORKSPACE/.flax-smoke/AndroidSmoke"
+          LOG="$RUNNER_TEMP/flax-project-create.log"
           mkdir -p "$(dirname "$PROJECT")"
           FLAX_BUILD="$FLAX_ROOT/Binaries/Tools/FlaxBuild"
           if [[ -f "$FLAX_BUILD" ]]; then chmod +x "$FLAX_BUILD"; fi
-          "$FLAX_EDITOR" -new -project "$PROJECT" -headless -mute -null -std
+          echo "Starting headless Flax project creation at $(date -u +%FT%TZ)"
+          echo "Editor: $FLAX_EDITOR"
+          echo "Flax root: $FLAX_ROOT"
+          echo "Project: $PROJECT"
+          set +e
+          timeout --foreground --signal=TERM --kill-after=30s 8m \
+            "$FLAX_EDITOR" -new -project "$PROJECT" -headless -mute -null -std 2>&1 | tee "$LOG"
+          CREATE_STATUS=${PIPESTATUS[0]}
+          set -e
+          if [[ "$CREATE_STATUS" -ne 0 ]]; then
+            echo "::error::Flax project creation failed or exceeded the 8-minute limit (exit $CREATE_STATUS)."
+            echo "---- Flax project creation log (last 250 lines) ----"
+            tail -n 250 "$LOG" || true
+            echo "---- Files created so far ----"
+            find "$GITHUB_WORKSPACE/.flax-smoke" -maxdepth 5 -type f -printf '%p (%s bytes)\\n' 2>/dev/null | head -n 150 || true
+            exit "$CREATE_STATUS"
+          fi
           if [[ ! -d "$PROJECT" ]]; then
-            echo "::error::Flax did not create the smoke-test project."
+            echo "::error::Flax returned success but did not create the smoke-test project."
+            tail -n 250 "$LOG" || true
             exit 1
           fi
           echo "FLAX_PROJECT=$PROJECT" >> "$GITHUB_ENV"
@@ -130,12 +148,24 @@ jobs:
       - name: Cook Android ARM64 smoke-test APK
         shell: bash
         run: |
-          set -euo pipefail
-          "$FLAX_EDITOR" -project "$FLAX_PROJECT" -headless -mute -null -std -build "Development.Android ARM64"
+          set -Eeuo pipefail
+          LOG="$RUNNER_TEMP/flax-android-cook.log"
+          echo "Starting Android ARM64 cook at $(date -u +%FT%TZ)"
+          set +e
+          timeout --foreground --signal=TERM --kill-after=30s 25m \
+            "$FLAX_EDITOR" -project "$FLAX_PROJECT" -headless -mute -null -std -build "Development.Android ARM64" 2>&1 | tee "$LOG"
+          BUILD_STATUS=${PIPESTATUS[0]}
+          set -e
+          if [[ "$BUILD_STATUS" -ne 0 ]]; then
+            echo "::error::Flax Android cook failed or exceeded the 25-minute limit (exit $BUILD_STATUS)."
+            tail -n 300 "$LOG" || true
+            exit "$BUILD_STATUS"
+          fi
           APK="$(find "$FLAX_PROJECT" -type f -name '*.apk' -print -quit)"
           if [[ -z "$APK" ]]; then
             echo "::error::Flax completed without producing an APK."
-            find "$FLAX_PROJECT" -maxdepth 6 -type f | tail -n 100
+            tail -n 300 "$LOG" || true
+            find "$FLAX_PROJECT" -maxdepth 7 -type f | tail -n 150
             exit 1
           fi
           mkdir -p "$GITHUB_WORKSPACE/smoke-output"

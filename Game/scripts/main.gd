@@ -42,9 +42,15 @@ var dialogue_panel: PanelContainer
 var dialogue_text: Label
 var dialogue_choice_buttons: Array[Button] = []
 var dialogue_continue_button: Button
+var pulse_button: Button
+var pulse_unlocked := false
+var signal_revealed := false
+var signal_receiver: Node3D
+var signal_core: MeshInstance3D
 
 func _ready() -> void:
 	_build_city()
+	_build_signal_receiver()
 	_build_player()
 	_build_diamond()
 	_build_hud()
@@ -79,7 +85,7 @@ func _physics_process(delta: float) -> void:
 	camera_pivot.rotation.y = yaw
 	camera_pivot.rotation.x = pitch
 
-func _input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
 	var size := get_viewport().get_visible_rect().size
 	if event is InputEventScreenTouch:
 		if event.pressed:
@@ -180,9 +186,78 @@ func _on_dialogue_choice(choice_index: int) -> void:
 func _finish_diamond_dialogue() -> void:
 	dialogue_active = false
 	dialogue_panel.visible = false
-	mission_objective_label.text = "OBJECTIVE  •  INVESTIGATE THE SIGNAL"
-	interaction_prompt.text = "SIGNAL TRACE UPDATED"
+	pulse_unlocked = true
+	pulse_button.visible = true
+	mission_objective_label.text = "OBJECTIVE  •  USE PULSE TO TRACE THE SIGNAL"
+	interaction_prompt.text = "PULSE ABILITY UNLOCKED"
 	interaction_prompt.visible = true
+
+func _build_signal_receiver() -> void:
+	signal_receiver = Node3D.new()
+	signal_receiver.name = "First_Signal_Receiver"
+	signal_receiver.position = Vector3(0.0, 0.0, -22.0)
+	add_child(signal_receiver)
+	var pedestal := MeshInstance3D.new()
+	var pedestal_mesh := CylinderMesh.new()
+	pedestal_mesh.top_radius = 0.34
+	pedestal_mesh.bottom_radius = 0.48
+	pedestal_mesh.height = 0.9
+	pedestal.mesh = pedestal_mesh
+	pedestal.position.y = 0.45
+	var pedestal_material := StandardMaterial3D.new()
+	pedestal_material.albedo_color = Color(0.08, 0.13, 0.17)
+	pedestal_material.metallic = 0.68
+	pedestal_material.roughness = 0.36
+	pedestal.material_override = pedestal_material
+	signal_receiver.add_child(pedestal)
+	signal_core = MeshInstance3D.new()
+	var core_mesh := SphereMesh.new()
+	core_mesh.radius = 0.32
+	core_mesh.height = 0.64
+	signal_core.mesh = core_mesh
+	signal_core.position.y = 1.18
+	var core_material := StandardMaterial3D.new()
+	core_material.albedo_color = Color(0.05, 0.20, 0.25)
+	core_material.emission_enabled = true
+	core_material.emission = Color(0.02, 0.16, 0.22)
+	core_material.emission_energy_multiplier = 0.25
+	signal_core.material_override = core_material
+	signal_receiver.add_child(signal_core)
+
+func _build_pulse_button() -> void:
+	pulse_button = Button.new()
+	pulse_button.name = "PulseAbilityButton"
+	pulse_button.text = "PULSE"
+	pulse_button.anchor_left = 1.0
+	pulse_button.anchor_right = 1.0
+	pulse_button.position = Vector2(-150, 28)
+	pulse_button.size = Vector2(120, 48)
+	pulse_button.visible = false
+	pulse_button.add_theme_font_size_override("font_size", 17)
+	pulse_button.pressed.connect(_on_pulse_pressed)
+	hud.add_child(pulse_button)
+
+func _on_pulse_pressed() -> void:
+	if not pulse_unlocked or signal_revealed:
+		return
+	if player.global_position.distance_to(signal_receiver.global_position) > 18.0:
+		interaction_prompt.text = "MOVE CLOSER TO THE SIGNAL"
+		return
+	signal_revealed = true
+	var core_material := signal_core.material_override as StandardMaterial3D
+	if core_material != null:
+		core_material.emission = Color(0.08, 0.78, 1.0)
+		core_material.emission_energy_multiplier = 2.8
+	var pulse_light := OmniLight3D.new()
+	pulse_light.name = "Signal_Revealed_Light"
+	pulse_light.position = Vector3(0.0, 1.2, 0.0)
+	pulse_light.light_color = Color(0.08, 0.78, 1.0)
+	pulse_light.light_energy = 1.8
+	pulse_light.omni_range = 8.0
+	signal_receiver.add_child(pulse_light)
+	mission_objective_label.text = "OBJECTIVE  •  REACH THE SIGNAL SOURCE"
+	interaction_prompt.text = "SIGNAL TRACE REVEALED"
+	pulse_button.disabled = true
 
 func _build_dialogue_ui() -> void:
 	dialogue_panel = PanelContainer.new()
@@ -417,3 +492,4 @@ func _build_hud() -> void:
 	jump.add_theme_color_override("font_color", Color(0.45, 0.9, 0.98))
 	hud.add_child(jump)
 	_build_dialogue_ui()
+	_build_pulse_button()

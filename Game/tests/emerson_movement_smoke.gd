@@ -1,9 +1,27 @@
 extends SceneTree
 
+const CHARACTER_ROSTER := ["Emerson", "Diamond", "Harrison", "Hubert", "Lawrencia", "Mary-Ann", "Patrice", "Patrick", "Tony"]
+
 func _initialize() -> void:
 	call_deferred("_run_smoke_test")
 
 func _run_smoke_test() -> void:
+	# Audit animation names from Godot's imported FBX scenes, not raw binary string guesses.
+	for character_name in CHARACTER_ROSTER:
+		var character_path := "res://Assets/ThirdParty/Characters/GameReady/" + character_name + ".fbx"
+		var character_scene := load(character_path) as PackedScene
+		if character_scene == null:
+			_fail("Could not load source FBX scene for " + character_name)
+			return
+		var character_instance := character_scene.instantiate()
+		var source_player := _find_animation_player(character_instance)
+		if source_player == null:
+			_fail("No AnimationPlayer found in source FBX scene for " + character_name)
+			character_instance.free()
+			return
+		print("CHARACTER_ANIMATION_AUDIT|", character_name, "|", source_player.get_animation_list())
+		character_instance.free()
+
 	var packed_scene := load("res://Game/scenes/main.tscn") as PackedScene
 	if packed_scene == null:
 		_fail("Could not load Calder main scene.")
@@ -26,28 +44,10 @@ func _run_smoke_test() -> void:
 		return
 
 	var source_clips := controller.get_source_animation_names()
-	var has_idle := false
-	for clip_name in source_clips:
-		if clip_name.to_lower().contains("idle"):
-			has_idle = true
-			break
-	if not has_idle:
-		_fail("Emerson source FBX did not import an Idle clip.")
-		return
-
-	# Inspect every clip without playing one-shot states before the live movement test.
-	var expected_clips := {
-		"idle": "Idle",
-		"walk": "GeneratedWalk",
-		"run": "GeneratedRun",
-		"jump": "GeneratedJump",
-		"fall": "GeneratedFall",
-		"land": "GeneratedLand"
-	}
+	var selected_clips := {}
 	var required_states := ["idle", "walk", "run", "jump", "fall", "land"]
 	for state in required_states:
-		var expected_name: String = expected_clips[state]
-		var matched_name := _find_clip_name(controller.animation_player, expected_name)
+		var matched_name := _find_clip_name(controller.animation_player, state)
 		if matched_name == &"":
 			_fail("Missing runtime animation clip for state: " + state)
 			return
@@ -55,6 +55,16 @@ func _run_smoke_test() -> void:
 		if clip == null or clip.get_track_count() == 0:
 			_fail("Locomotion state has no animation tracks: " + state)
 			return
+		selected_clips[state] = matched_name
+		print("EMERSON_CLIP_MAP|", state, "|", matched_name)
+
+	# The controller should use authored source clips when available and synthesize only missing states.
+	if controller.generated_locomotion.has(&"walk") or controller.generated_locomotion.has(&"run") or controller.generated_locomotion.has(&"jump"):
+		_fail("Emerson generated a placeholder despite having imported source locomotion clips.")
+		return
+	if not controller.generated_locomotion.has(&"fall") or not controller.generated_locomotion.has(&"land"):
+		_fail("Emerson fall and land fallback clips were not generated.")
+		return
 
 	# Wait for the initial spawn landing transition to finish before checking movement selection.
 	var settled := false
@@ -79,15 +89,15 @@ func _run_smoke_test() -> void:
 		print("Walk diagnostic: state=", controller.current_locomotion, " floor=", player.is_on_floor(), " velocity=", player.velocity, " input=", game.get("move_vector"), " animation=", controller.animation_player.current_animation)
 		_fail("Live movement input did not select the walk state.")
 		return
-	if not controller.animation_player.is_playing():
-		_fail("Emerson walk animation did not start playing.")
+	if controller.animation_player.current_animation != selected_clips["walk"] or not controller.animation_player.is_playing():
+		_fail("Emerson did not play the imported Walk animation.")
 		return
 
 	game.set("sprint_touch", true)
 	await physics_frame
 	await physics_frame
-	if controller.current_locomotion != &"run":
-		_fail("Sprint input did not select the run state.")
+	if controller.current_locomotion != &"run" or controller.animation_player.current_animation != selected_clips["run"]:
+		_fail("Sprint input did not select and play the imported Run animation.")
 		return
 
 	game.set("move_vector", Vector2.ZERO)
@@ -102,8 +112,8 @@ func _run_smoke_test() -> void:
 	game.set("jump_requested", true)
 	await physics_frame
 	await physics_frame
-	if player.velocity.y <= 0.0 or controller.current_locomotion != &"jump":
-		_fail("Emerson jump input did not start the jump state.")
+	if player.velocity.y <= 0.0 or controller.current_locomotion != &"jump" or controller.animation_player.current_animation != selected_clips["jump"]:
+		_fail("Emerson jump input did not start the imported Jump animation.")
 		return
 
 	var fall_seen := false
@@ -112,8 +122,14 @@ func _run_smoke_test() -> void:
 		await physics_frame
 		if controller.current_locomotion == &"fall":
 			fall_seen = true
+			if controller.animation_player.current_animation != selected_clips["fall"]:
+				_fail("Emerson fall state did not play its generated fallback clip.")
+				return
 		if controller.current_locomotion == &"land":
 			land_seen = true
+			if controller.animation_player.current_animation != selected_clips["land"]:
+				_fail("Emerson land state did not play its generated fallback clip.")
+				return
 		if land_seen and player.is_on_floor():
 			break
 	if not fall_seen:
@@ -124,12 +140,21 @@ func _run_smoke_test() -> void:
 		return
 
 	print("EMERSON_MOVEMENT_SMOKE_PASS")
-	print("Source FBX clips: ", source_clips)
-	print("Generated runtime movement clips: ", controller.generated_locomotion)
+	print("Emerson source FBX clips: ", source_clips)
+	print("Generated fallback movement clips: ", controller.generated_locomotion)
 	print("Skeleton bone count: ", controller.skeleton.get_bone_count())
 	print("Verified live states: ", required_states)
 	game.queue_free()
 	quit(0)
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
 
 func _find_clip_name(animation_player: AnimationPlayer, fragment: String) -> StringName:
 	for clip_name in animation_player.get_animation_list():

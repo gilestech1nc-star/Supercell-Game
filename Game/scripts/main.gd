@@ -21,6 +21,16 @@ var character_visual: Node3D
 
 const CHARACTER_CATALOG = preload("res://Game/scripts/character_catalog.gd")
 var diamond_character: Node3D
+var diamond_in_range := false
+var dialogue_active := false
+var dialogue_followup := false
+var diamond_trust := 50
+var mission_objective_label: Label
+var interaction_prompt: Label
+var dialogue_panel: PanelContainer
+var dialogue_text: Label
+var dialogue_choice_buttons: Array[Button] = []
+var dialogue_continue_button: Button
 
 func _ready() -> void:
 	_build_city()
@@ -30,6 +40,9 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if not player:
+		return
+	if dialogue_active:
+		player.velocity = Vector3.ZERO
 		return
 	var input_vector := move_vector
 	if input_vector.length() < 0.05:
@@ -50,6 +63,7 @@ func _physics_process(delta: float) -> void:
 	if direction.length() > 0.08:
 		player.rotation.y = lerp_angle(player.rotation.y, atan2(-direction.x, -direction.z), delta * 10.0)
 	player.move_and_slide()
+	_update_interaction_state()
 	camera_pivot.rotation.y = yaw
 	camera_pivot.rotation.x = pitch
 
@@ -62,8 +76,11 @@ func _input(event: InputEvent) -> void:
 				touch_start = event.position
 				move_vector = Vector2.ZERO
 			elif event.position.x > size.x * 0.68 and event.position.y > size.y * 0.58:
-				jump_requested = true
-				sprint_touch = event.position.x < size.x * 0.84
+				if diamond_in_range:
+					_interact_with_diamond()
+				else:
+					jump_requested = true
+					sprint_touch = event.position.x < size.x * 0.84
 			elif event.position.x > size.x * 0.43 and look_touch == -1:
 				look_touch = event.index
 				touch_start = event.position
@@ -87,8 +104,101 @@ func _input(event: InputEvent) -> void:
 			get_tree().quit()
 		if event.pressed and event.keycode == KEY_SPACE:
 			jump_requested = true
+		if event.pressed and event.keycode == KEY_E and not dialogue_active:
+			_interact_with_diamond()
 		if event.keycode == KEY_SHIFT:
 			sprint_touch = event.pressed
+
+func _update_interaction_state() -> void:
+	if diamond_character == null or dialogue_active:
+		return
+	diamond_in_range = player.global_position.distance_to(diamond_character.global_position) <= 4.8
+	interaction_prompt.text = "TAP TO TALK" if diamond_in_range else "TAP: JUMP"
+	interaction_prompt.visible = true
+
+func _interact_with_diamond() -> void:
+	if not diamond_in_range or dialogue_active:
+		return
+	dialogue_active = true
+	dialogue_followup = false
+	dialogue_panel.visible = true
+	dialogue_text.text = "DIAMOND\nEmerson, I found something about our families. Both names appear in an old research record."
+	for button in dialogue_choice_buttons:
+		button.visible = true
+	dialogue_continue_button.visible = false
+
+func _on_dialogue_choice(choice_index: int) -> void:
+	if not dialogue_active or dialogue_followup:
+		return
+	match choice_index:
+		0:
+			diamond_trust = mini(100, diamond_trust + 5)
+			dialogue_text.text = "DIAMOND\nI knew you'd want the full story. The record links our families to a project that was closed years ago."
+		1:
+			diamond_trust = mini(100, diamond_trust + 2)
+			dialogue_text.text = "DIAMOND\nThe family records are incomplete, but both our names appear beside the same research file."
+		2:
+			diamond_trust = mini(100, diamond_trust + 3)
+			dialogue_text.text = "DIAMOND\nThe signal appeared on the same night I found the record. I think the two are connected."
+	dialogue_followup = true
+	for button in dialogue_choice_buttons:
+		button.visible = false
+	dialogue_continue_button.visible = true
+
+func _finish_diamond_dialogue() -> void:
+	dialogue_active = false
+	dialogue_panel.visible = false
+	mission_objective_label.text = "OBJECTIVE  •  INVESTIGATE THE SIGNAL"
+	interaction_prompt.text = "SIGNAL TRACE UPDATED"
+	interaction_prompt.visible = true
+
+func _build_dialogue_ui() -> void:
+	dialogue_panel = PanelContainer.new()
+	dialogue_panel.name = "DialoguePanel"
+	dialogue_panel.anchor_left = 0.08
+	dialogue_panel.anchor_right = 0.92
+	dialogue_panel.anchor_top = 0.60
+	dialogue_panel.anchor_bottom = 0.96
+	dialogue_panel.visible = false
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.025, 0.045, 0.065, 0.94)
+	panel_style.border_color = Color(0.10, 0.68, 0.82, 0.85)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(14)
+	panel_style.content_margin_left = 18
+	panel_style.content_margin_right = 18
+	panel_style.content_margin_top = 14
+	panel_style.content_margin_bottom = 14
+	dialogue_panel.add_theme_stylebox_override("panel", panel_style)
+	hud.add_child(dialogue_panel)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 8)
+	dialogue_panel.add_child(layout)
+	dialogue_text = Label.new()
+	dialogue_text.text = ""
+	dialogue_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialogue_text.add_theme_font_size_override("font_size", 17)
+	dialogue_text.add_theme_color_override("font_color", Color(0.91, 0.95, 0.98))
+	layout.add_child(dialogue_text)
+	var choices := [
+		"Tell me what you found.",
+		"Start with the family records.",
+		"Explain the signal first."
+	]
+	for i in range(choices.size()):
+		var choice_button := Button.new()
+		choice_button.text = choices[i]
+		choice_button.custom_minimum_size = Vector2(0, 42)
+		choice_button.add_theme_font_size_override("font_size", 15)
+		choice_button.pressed.connect(_on_dialogue_choice.bind(i))
+		layout.add_child(choice_button)
+		dialogue_choice_buttons.append(choice_button)
+	dialogue_continue_button = Button.new()
+	dialogue_continue_button.text = "CONTINUE"
+	dialogue_continue_button.custom_minimum_size = Vector2(0, 44)
+	dialogue_continue_button.pressed.connect(_finish_diamond_dialogue)
+	dialogue_continue_button.visible = false
+	layout.add_child(dialogue_continue_button)
 
 func _build_city() -> void:
 	var world_env := WorldEnvironment.new()
@@ -213,8 +323,24 @@ func _build_hud() -> void:
 	subtitle.add_theme_font_size_override("font_size", 13)
 	subtitle.add_theme_color_override("font_color", Color(0.78, 0.84, 0.88))
 	hud.add_child(subtitle)
+	mission_objective_label = Label.new()
+	mission_objective_label.text = "OBJECTIVE  •  FIND DIAMOND"
+	mission_objective_label.position = Vector2(30, 82)
+	mission_objective_label.add_theme_font_size_override("font_size", 15)
+	mission_objective_label.add_theme_color_override("font_color", Color(0.95, 0.88, 0.65))
+	hud.add_child(mission_objective_label)
+	interaction_prompt = Label.new()
+	interaction_prompt.text = ""
+	interaction_prompt.anchor_left = 1.0
+	interaction_prompt.anchor_top = 1.0
+	interaction_prompt.anchor_right = 1.0
+	interaction_prompt.anchor_bottom = 1.0
+	interaction_prompt.position = Vector2(-190, -150)
+	interaction_prompt.add_theme_font_size_override("font_size", 18)
+	interaction_prompt.add_theme_color_override("font_color", Color(0.45, 0.9, 0.98))
+	hud.add_child(interaction_prompt)
 	var controls := Label.new()
-	controls.text = "LEFT: MOVE     RIGHT: LOOK     TAP LOWER-RIGHT: JUMP"
+	controls.text = "LEFT: MOVE     RIGHT: LOOK     E / LOWER-RIGHT: INTERACT"
 	controls.anchor_left = 0.0
 	controls.anchor_top = 1.0
 	controls.anchor_bottom = 1.0
@@ -223,7 +349,7 @@ func _build_hud() -> void:
 	controls.add_theme_color_override("font_color", Color(0.88, 0.92, 0.94))
 	hud.add_child(controls)
 	var jump := Label.new()
-	jump.text = "JUMP"
+	jump.text = "ACTION"
 	jump.anchor_left = 1.0
 	jump.anchor_top = 1.0
 	jump.anchor_right = 1.0
@@ -232,3 +358,4 @@ func _build_hud() -> void:
 	jump.add_theme_font_size_override("font_size", 20)
 	jump.add_theme_color_override("font_color", Color(0.45, 0.9, 0.98))
 	hud.add_child(jump)
+	_build_dialogue_ui()

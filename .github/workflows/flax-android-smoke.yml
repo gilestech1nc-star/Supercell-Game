@@ -53,9 +53,11 @@ jobs:
             exit 1
           fi
           chmod +x "$EDITOR"
+          FLAX_ROOT="$(cd "$(dirname "$EDITOR")/../../../.." && pwd)"
           echo "FLAX_EDITOR=$EDITOR" >> "$GITHUB_ENV"
-          echo "FLAX_ROOT=$RUNNER_TEMP/flax" >> "$GITHUB_ENV"
+          echo "FLAX_ROOT=$FLAX_ROOT" >> "$GITHUB_ENV"
           echo "Found Flax editor at $EDITOR"
+          echo "Resolved Flax root at $FLAX_ROOT"
 
       - name: Download Android platform tools
         shell: bash
@@ -117,7 +119,8 @@ jobs:
           set -euo pipefail
           PROJECT="$GITHUB_WORKSPACE/.flax-smoke/AndroidSmoke"
           mkdir -p "$(dirname "$PROJECT")"
-          chmod +x "$(dirname "$FLAX_EDITOR")/../../../../Tools/FlaxBuild" 2>/dev/null || true
+          FLAX_BUILD="$FLAX_ROOT/Binaries/Tools/FlaxBuild"
+          if [[ -f "$FLAX_BUILD" ]]; then chmod +x "$FLAX_BUILD"; fi
           "$FLAX_EDITOR" -new -project "$PROJECT" -headless -mute -null -std
           if [[ ! -d "$PROJECT" ]]; then
             echo "::error::Flax did not create the smoke-test project."

@@ -6,7 +6,7 @@ on:
     branches:
       - godot-main-game
     paths:
-      - 'GodotPrototype/**'
+      - 'Game/**'
       - 'Assets/ThirdParty/Characters/GameReady/**'
       - 'Assets/ThirdParty/Environment/StreetProps/**'
       - 'project.godot'

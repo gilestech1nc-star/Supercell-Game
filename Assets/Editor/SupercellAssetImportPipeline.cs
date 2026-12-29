@@ -34,7 +34,13 @@ namespace GilesTech.Supercell.EditorTools
             int textures = 0;
             string[] modelGuids = AssetDatabase.FindAssets("t:Model",
                 new[] { CharacterFolder, PropFolder, "Assets/ThirdParty/Environment/Architecture",
-                    "Assets/ThirdParty/Environment/StreetProps" });
+                    "Assets/ThirdParty/Environment/StreetProps" })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Where(path => path.EndsWith(".fbx", StringComparison.OrdinalIgnoreCase))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
+                .Select(AssetDatabase.AssetPathToGUID)
+                .ToArray();
 
             foreach (string guid in modelGuids)
             {
@@ -94,16 +100,21 @@ namespace GilesTech.Supercell.EditorTools
         {
             EnsureFolder("Assets", "Prefabs");
             EnsureFolder("Assets/Prefabs", "Characters");
-            int built = 0;
             string[] roster = { "Emerson", "Diamond", "Lawrencia", "Mary-Ann", "Tony", "Patrick", "Patrice", "Hubert", "Harrison" };
-            foreach (string characterName in roster)
-                built += BuildCharacterPrefab(characterName);
+            foreach (string characterName in roster) BuildCharacterPrefab(characterName);
             AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-
-            if (Application.isBatchMode && built != 9)
-                throw new System.InvalidOperationException("Character prefab generation produced " + built + " of 9 prefabs.");
-            string summary = "Character prefabs created: " + built + " of 9.";
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            string[] uniqueFound = roster
+                .Select(name => PrefabFolder + "/" + name + ".prefab")
+                .Where(path => AssetDatabase.LoadAssetAtPath<GameObject>(path) != null)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            Debug.Log("[SUPERCELL] CHARACTER PREFAB SUMMARY | Expected: 9 | Unique found: " +
+                uniqueFound.Length + " | Names: " +
+                string.Join(", ", uniqueFound.Select(path => Path.GetFileNameWithoutExtension(path)).ToArray()));
+            if (Application.isBatchMode && uniqueFound.Length != roster.Length)
+                throw new InvalidOperationException("Character prefab validation found " + uniqueFound.Length + " of " + roster.Length + " required unique prefabs.");
+            string summary = "Character prefabs created: " + uniqueFound.Length + " of " + roster.Length + ".";
             if (built < 9) summary += "\nPlace all nine roster FBX files in " + CharacterFolder + " and rerun import.";
             summary += "\nThe Blender generator supplies blocking Idle/Walk/Run/Jump/Pulse/Talk clips; this step builds a locomotion Blend Tree and Jump/Pulse trigger states when those clips are imported.";
             Debug.Log("[SUPERCELL] " + summary);
@@ -238,70 +249,114 @@ namespace GilesTech.Supercell.EditorTools
             exit.duration = 0.08f;
         }
 
+        private static readonly string[] ExpectedEnvironmentProps =
+        {
+            "Calder_Kiosk_07", "Calder_Planter", "Calder_Rooftop_AC",
+            "Calder_Streetlight", "Calder_Transit_Bench", "Calder_Water_Tank"
+        };
+
         [MenuItem("Tools/SUPERCELL/Build Environment Prop Prefabs")]
         public static void BuildEnvironmentPropPrefabs()
         {
             EnsureFolder("Assets", "Prefabs");
             EnsureFolder("Assets/Prefabs", "Environment");
             string sourceFolder = PropFolder + "/StreetProps";
-            string[] guids = AssetDatabase.FindAssets("t:Model", new[] { sourceFolder });
-            int built = 0;
 
-            foreach (string guid in guids)
+            foreach (string name in ExpectedEnvironmentProps)
             {
-                string modelPath = AssetDatabase.GUIDToAssetPath(guid);
-                GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
-                if (model == null) continue;
-
-                string name = Path.GetFileNameWithoutExtension(modelPath);
+                string modelPath = sourceFolder + "/" + name + ".fbx";
                 string prefabPath = "Assets/Prefabs/Environment/" + name + ".prefab";
+                GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+                if (model == null)
+                {
+                    Debug.LogError("[SUPERCELL] Missing required environment FBX: " + modelPath);
+                    continue;
+                }
+
+                // Deterministic destination: reruns replace the same prefab rather than adding duplicates.
                 GameObject instance = PrefabUtility.InstantiatePrefab(model) as GameObject;
-                if (instance == null) continue;
-                instance.name = name;
-                PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
-                UnityEngine.Object.DestroyImmediate(instance);
-                built++;
+                if (instance == null)
+                {
+                    Debug.LogError("[SUPERCELL] Could not instantiate environment model: " + modelPath);
+                    continue;
+                }
+
+                try
+                {
+                    instance.name = name;
+                    GameObject saved = PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
+                    if (saved == null || AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) == null)
+                        Debug.LogError("[SUPERCELL] Prefab save verification failed: " + prefabPath);
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(instance);
+                }
             }
 
             AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-            if (Application.isBatchMode && built != 6)
-                throw new System.InvalidOperationException("Environment prefab generation produced " + built + " of 6 prefabs.");
-            Debug.Log("[SUPERCELL] Environment prop prefabs created: " + built);
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            string[] uniqueFound = ExpectedEnvironmentProps
+                .Select(name => "Assets/Prefabs/Environment/" + name + ".prefab")
+                .Where(path => AssetDatabase.LoadAssetAtPath<GameObject>(path) != null)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            Debug.Log("[SUPERCELL] ENVIRONMENT PREFAB SUMMARY | Expected: 6 | Unique found: " +
+                uniqueFound.Length + " | Names: " +
+                string.Join(", ", uniqueFound.Select(path => Path.GetFileNameWithoutExtension(path)).ToArray()));
+            foreach (string name in ExpectedEnvironmentProps)
+            {
+                string prefabPath = "Assets/Prefabs/Environment/" + name + ".prefab";
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) != null)
+                    Debug.Log("[SUPERCELL] PASS: " + name + " prefab exists at " + prefabPath);
+                else
+                    Debug.LogError("[SUPERCELL] FAIL: " + name + " prefab missing at " + prefabPath);
+            }
+
+            int missing = ExpectedEnvironmentProps.Count(name =>
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Environment/" + name + ".prefab") == null);
+            if (Application.isBatchMode && missing > 0)
+                throw new InvalidOperationException("Environment prefab validation failed: " + missing + " of 6 required unique prefabs are missing.");
+
+            Debug.Log("[SUPERCELL] Environment prefab generation complete. Expected: 6 | Unique found: " +
+                uniqueFound.Length + " | Duplicate import events are ignored.");
             if (!Application.isBatchMode) EditorUtility.DisplayDialog("SUPERCELL Environment Prefabs",
-                "Created " + built + " environment prop prefab(s) from imported models in " +
-                sourceFolder + ". Inspect materials, scale, colliders and pivots before scene placement.",
+                "Expected: 6\nUnique found: " + uniqueFound.Length + "\n" +
+                string.Join("\n", ExpectedEnvironmentProps) +
+                "\n\nOnly the six named FBX sources are used; OBJ sidecars are excluded.",
                 "OK");
         }
 
         [MenuItem("Tools/SUPERCELL/Validate Environment Prop Imports")]
         public static void ValidateEnvironmentPropImports()
         {
-            string sourceFolder = PropFolder + "/StreetProps";
-            string[] guids = AssetDatabase.FindAssets("t:Model", new[] { sourceFolder });
             int errors = 0;
-            if (guids.Length == 0)
-            {
-                Debug.LogError("[SUPERCELL] No imported environment models found in " + sourceFolder);
-                errors++;
-            }
+            string[] found = ExpectedEnvironmentProps
+                .Where(name => AssetDatabase.LoadAssetAtPath<GameObject>(PropFolder + "/StreetProps/" + name + ".fbx") != null &&
+                    AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Environment/" + name + ".prefab") != null)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
 
-            foreach (string guid in guids)
+            Debug.Log("[SUPERCELL] ENVIRONMENT IMPORT VALIDATION | Expected: 6 | Unique found: " +
+                found.Length + " | Names: " + string.Join(", ", found));
+            foreach (string name in ExpectedEnvironmentProps)
             {
-                string modelPath = AssetDatabase.GUIDToAssetPath(guid);
-                string name = Path.GetFileNameWithoutExtension(modelPath);
+                string modelPath = PropFolder + "/StreetProps/" + name + ".fbx";
                 string prefabPath = "Assets/Prefabs/Environment/" + name + ".prefab";
                 Check(AssetDatabase.LoadAssetAtPath<GameObject>(modelPath) != null,
-                    name + " model imported.", ref errors);
+                    name + " FBX model imported.", ref errors);
                 Check(AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) != null,
                     name + " prefab generated.", ref errors);
             }
 
             string result = errors == 0
-                ? "Environment model imports and prefabs passed structural checks. Visual and Android profiling remain required."
-                : errors + " issue(s) found. Import the OBJ/FBX models and rebuild environment prefabs.";
+                ? "All six named environment FBX models and unique prefabs passed structural checks. OBJ sidecars and repeated import callbacks are excluded."
+                : errors + " required environment asset issue(s) found. Review the named PASS/FAIL entries.";
             Debug.Log("[SUPERCELL] " + result);
-            if (Application.isBatchMode && errors > 0) throw new System.InvalidOperationException(result);
+            if (Application.isBatchMode && errors > 0) throw new InvalidOperationException(result);
             if (!Application.isBatchMode) EditorUtility.DisplayDialog("SUPERCELL Environment Import Validation", result, "OK");
         }
 

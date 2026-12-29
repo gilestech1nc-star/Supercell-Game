@@ -54,9 +54,23 @@ namespace GilesTech.Supercell.EditorTools
             Application.logMessageReceived += CaptureLog;
             try
             {
-                RequireFile("Assets/ThirdParty/Characters/GameReady/Emerson.fbx");
-                RequireFile("Assets/ThirdParty/Characters/GameReady/Diamond.fbx");
-                RequireFile("Assets/ThirdParty/Environment/StreetProps/Calder_Kiosk_07.fbx");
+                string[] requiredCharacters =
+                {
+                    "Emerson", "Diamond", "Lawrencia", "Mary-Ann", "Tony",
+                    "Patrick", "Patrice", "Hubert", "Harrison"
+                };
+                string[] requiredEnvironmentProps =
+                {
+                    "Calder_Kiosk_07", "Calder_Planter", "Calder_Rooftop_AC",
+                    "Calder_Streetlight", "Calder_Transit_Bench", "Calder_Water_Tank"
+                };
+
+                foreach (string name in requiredCharacters)
+                    RequireAssetWithMeta("Assets/ThirdParty/Characters/GameReady/" + name + ".fbx");
+                foreach (string name in requiredEnvironmentProps)
+                    RequireAssetWithMeta("Assets/ThirdParty/Environment/StreetProps/" + name + ".fbx");
+
+                Debug.Log("[SUPERCELL CLOUD] Required source assets PASS | Characters: 9/9 | Environment FBX: 6/6 | Total: 15/15.");
 
                 AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
                 SupercellProjectSetup.Apply();
@@ -112,10 +126,13 @@ namespace GilesTech.Supercell.EditorTools
             }
         }
 
-        private static void RequireFile(string path)
+        private static void RequireAssetWithMeta(string path)
         {
             if (!File.Exists(path))
-                throw new FileNotFoundException("Required generated asset is missing: " + path, path);
+                throw new FileNotFoundException("Required source asset is missing (case-sensitive path check): " + path, path);
+            string metaPath = path + ".meta";
+            if (!File.Exists(metaPath))
+                throw new FileNotFoundException("Required Unity asset metadata is missing: " + metaPath, metaPath);
         }
 
         private static void CaptureLog(string condition, string stackTrace, LogType type)

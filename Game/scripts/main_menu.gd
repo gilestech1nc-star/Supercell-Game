@@ -1,7 +1,7 @@
 extends Control
 
 const GAME_SCENE := "res://Game/scenes/main.tscn"
-const SAVE_PATH := "user://supercell_save.json"
+const SAVE_PATH := "user://supercell_save.json"\nconst CREDITS_SCENE := "res://Game/scenes/credits.tscn"
 
 var continue_button: Button
 var settings_panel: PanelContainer

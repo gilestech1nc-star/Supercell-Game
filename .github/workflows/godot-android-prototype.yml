@@ -1,0 +1,83 @@
+name: Godot Android Prototype
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - godot-android-prototype
+    paths:
+      - 'GodotPrototype/**'
+      - '.github/workflows/godot-android-prototype.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: godot-android-prototype-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-debug-apk:
+    name: Validate and export Android APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout prototype branch
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses
+
+      - name: Download pinned Godot editor and export templates
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/4.5.1.stable"
+          curl -fsSL https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -o "$RUNNER_TEMP/godot/editor.zip"
+          unzip -q "$RUNNER_TEMP/godot/editor.zip" -d "$RUNNER_TEMP/godot"
+          GODOT_BIN="$(find "$RUNNER_TEMP/godot" -maxdepth 2 -type f -name 'Godot_v4.5.1-stable_linux.x86_64' | head -n 1)"
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          curl -fsSL https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_export_templates.tpz -o "$RUNNER_TEMP/godot/templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot/templates.tpz" -d "$RUNNER_TEMP/godot/templates"
+          cp -a "$RUNNER_TEMP/godot/templates/templates/." "$HOME/.local/share/godot/export_templates/4.5.1.stable/"
+          test -f "$HOME/.local/share/godot/export_templates/4.5.1.stable/android_debug.apk"
+          test -f "$HOME/.local/share/godot/export_templates/4.5.1.stable/android_release.apk"
+
+      - name: Validate project and scripts
+        working-directory: GodotPrototype
+        run: |
+          "$GODOT_BIN" --headless --editor --path . --quit
+
+      - name: Create CI-only Android debug signing key
+        run: |
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/supercell-debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$RUNNER_TEMP/supercell-debug.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+
+      - name: Export Android ARM64 debug APK
+        working-directory: GodotPrototype
+        run: |
+          mkdir -p build
+          "$GODOT_BIN" --headless --path . --export-debug Android build/SUPERCELL-Prototype.apk
+          test -s build/SUPERCELL-Prototype.apk
+          file build/SUPERCELL-Prototype.apk
+
+      - name: Upload installable prototype APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SUPERCELL-Godot-Android-Prototype
+          path: GodotPrototype/build/SUPERCELL-Prototype.apk
+          if-no-files-found: error
+          retention-days: 14

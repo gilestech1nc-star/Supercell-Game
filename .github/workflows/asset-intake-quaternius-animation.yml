@@ -1,0 +1,78 @@
+name: Quaternius Universal Animation Library Standard intake
+on:
+  workflow_dispatch:
+  push:
+    branches: [asset-intake-ci]
+    paths:
+      - .github/workflows/asset-intake-quaternius-animation.yml
+permissions:
+  contents: read
+jobs:
+  inspect-standard-animation-library:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sparse-fetch Standard edition only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p intake/quaternius-animation
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/agentkaerf/FreeModels.git intake/quaternius-animation/source
+          cd intake/quaternius-animation/source
+          git sparse-checkout set 'Universal Animation Library 2[Standard]'
+          cd ../../..
+          git -C intake/quaternius-animation/source rev-parse HEAD > intake/quaternius-animation/SOURCE_COMMIT.txt
+      - name: Verify Standard CC0 licence and inspect GLB
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, struct, hashlib
+          root=pathlib.Path("intake/quaternius-animation/source/Universal Animation Library 2[Standard]")
+          lic=root/"License.txt"
+          if not lic.exists(): raise SystemExit("Missing embedded Standard licence")
+          text=lic.read_text(errors="replace")
+          if "CC0" not in text.upper() or "1.0" not in text: raise SystemExit("Standard licence is not verified CC0 1.0")
+          glb=root/"Unreal-Godot/UAL2_Standard.glb"
+          if not glb.exists(): raise SystemExit("Expected Godot-compatible Standard GLB not found")
+          b=glb.read_bytes()
+          if b[:4]!=b"glTF": raise SystemExit("Invalid GLB magic")
+          off=12; doc=None
+          while off+8<=len(b):
+              n,t=struct.unpack_from("<II",b,off); chunk=b[off+8:off+8+n]; off+=8+n
+              if t==0x4E4F534A:
+                  doc=json.loads(chunk.decode("utf-8").rstrip("\x00 ")); break
+          if doc is None: raise SystemExit("GLB JSON chunk missing")
+          report={
+            "pack":"Universal Animation Library 2 - Standard",
+            "creator":"Quaternius",
+            "source_repo":"https://github.com/agentkaerf/FreeModels",
+            "edition":"Standard (not Pro or source)",
+            "license":"CC0 1.0 verified from embedded License.txt",
+            "license_excerpt":text[:1000],
+            "glb":"Unreal-Godot/UAL2_Standard.glb",
+            "glb_bytes":len(b),
+            "glb_sha256":hashlib.sha256(b).hexdigest(),
+            "animation_count":len(doc.get("animations",[])),
+            "animation_names":[a.get("name",f"animation_{i}") for i,a in enumerate(doc.get("animations",[]))],
+            "mesh_count":len(doc.get("meshes",[])),
+            "materials":len(doc.get("materials",[])),
+            "textures":len(doc.get("textures",[])),
+            "skins":len(doc.get("skins",[])),
+            "nodes":len(doc.get("nodes",[])),
+            "note":"Animation names are inventoried verbatim from the Standard GLB. No paid Pro/Source content is included."
+          }
+          out=pathlib.Path("intake/quaternius-animation/UAL2_STANDARD_INVENTORY.json")
+          out.write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
+      - name: Upload inspected Standard archive files and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: quaternius-ual2-standard-intake
+          path: |
+            intake/quaternius-animation/source/
+            intake/quaternius-animation/SOURCE_COMMIT.txt
+            intake/quaternius-animation/UAL2_STANDARD_INVENTORY.json
+          if-no-files-found: error
+          retention-days: 14

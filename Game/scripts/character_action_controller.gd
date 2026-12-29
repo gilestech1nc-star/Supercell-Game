@@ -30,7 +30,7 @@ const ANIMATION_ALIASES := {
 	"hit": ["hit", "react", "stagger"],
 	"victory": ["victory", "celebrate"]
 }
-const TRACKED_BONES := ["LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg", "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm", "Chest", "Head"]
+const TRACKED_BONES := ["Hips", "Spine", "Neck", "Head", "LeftShoulder", "RightShoulder", "LeftUpperArm", "RightUpperArm", "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand", "LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg", "LeftFoot", "RightFoot"]
 
 func bind_character(character_root: Node) -> bool:
 	animation_player = character_root.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -67,15 +67,17 @@ func _process(delta: float) -> void:
 		current_action = &""
 		action_finished.emit(finished)
 		_play_alias(current_locomotion, locomotion_blend_time)
-	elif not _action_active and current_locomotion in [&"jump", &"land"] and not animation_player.is_playing():
+	elif not _action_active and current_locomotion == &"land" and not animation_player.is_playing():
 		current_locomotion = &""
 
 func play_locomotion(state: StringName) -> void:
-	if animation_player == null or state == current_locomotion:
+	if animation_player == null:
+		return
+	if state == current_locomotion and animation_player.is_playing():
 		return
 	current_locomotion = state
-	if not _action_active:
-		_play_alias(state, locomotion_blend_time)
+	if not _action_active and not _play_alias(state, locomotion_blend_time):
+		push_warning("CharacterActionController: locomotion clip is unavailable: %s" % state)
 
 func request_action(action: StringName, force := false) -> bool:
 	if animation_player == null or action == &"" or (_action_active and not force) or (_action_timer > 0.0 and not force):
@@ -173,7 +175,7 @@ func _make_bone_clip(state: String) -> Animation:
 func _bone_rotation(state: String, bone_name: String, phase: float) -> Vector3:
 	var side := -1.0 if bone_name.begins_with("Left") else 1.0
 	var is_leg := "Leg" in bone_name
-	var is_arm := "Arm" in bone_name
+	var is_arm := "Arm" in bone_name or "Shoulder" in bone_name or "Hand" in bone_name
 	match state:
 		"Walk", "Run":
 			var amplitude := 0.40 if state == "Walk" else 0.70
@@ -184,6 +186,10 @@ func _bone_rotation(state: String, bone_name: String, phase: float) -> Vector3:
 				return Vector3(-swing * amplitude * 0.62, 0, 0)
 			if bone_name.ends_with("LowerLeg"):
 				return Vector3(maxf(0.0, -swing) * -0.22, 0, 0)
+			if bone_name.ends_with("Shoulder"):
+				return Vector3(-swing * amplitude * 0.18, 0, side * 0.04)
+			if bone_name == "Spine":
+				return Vector3(0.025 if state == "Run" else 0.01, 0, 0)
 			return Vector3.ZERO
 		"Jump":
 			var amount := sin(phase * PI)
@@ -193,12 +199,18 @@ func _bone_rotation(state: String, bone_name: String, phase: float) -> Vector3:
 				return Vector3(0.50 * amount, 0, 0)
 			if bone_name.ends_with("LowerArm"):
 				return Vector3(-0.28 * amount, 0, 0)
+			if bone_name.ends_with("Shoulder") or bone_name.ends_with("Hand"):
+				return Vector3(0.12 * amount, 0, side * 0.08 * amount)
+			if bone_name == "Spine":
+				return Vector3(-0.10 * amount, 0, 0)
 			return Vector3.ZERO
 		"Fall":
 			if is_leg:
 				return Vector3(-0.10, 0, 0)
 			if is_arm:
-				return Vector3(0.18, 0, 0)
+				return Vector3(0.18, 0, side * 0.12)
+			if bone_name == "Spine":
+				return Vector3(0.08, 0, 0)
 			return Vector3.ZERO
 		"Land":
 			var amount := sin(phase * PI)
@@ -206,7 +218,7 @@ func _bone_rotation(state: String, bone_name: String, phase: float) -> Vector3:
 				return Vector3(-0.34 * amount, 0, 0)
 			if bone_name.ends_with("LowerLeg"):
 				return Vector3(0.48 * amount, 0, 0)
-			if bone_name == "Chest":
+			if bone_name == "Spine":
 				return Vector3(-0.08 * amount, 0, 0)
 			return Vector3.ZERO
 	return Vector3.ZERO

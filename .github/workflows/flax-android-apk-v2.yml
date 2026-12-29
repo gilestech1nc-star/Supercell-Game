@@ -1,0 +1,181 @@
+name: Flax Android APK Test (Updated)
+
+on:
+  workflow_dispatch:
+    inputs:
+      flax_package_folder:
+        description: "Flax package folder from the official download page"
+        required: true
+        default: "Package_1_13_07014"
+        type: string
+      guardian_approved:
+        description: "Confirm a parent or guardian has reviewed and approved the Flax EULA"
+        required: true
+        default: "no"
+        type: choice
+        options:
+          - "no"
+          - "yes"
+
+permissions:
+  contents: read
+
+jobs:
+  android-smoke:
+    if: ${{ inputs.guardian_approved == 'yes' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout migration branch
+        uses: actions/checkout@v4
+
+      - name: Validate package input
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "${{ inputs.flax_package_folder }}" =~ ^Package_[0-9]+_[0-9]+_[0-9]+$ ]]; then
+            echo "::error::Invalid Flax package folder. Expected format Package_X_XX_XXXXX."
+            exit 1
+          fi
+
+      - name: Download official Flax Linux editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/flax"
+          EDITOR_URL="https://vps3.flaxengine.com/store/builds/${{ inputs.flax_package_folder }}/FlaxEditorLinux.zip"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/flax-editor.zip" "$EDITOR_URL"
+          unzip -q "$RUNNER_TEMP/flax-editor.zip" -d "$RUNNER_TEMP/flax"
+          EDITOR="$(find "$RUNNER_TEMP/flax" -type f -name FlaxEditor | head -n 1)"
+          if [[ -z "$EDITOR" ]]; then
+            echo "::error::FlaxEditor executable was not found in the official Linux archive."
+            find "$RUNNER_TEMP/flax" -maxdepth 5 -type f | head -n 80
+            exit 1
+          fi
+          chmod +x "$EDITOR"
+          FLAX_ROOT="$(cd "$(dirname "$EDITOR")/../../../.." && pwd)"
+          echo "FLAX_EDITOR=$EDITOR" >> "$GITHUB_ENV"
+          echo "FLAX_ROOT=$FLAX_ROOT" >> "$GITHUB_ENV"
+          echo "Found Flax editor at $EDITOR"
+          echo "Resolved Flax root at $FLAX_ROOT"
+
+      - name: Download Android platform tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$FLAX_ROOT/Source/Platforms/Android"
+          ANDROID_TOOLS_URL="https://vps3.flaxengine.com/store/builds/${{ inputs.flax_package_folder }}/Android.zip"
+          if ! curl --fail --location --retry 2 --output "$RUNNER_TEMP/flax-android-tools.zip" "$ANDROID_TOOLS_URL"; then
+            echo "::error::Could not retrieve Android.zip from the verified Flax package host (vps3). Stopping securely; do not disable TLS verification. Confirm the Android platform-tools archive location with Flax support."
+            exit 1
+          fi
+          unzip -q "$RUNNER_TEMP/flax-android-tools.zip" -d "$FLAX_ROOT/Source/Platforms/Android"
+          test -n "$(find "$FLAX_ROOT/Source/Platforms/Android" -type f -print -quit)"
+          echo "Android platform tools extracted."
+
+      - name: Install Java and .NET SDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "19"
+
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+
+      - name: Configure Android SDK, NDK and .NET workload
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          dotnet workload install android
+
+      - name: Verify toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$FLAX_EDITOR" -version || true
+          dotnet --info
+          java -version
+          test -d "$ANDROID_HOME"
+          test -d "$ANDROID_NDK"
+          test -d "$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64"
+
+      - name: Create clean Flax test project
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          PROJECT="$GITHUB_WORKSPACE/.flax-smoke/AndroidSmoke"
+          LOG="$RUNNER_TEMP/flax-project-create.log"
+          mkdir -p "$(dirname "$PROJECT")"
+          FLAX_BUILD="$FLAX_ROOT/Binaries/Tools/FlaxBuild"
+          if [[ -f "$FLAX_BUILD" ]]; then chmod +x "$FLAX_BUILD"; fi
+          echo "Starting headless Flax project creation at $(date -u +%FT%TZ)"
+          echo "Editor: $FLAX_EDITOR"
+          echo "Flax root: $FLAX_ROOT"
+          echo "Project: $PROJECT"
+          set +e
+          timeout --foreground --signal=TERM --kill-after=30s 8m \
+            "$FLAX_EDITOR" -new -project "$PROJECT" -headless -mute -null -std 2>&1 | tee "$LOG"
+          CREATE_STATUS=${PIPESTATUS[0]}
+          set -e
+          if [[ "$CREATE_STATUS" -ne 0 ]]; then
+            echo "::error::Flax project creation failed or exceeded the 8-minute limit (exit $CREATE_STATUS)."
+            echo "---- Flax project creation log (last 250 lines) ----"
+            tail -n 250 "$LOG" || true
+            echo "---- Files created so far ----"
+            find "$GITHUB_WORKSPACE/.flax-smoke" -maxdepth 5 -type f -printf '%p (%s bytes)\\n' 2>/dev/null | head -n 150 || true
+            exit "$CREATE_STATUS"
+          fi
+          if [[ ! -d "$PROJECT" ]]; then
+            echo "::error::Flax returned success but did not create the smoke-test project."
+            tail -n 250 "$LOG" || true
+            exit 1
+          fi
+          echo "FLAX_PROJECT=$PROJECT" >> "$GITHUB_ENV"
+
+      - name: Cook Android ARM64 smoke-test APK
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          LOG="$RUNNER_TEMP/flax-android-cook.log"
+          echo "Starting Android ARM64 cook at $(date -u +%FT%TZ)"
+          set +e
+          timeout --foreground --signal=TERM --kill-after=30s 25m \
+            "$FLAX_EDITOR" -project "$FLAX_PROJECT" -headless -mute -null -std -build "Development.Android ARM64" 2>&1 | tee "$LOG"
+          BUILD_STATUS=${PIPESTATUS[0]}
+          set -e
+          if [[ "$BUILD_STATUS" -ne 0 ]]; then
+            echo "::error::Flax Android cook failed or exceeded the 25-minute limit (exit $BUILD_STATUS)."
+            tail -n 300 "$LOG" || true
+            exit "$BUILD_STATUS"
+          fi
+          APK="$(find "$FLAX_PROJECT" -type f -name '*.apk' -print -quit)"
+          if [[ -z "$APK" ]]; then
+            echo "::error::Flax completed without producing an APK."
+            tail -n 300 "$LOG" || true
+            find "$FLAX_PROJECT" -maxdepth 7 -type f | tail -n 150
+            exit 1
+          fi
+          mkdir -p "$GITHUB_WORKSPACE/smoke-output"
+          cp "$APK" "$GITHUB_WORKSPACE/smoke-output/SUPERCELL-Flax-Android-Smoke.apk"
+          echo "APK_PATH=$GITHUB_WORKSPACE/smoke-output/SUPERCELL-Flax-Android-Smoke.apk" >> "$GITHUB_ENV"
+
+      - name: Upload smoke-test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: supercell-flax-android-smoke
+          path: smoke-output/SUPERCELL-Flax-Android-Smoke.apk
+          if-no-files-found: error
+          retention-days: 7

@@ -84,23 +84,19 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      - name: Install Android SDK and NDK
+      - name: Install Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android NDK
-        uses: android-actions/setup-ndk@v3
-        with:
-          ndk-version: "27.2.12479018"
-
-      - name: Configure Android environment
+      - name: Configure Android SDK, NDK and .NET workload
         shell: bash
         run: |
           set -euo pipefail
-          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
-          echo "ANDROID_NDK=$ANDROID_NDK_HOME" >> "$GITHUB_ENV"
-          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
           yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
           dotnet workload install android
 
       - name: Verify toolchain
@@ -112,6 +108,7 @@ jobs:
           java -version
           test -d "$ANDROID_HOME"
           test -d "$ANDROID_NDK"
+          test -d "$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64"
 
       - name: Create clean Flax test project
         shell: bash

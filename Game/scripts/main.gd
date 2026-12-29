@@ -70,8 +70,22 @@ var pulse_unlocked := false
 var signal_revealed := false
 var signal_receiver: Node3D
 var signal_core: MeshInstance3D
+var settings_button: Button
+var interact_button: Button
+var dodge_button: Button
+var health_warning: Label
+var fps_label: Label
+var world_environment: WorldEnvironment
+var joystick_size_scale := 1.0
+var button_opacity := 0.86
+var brightness_value := 1.0
+var graphics_quality := 1
+var fps_counter_enabled := false
+const SETTINGS_PATH := "user://supercell_settings.json"
 
 func _ready() -> void:
+	_load_settings()
+	get_window().mode = Window.MODE_FULLSCREEN
 	_load_game()
 	_build_city()
 	_build_signal_receiver()
@@ -79,6 +93,8 @@ func _ready() -> void:
 	_build_diamond()
 	_build_hud()
 	_apply_mission_state()
+	_apply_settings()
+	get_viewport().size_changed.connect(_apply_safe_area)
 
 func _physics_process(delta: float) -> void:
 	if not player:
@@ -140,15 +156,16 @@ func _physics_process(delta: float) -> void:
 	_update_hud(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
-	var viewport_size := get_viewport().get_visible_rect().size
+	var size := get_viewport().get_visible_rect().size
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			if event.position.x < viewport_size.x * 0.46 and event.position.y > viewport_size.y * 0.42 and move_touch == -1:
+			if event.position.x < size.x * 0.48 and event.position.y > size.y * 0.30 and move_touch == -1:
 				move_touch = event.index
 				touch_start = event.position
 				move_vector = Vector2.ZERO
+				sprint_touch = false
 				_joystick_show(event.position)
-			elif event.position.x >= viewport_size.x * 0.46 and look_touch == -1:
+			elif event.position.x >= size.x * 0.48 and look_touch == -1:
 				look_touch = event.index
 				look_last_position = event.position
 		else:
@@ -161,45 +178,36 @@ func _unhandled_input(event: InputEvent) -> void:
 				look_touch = -1
 	elif event is InputEventScreenDrag:
 		if event.index == move_touch:
-			var offset: Vector2 = event.position - touch_start
-			var limited: Vector2 = offset.limit_length(joystick_radius)
-			var strength: float = limited.length() / joystick_radius
-			move_vector = Vector2.ZERO if strength < 0.14 else limited / joystick_radius
-			sprint_touch = strength >= 0.78
-			_joystick_update(limited)
+			var offset: Vector2 = (event.position - touch_start).limit_length(joystick_radius)
+			var strength := offset.length() / maxf(joystick_radius, 1.0)
+			move_vector = Vector2.ZERO if strength < 0.14 else offset / maxf(joystick_radius, 1.0)
+			sprint_touch = strength >= 0.82
+			_joystick_update(offset)
 		elif event.index == look_touch:
-			var drag_delta: Vector2 = event.position - look_last_position
+			var drag := event.position - look_last_position
 			look_last_position = event.position
-			camera_yaw_target -= drag_delta.x * camera_sensitivity
-			camera_pitch_target = clampf(camera_pitch_target - drag_delta.y * camera_sensitivity, -0.78, 0.24)
+			camera_yaw_target -= drag.x * camera_sensitivity
+			camera_pitch_target = clampf(camera_pitch_target - drag.y * camera_sensitivity, -0.78, 0.24)
 	elif event is InputEventKey:
-		if event.pressed and event.keycode == KEY_ESCAPE:
-			_toggle_pause()
-		if event.pressed and event.keycode == KEY_SPACE:
-			jump_requested = true
-		if event.pressed and event.keycode == KEY_E and not dialogue_active:
-			_interact_with_diamond()
-		if event.keycode == KEY_SHIFT:
-			sprint_touch = event.pressed
+		if event.pressed and event.keycode == KEY_ESCAPE: _toggle_pause()
+		if event.pressed and event.keycode == KEY_SPACE: jump_requested = true
+		if event.pressed and event.keycode == KEY_E and not dialogue_active: _interact_with_diamond()
+		if event.keycode == KEY_SHIFT: sprint_touch = event.pressed
 
-func _joystick_show(screen_position: Vector2) -> void:
-	if joystick_base == null or safe_root == null:
-		return
+func _joystick_show(pos: Vector2) -> void:
+	if joystick_base == null or safe_root == null: return
 	joystick_base.visible = true
-	joystick_base.position = screen_position - safe_root.global_position - Vector2(joystick_radius, joystick_radius)
-	joystick_knob.position = Vector2(joystick_radius - 29.0, joystick_radius - 29.0)
+	joystick_base.position = pos - safe_root.global_position - Vector2.ONE * joystick_radius
+	joystick_knob.position = Vector2(joystick_radius - joystick_knob.size.x * 0.5, joystick_radius - joystick_knob.size.y * 0.5)
 	joystick_knob.visible = true
 
 func _joystick_update(offset: Vector2) -> void:
-	if joystick_knob == null:
-		return
-	joystick_knob.position = Vector2(joystick_radius - 29.0, joystick_radius - 29.0) + offset * 0.62
+	if joystick_knob == null: return
+	joystick_knob.position = Vector2(joystick_radius - joystick_knob.size.x * 0.5, joystick_radius - joystick_knob.size.y * 0.5) + offset * 0.62
 
 func _joystick_hide() -> void:
-	if joystick_base != null:
-		joystick_base.visible = false
-	if joystick_knob != null:
-		joystick_knob.visible = false
+	if joystick_base != null: joystick_base.visible = false
+	if joystick_knob != null: joystick_knob.visible = false
 
 func _toggle_pause() -> void:
 	if pause_panel == null:
@@ -223,16 +231,16 @@ func _show_settings_panel() -> void:
 		settings_panel.visible = not settings_panel.visible
 
 func _apply_safe_area() -> void:
-	if safe_root == null:
+	if safe_root == null: return
+	var rect := DisplayServer.get_display_safe_area()
+	var screen := DisplayServer.screen_get_size()
+	if rect.size.x <= 0 or rect.size.y <= 0 or screen.x <= 0 or screen.y <= 0:
+		safe_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		return
-	var safe_rect := DisplayServer.get_display_safe_area()
-	var screen_size := DisplayServer.screen_get_size()
-	if safe_rect.size.x <= 0 or safe_rect.size.y <= 0 or screen_size.x <= 0 or screen_size.y <= 0:
-		return
-	safe_root.anchor_left = float(safe_rect.position.x) / float(screen_size.x)
-	safe_root.anchor_top = float(safe_rect.position.y) / float(screen_size.y)
-	safe_root.anchor_right = float(safe_rect.position.x + safe_rect.size.x) / float(screen_size.x)
-	safe_root.anchor_bottom = float(safe_rect.position.y + safe_rect.size.y) / float(screen_size.y)
+	safe_root.anchor_left = clampf(float(rect.position.x) / screen.x, 0.0, 1.0)
+	safe_root.anchor_top = clampf(float(rect.position.y) / screen.y, 0.0, 1.0)
+	safe_root.anchor_right = clampf(float(rect.position.x + rect.size.x) / screen.x, safe_root.anchor_left, 1.0)
+	safe_root.anchor_bottom = clampf(float(rect.position.y + rect.size.y) / screen.y, safe_root.anchor_top, 1.0)
 	safe_root.offset_left = 0
 	safe_root.offset_top = 0
 	safe_root.offset_right = 0
@@ -432,15 +440,13 @@ func _build_signal_receiver() -> void:
 	signal_receiver.add_child(signal_core)
 
 func _build_pulse_button() -> void:
-	pulse_button = Button.new()
+	pulse_button = _make_hud_button("PULSE")
 	pulse_button.name = "PulseAbilityButton"
-	pulse_button.text = "PULSE"
-	pulse_button.anchor_left = 1.0
-	pulse_button.anchor_right = 1.0
-	pulse_button.position = Vector2(-150, 28)
-	pulse_button.size = Vector2(120, 48)
+	pulse_button.anchor_left = 0.74
+	pulse_button.anchor_right = 0.855
+	pulse_button.anchor_top = 0.83
+	pulse_button.anchor_bottom = 0.96
 	pulse_button.visible = false
-	pulse_button.add_theme_font_size_override("font_size", 17)
 	pulse_button.pressed.connect(_on_pulse_pressed)
 	safe_root.add_child(pulse_button)
 
@@ -517,7 +523,7 @@ func _build_dialogue_ui() -> void:
 	layout.add_child(dialogue_continue_button)
 
 func _build_city() -> void:
-	var world_env := WorldEnvironment.new()
+	world_environment = WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
@@ -525,8 +531,8 @@ func _build_city() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.48, 0.56, 0.68)
 	env.ambient_light_energy = 0.7
-	world_env.environment = env
-	add_child(world_env)
+	world_environment.environment = env
+	add_child(world_environment)
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -32, 0)
@@ -665,101 +671,73 @@ func _build_hud() -> void:
 	safe_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(safe_root)
 	_apply_safe_area()
-
-	var objective_card := PanelContainer.new()
-	objective_card.name = "ObjectiveCard"
-	objective_card.anchor_left = 0.025
-	objective_card.anchor_right = 0.55
-	objective_card.anchor_top = 0.035
-	objective_card.anchor_bottom = 0.19
-	objective_card.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.025, 0.045, 0.065, 0.88)))
-	safe_root.add_child(objective_card)
+	var objective := PanelContainer.new()
+	objective.name = "ObjectiveCard"
+	objective.anchor_left = 0.02
+	objective.anchor_right = 0.40
+	objective.anchor_top = 0.025
+	objective.anchor_bottom = 0.205
+	objective.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.025, 0.045, 0.065, 0.90)))
+	safe_root.add_child(objective)
 	var objective_layout := VBoxContainer.new()
-	objective_layout.add_theme_constant_override("separation", 3)
-	objective_card.add_child(objective_layout)
-	var objective_heading := Label.new()
-	objective_heading.text = "SUPERCELL  /  CALDER SECTOR"
-	objective_heading.add_theme_font_size_override("font_size", 16)
-	objective_heading.add_theme_color_override("font_color", Color("#8CEBFA"))
-	objective_layout.add_child(objective_heading)
+	objective.add_child(objective_layout)
+	var heading := Label.new()
+	heading.text = "SUPERCELL  /  CALDER • 2038"
+	heading.add_theme_font_size_override("font_size", 15)
+	heading.add_theme_color_override("font_color", Color("#8CEBFA"))
+	objective_layout.add_child(heading)
 	mission_objective_label = Label.new()
 	mission_objective_label.name = "ObjectiveText"
 	mission_objective_label.text = "OBJECTIVE  •  FIND DIAMOND"
-	mission_objective_label.add_theme_font_size_override("font_size", 14)
-	mission_objective_label.add_theme_color_override("font_color", Color("#F2F4F7"))
 	mission_objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mission_objective_label.add_theme_font_size_override("font_size", 14)
 	objective_layout.add_child(mission_objective_label)
-	var objective_direction_row := HBoxContainer.new()
-	objective_direction_row.add_theme_constant_override("separation", 8)
-	objective_layout.add_child(objective_direction_row)
+	var direction_row := HBoxContainer.new()
+	objective_layout.add_child(direction_row)
 	objective_arrow = Label.new()
 	objective_arrow.text = "↑"
 	objective_arrow.add_theme_font_size_override("font_size", 20)
 	objective_arrow.add_theme_color_override("font_color", Color("#E10600"))
-	objective_direction_row.add_child(objective_arrow)
+	direction_row.add_child(objective_arrow)
 	objective_distance_label = Label.new()
-	objective_distance_label.text = "TARGET  -- m"
+	objective_distance_label.text = "TARGET -- m"
 	objective_distance_label.add_theme_font_size_override("font_size", 13)
-	objective_distance_label.add_theme_color_override("font_color", Color("#C7D2DA"))
-	objective_direction_row.add_child(objective_distance_label)
-
+	direction_row.add_child(objective_distance_label)
 	var compass_panel := PanelContainer.new()
-	compass_panel.anchor_left = 0.40
-	compass_panel.anchor_right = 0.60
-	compass_panel.anchor_top = 0.035
+	compass_panel.name = "Compass"
+	compass_panel.anchor_left = 0.43
+	compass_panel.anchor_right = 0.57
+	compass_panel.anchor_top = 0.025
 	compass_panel.anchor_bottom = 0.105
-	compass_panel.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.025, 0.045, 0.065, 0.78)))
+	compass_panel.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.025, 0.045, 0.065, 0.84)))
 	safe_root.add_child(compass_panel)
 	compass_label = Label.new()
-	compass_label.text = "N  •  000°"
+	compass_label.text = "N • 000°"
 	compass_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	compass_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	compass_label.add_theme_font_size_override("font_size", 16)
-	compass_label.add_theme_color_override("font_color", Color("#F2F4F7"))
 	compass_panel.add_child(compass_label)
-
-	var stats_card := PanelContainer.new()
-	stats_card.name = "PlayerStatus"
-	stats_card.anchor_left = 0.70
-	stats_card.anchor_right = 0.965
-	stats_card.anchor_top = 0.035
-	stats_card.anchor_bottom = 0.235
-	stats_card.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.025, 0.045, 0.065, 0.88)))
-	safe_root.add_child(stats_card)
-	var stats_layout := VBoxContainer.new()
-	stats_layout.add_theme_constant_override("separation", 5)
-	stats_card.add_child(stats_layout)
-	health_bar = _add_status_bar(stats_layout, "♥  HEALTH", 100.0, Color("#E65C66"))
-	stamina_bar = _add_status_bar(stats_layout, "⚡ STAMINA", 100.0, Color("#E9C66A"))
-	ability_bar = _add_status_bar(stats_layout, "◈ PULSE", 0.0, Color("#58DDF5"))
-
-	pause_button = _make_hud_button("Ⅱ")
-	pause_button.name = "PauseButton"
-	pause_button.anchor_left = 0.925
-	pause_button.anchor_right = 0.985
-	pause_button.anchor_top = 0.255
-	pause_button.anchor_bottom = 0.345
-	pause_button.pressed.connect(_toggle_pause)
-	safe_root.add_child(pause_button)
-
-	var minimap := Panel.new()
-	minimap.name = "CompassRadar"
-	minimap.anchor_left = 0.82
-	minimap.anchor_right = 0.955
-	minimap.anchor_top = 0.67
-	minimap.anchor_bottom = 0.91
-	minimap.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.025, 0.045, 0.065, 0.76), true))
-	safe_root.add_child(minimap)
-	var radar_north := Label.new()
-	radar_north.text = "N"
-	radar_north.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	radar_north.anchor_left = 0.35
-	radar_north.anchor_right = 0.65
-	radar_north.anchor_top = 0.02
-	radar_north.anchor_bottom = 0.22
-	radar_north.add_theme_font_size_override("font_size", 12)
-	radar_north.add_theme_color_override("font_color", Color("#8CEBFA"))
-	minimap.add_child(radar_north)
+	var radar := Panel.new()
+	radar.name = "CompassRadar"
+	radar.anchor_left = 0.445
+	radar.anchor_right = 0.555
+	radar.anchor_top = 0.13
+	radar.anchor_bottom = 0.31
+	radar.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.025, 0.045, 0.065, 0.80), true))
+	safe_root.add_child(radar)
+	var cross_h := ColorRect.new()
+	cross_h.color = Color(0.16, 0.42, 0.49, 0.55)
+	cross_h.anchor_left = 0.12
+	cross_h.anchor_right = 0.88
+	cross_h.anchor_top = 0.49
+	cross_h.anchor_bottom = 0.51
+	radar.add_child(cross_h)
+	var cross_v := ColorRect.new()
+	cross_v.color = Color(0.16, 0.42, 0.49, 0.55)
+	cross_v.anchor_left = 0.49
+	cross_v.anchor_right = 0.51
+	cross_v.anchor_top = 0.12
+	cross_v.anchor_bottom = 0.88
+	radar.add_child(cross_v)
 	minimap_marker = Label.new()
 	minimap_marker.text = "▲"
 	minimap_marker.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -768,52 +746,97 @@ func _build_hud() -> void:
 	minimap_marker.anchor_right = 0.65
 	minimap_marker.anchor_top = 0.35
 	minimap_marker.anchor_bottom = 0.65
-	minimap_marker.add_theme_font_size_override("font_size", 22)
 	minimap_marker.add_theme_color_override("font_color", Color("#E10600"))
-	minimap.add_child(minimap_marker)
-
+	radar.add_child(minimap_marker)
+	var stats := PanelContainer.new()
+	stats.name = "PlayerStatus"
+	stats.anchor_left = 0.62
+	stats.anchor_right = 0.98
+	stats.anchor_top = 0.025
+	stats.anchor_bottom = 0.235
+	stats.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.025, 0.045, 0.065, 0.90)))
+	safe_root.add_child(stats)
+	var stats_layout := VBoxContainer.new()
+	stats_layout.add_theme_constant_override("separation", 3)
+	stats.add_child(stats_layout)
+	health_bar = _add_status_bar(stats_layout, "♥ HEALTH", 100.0, Color("#E65C66"))
+	stamina_bar = _add_status_bar(stats_layout, "⚡ STAMINA", 100.0, Color("#E9C66A"))
+	ability_bar = _add_status_bar(stats_layout, "◈ PULSE", 0.0, Color("#58DDF5"))
+	health_warning = Label.new()
+	health_warning.text = "LOW HEALTH"
+	health_warning.visible = false
+	health_warning.add_theme_color_override("font_color", Color("#FF6B72"))
+	stats_layout.add_child(health_warning)
+	pause_button = _make_hud_button("Ⅱ")
+	pause_button.name = "PauseButton"
+	pause_button.anchor_left = 0.86
+	pause_button.anchor_right = 0.925
+	pause_button.anchor_top = 0.255
+	pause_button.anchor_bottom = 0.355
+	pause_button.pressed.connect(_toggle_pause)
+	safe_root.add_child(pause_button)
+	settings_button = _make_hud_button("⚙")
+	settings_button.name = "SettingsButton"
+	settings_button.anchor_left = 0.93
+	settings_button.anchor_right = 0.995
+	settings_button.anchor_top = 0.255
+	settings_button.anchor_bottom = 0.355
+	settings_button.pressed.connect(_open_settings)
+	safe_root.add_child(settings_button)
 	interaction_prompt = Label.new()
 	interaction_prompt.name = "InteractionPrompt"
 	interaction_prompt.text = "EXPLORE CALDER SECTOR"
 	interaction_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	interaction_prompt.anchor_left = 0.28
 	interaction_prompt.anchor_right = 0.72
-	interaction_prompt.anchor_top = 0.78
-	interaction_prompt.anchor_bottom = 0.86
-	interaction_prompt.add_theme_font_size_override("font_size", 16)
+	interaction_prompt.anchor_top = 0.88
+	interaction_prompt.anchor_bottom = 0.97
+	interaction_prompt.add_theme_font_size_override("font_size", 15)
 	interaction_prompt.add_theme_color_override("font_color", Color("#F2F4F7"))
-	interaction_prompt.add_theme_color_override("font_shadow_color", Color("#0B0D12"))
-	interaction_prompt.add_theme_constant_override("shadow_offset_x", 1)
-	interaction_prompt.add_theme_constant_override("shadow_offset_y", 1)
 	safe_root.add_child(interaction_prompt)
-
 	joystick_base = Panel.new()
 	joystick_base.name = "DynamicJoystickBase"
-	joystick_base.size = Vector2(joystick_radius * 2.0, joystick_radius * 2.0)
+	joystick_base.size = Vector2.ONE * joystick_radius * 2.0
 	joystick_base.visible = false
 	joystick_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	joystick_base.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.08, 0.15, 0.20, 0.48), true))
+	joystick_base.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.08, 0.15, 0.20, 0.52), true))
 	safe_root.add_child(joystick_base)
 	joystick_knob = Panel.new()
 	joystick_knob.name = "DynamicJoystickKnob"
-	joystick_knob.size = Vector2(58, 58)
+	joystick_knob.size = Vector2(56, 56)
 	joystick_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	joystick_knob.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.40, 0.83, 0.92, 0.78), true))
+	joystick_knob.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.40, 0.83, 0.92, 0.84), true))
 	joystick_base.add_child(joystick_knob)
-
 	jump_button = _make_hud_button("JUMP")
 	jump_button.name = "JumpButton"
-	jump_button.anchor_left = 0.865
-	jump_button.anchor_right = 0.985
-	jump_button.anchor_top = 0.78
+	jump_button.anchor_left = 0.875
+	jump_button.anchor_right = 0.99
+	jump_button.anchor_top = 0.76
 	jump_button.anchor_bottom = 0.96
-	jump_button.add_theme_font_size_override("font_size", 17)
 	jump_button.button_down.connect(func() -> void: jump_requested = true)
 	safe_root.add_child(jump_button)
-
+	interact_button = _make_hud_button("INTERACT")
+	interact_button.name = "InteractButton"
+	interact_button.anchor_left = 0.74
+	interact_button.anchor_right = 0.855
+	interact_button.anchor_top = 0.67
+	interact_button.anchor_bottom = 0.80
+	interact_button.visible = false
+	interact_button.pressed.connect(_interact_with_diamond)
+	safe_root.add_child(interact_button)
+	dodge_button = _make_hud_button("DODGE")
+	dodge_button.name = "DodgeButton"
+	dodge_button.anchor_left = 0.74
+	dodge_button.anchor_right = 0.855
+	dodge_button.anchor_top = 0.51
+	dodge_button.anchor_bottom = 0.64
+	dodge_button.disabled = true
+	dodge_button.tooltip_text = "Reserved for a later approved stage."
+	safe_root.add_child(dodge_button)
 	_build_dialogue_ui()
 	_build_pulse_button()
 	_build_pause_overlay()
+	_update_touch_settings()
 
 func _hud_panel_style(color: Color, circular := false) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -876,47 +899,42 @@ func _add_status_bar(parent: VBoxContainer, caption: String, initial_value: floa
 func _update_hud(_delta: float) -> void:
 	if health_bar != null:
 		health_bar.value = health_value
-		var health_label := health_bar.get_meta("caption_label") as Label
-		if health_label != null:
-			health_label.text = "♥  HEALTH  %d" % int(round(health_value))
+		var l := health_bar.get_meta("caption_label") as Label
+		if l != null: l.text = "♥ HEALTH %d" % int(round(health_value))
 	if stamina_bar != null:
 		stamina_bar.value = stamina_value
-		var stamina_label := stamina_bar.get_meta("caption_label") as Label
-		if stamina_label != null:
-			stamina_label.text = "⚡ STAMINA  %d" % int(round(stamina_value))
+		var l := stamina_bar.get_meta("caption_label") as Label
+		if l != null: l.text = "⚡ STAMINA %d" % int(round(stamina_value))
 	if ability_bar != null:
 		ability_bar.value = 100.0 if pulse_unlocked else 0.0
-		var ability_label := ability_bar.get_meta("caption_label") as Label
-		if ability_label != null:
-			ability_label.text = "◈ PULSE  %s" % ("READY" if pulse_unlocked else "LOCKED")
-
+		var l := ability_bar.get_meta("caption_label") as Label
+		if l != null: l.text = "◈ PULSE %s" % ("READY" if pulse_unlocked else "LOCKED")
+	if health_warning != null: health_warning.visible = health_value <= 25.0
+	if fps_label != null:
+		fps_label.visible = fps_counter_enabled
+		fps_label.text = "%d FPS" % int(Engine.get_frames_per_second())
 	var target: Node3D
-	if mission_stage == 0:
-		target = diamond_character
-	elif mission_stage < 3:
-		target = signal_receiver
+	if mission_stage == 0: target = diamond_character
+	elif mission_stage < 3: target = signal_receiver
 	if target != null and is_instance_valid(target) and player != null:
 		var offset := target.global_position - player.global_position
-		var distance := offset.length()
-		objective_distance_label.text = "TARGET  %d m" % int(round(distance))
-		var world_angle := atan2(offset.x, offset.z)
-		var relative_angle := wrapf(world_angle - yaw, -PI, PI)
-		objective_arrow.rotation = -relative_angle
-		minimap_marker.rotation = -relative_angle
+		objective_distance_label.text = "TARGET %d m" % int(round(offset.length()))
+		var relative := wrapf(atan2(offset.x, offset.z) - yaw, -PI, PI)
+		objective_arrow.rotation = -relative
+		minimap_marker.rotation = -relative
 	else:
 		objective_distance_label.text = "AREA SECURED"
 		objective_arrow.text = "✓"
 		minimap_marker.text = "✓"
-	var heading := int(round(rad_to_deg(wrapf(yaw, -PI, PI))))
-	compass_label.text = "N  •  %03d°" % posmod(heading, 360)
+	compass_label.text = "N • %03d°" % posmod(int(round(rad_to_deg(wrapf(yaw, -PI, PI)))), 360)
 
 func _build_pause_overlay() -> void:
 	pause_panel = PanelContainer.new()
 	pause_panel.name = "PauseOverlay"
-	pause_panel.anchor_left = 0.28
-	pause_panel.anchor_right = 0.72
-	pause_panel.anchor_top = 0.25
-	pause_panel.anchor_bottom = 0.75
+	pause_panel.anchor_left = 0.32
+	pause_panel.anchor_right = 0.68
+	pause_panel.anchor_top = 0.24
+	pause_panel.anchor_bottom = 0.76
 	pause_panel.visible = false
 	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	pause_panel.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.025, 0.045, 0.065, 0.97)))
@@ -928,7 +946,6 @@ func _build_pause_overlay() -> void:
 	heading.text = "PAUSED"
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	heading.add_theme_font_size_override("font_size", 24)
-	heading.add_theme_color_override("font_color", Color("#8CEBFA"))
 	layout.add_child(heading)
 	var resume := _make_button("RESUME")
 	resume.pressed.connect(_resume_game)
@@ -936,33 +953,109 @@ func _build_pause_overlay() -> void:
 	var settings := _make_button("SETTINGS")
 	settings.pressed.connect(_show_settings_panel)
 	layout.add_child(settings)
-
 	settings_panel = PanelContainer.new()
-	settings_panel.name = "QuickSettings"
+	settings_panel.name = "SettingsPanel"
 	settings_panel.anchor_left = 0.20
 	settings_panel.anchor_right = 0.80
-	settings_panel.anchor_top = 0.30
-	settings_panel.anchor_bottom = 0.70
+	settings_panel.anchor_top = 0.10
+	settings_panel.anchor_bottom = 0.90
 	settings_panel.visible = false
 	settings_panel.process_mode = Node.PROCESS_MODE_ALWAYS
-	settings_panel.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.025, 0.045, 0.065, 0.98)))
+	settings_panel.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.025, 0.045, 0.065, 0.99)))
 	safe_root.add_child(settings_panel)
-	var settings_layout := VBoxContainer.new()
-	settings_layout.add_theme_constant_override("separation", 10)
-	settings_panel.add_child(settings_layout)
-	var settings_title := Label.new()
-	settings_title.text = "CAMERA SENSITIVITY"
-	settings_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	settings_title.add_theme_color_override("font_color", Color("#8CEBFA"))
-	settings_layout.add_child(settings_title)
-	var sensitivity_slider := HSlider.new()
-	sensitivity_slider.min_value = 0.002
-	sensitivity_slider.max_value = 0.010
-	sensitivity_slider.step = 0.0005
-	sensitivity_slider.value = camera_sensitivity
-	sensitivity_slider.value_changed.connect(func(value: float) -> void: camera_sensitivity = value)
-	settings_layout.add_child(sensitivity_slider)
+	var scroll := ScrollContainer.new()
+	settings_panel.add_child(scroll)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 8)
+	scroll.add_child(box)
+	var title := Label.new()
+	title.text = "GAME SETTINGS"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 22)
+	box.add_child(title)
+	var graphics := OptionButton.new()
+	graphics.add_item("LOW", 0)
+	graphics.add_item("MEDIUM", 1)
+	graphics.add_item("HIGH", 2)
+	graphics.select(graphics_quality)
+	graphics.item_selected.connect(func(i: int) -> void: graphics_quality = i; _apply_settings(); _save_settings())
+	box.add_child(graphics)
+	_add_settings_slider(box, "BRIGHTNESS", 0.7, 1.3, 0.05, brightness_value, func(v: float) -> void: brightness_value = v; _apply_brightness(); _save_settings())
+	_add_settings_slider(box, "CAMERA SENSITIVITY", 0.002, 0.010, 0.0005, camera_sensitivity, func(v: float) -> void: camera_sensitivity = v; _save_settings())
+	_add_settings_slider(box, "JOYSTICK SIZE", 0.75, 1.35, 0.05, joystick_size_scale, func(v: float) -> void: joystick_size_scale = v; _update_touch_settings(); _save_settings())
+	_add_settings_slider(box, "BUTTON OPACITY", 0.4, 1.0, 0.05, button_opacity, func(v: float) -> void: button_opacity = v; _update_touch_settings(); _save_settings())
+	var fps := CheckButton.new()
+	fps.text = "FPS COUNTER"
+	fps.button_pressed = fps_counter_enabled
+	fps.toggled.connect(func(v: bool) -> void: fps_counter_enabled = v; _save_settings())
+	box.add_child(fps)
 	var back := _make_button("BACK")
 	back.pressed.connect(func() -> void: settings_panel.visible = false)
-	settings_layout.add_child(back)
+	box.add_child(back)
+	fps_label = Label.new()
+	fps_label.name = "FPSCounter"
+	fps_label.anchor_left = 0.42
+	fps_label.anchor_right = 0.58
+	fps_label.anchor_top = 0.94
+	fps_label.anchor_bottom = 0.99
+	fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fps_label.visible = fps_counter_enabled
+	safe_root.add_child(fps_label)
+
+func _add_settings_slider(parent: VBoxContainer, caption: String, minimum: float, maximum: float, step: float, initial: float, callback: Callable) -> void:
+	var label := Label.new()
+	label.text = caption
+	parent.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = minimum
+	slider.max_value = maximum
+	slider.step = step
+	slider.value = initial
+	slider.custom_minimum_size = Vector2(0, 28)
+	slider.value_changed.connect(callback)
+	parent.add_child(slider)
+
+func _load_settings() -> void:
+	if not FileAccess.file_exists(SETTINGS_PATH): return
+	var file := FileAccess.open(SETTINGS_PATH, FileAccess.READ)
+	if file == null: return
+	var data: Variant = JSON.parse_string(file.get_as_text())
+	file.close()
+	if data is Dictionary:
+		camera_sensitivity = clampf(float(data.get("sensitivity", camera_sensitivity)), 0.002, 0.010)
+		joystick_size_scale = clampf(float(data.get("joystick_size", joystick_size_scale)), 0.75, 1.35)
+		button_opacity = clampf(float(data.get("button_opacity", button_opacity)), 0.4, 1.0)
+		brightness_value = clampf(float(data.get("brightness", brightness_value)), 0.7, 1.3)
+		graphics_quality = clampi(int(data.get("graphics", graphics_quality)), 0, 2)
+		fps_counter_enabled = bool(data.get("fps", false))
+
+func _save_settings() -> void:
+	var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
+	if file == null: return
+	file.store_string(JSON.stringify({"sensitivity":camera_sensitivity,"joystick_size":joystick_size_scale,"button_opacity":button_opacity,"brightness":brightness_value,"graphics":graphics_quality,"fps":fps_counter_enabled}))
+	file.close()
+
+func _apply_settings() -> void:
+	if world_environment != null and world_environment.environment != null:
+		world_environment.environment.adjustment_enabled = true
+		world_environment.environment.adjustment_brightness = brightness_value
+	var viewport := get_viewport()
+	if viewport != null:
+		viewport.scaling_3d_scale = [0.72, 0.85, 1.0][graphics_quality]
+	_update_touch_settings()
+
+func _update_touch_settings() -> void:
+	joystick_radius = 76.0 * joystick_size_scale
+	if joystick_base != null:
+		joystick_base.size = Vector2.ONE * joystick_radius * 2.0
+		joystick_base.modulate.a = button_opacity
+	if joystick_knob != null: joystick_knob.modulate.a = button_opacity
+	for control in [jump_button, interact_button, pulse_button, dodge_button, pause_button, settings_button]:
+		if control != null: control.modulate.a = button_opacity
+
+func _open_settings() -> void:
+	if pause_panel != null: pause_panel.visible = true
+	if settings_panel != null: settings_panel.visible = true
+	get_tree().paused = true
 

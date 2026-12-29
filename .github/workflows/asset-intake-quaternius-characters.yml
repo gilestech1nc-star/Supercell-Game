@@ -110,7 +110,10 @@ jobs:
                   "materials":len(doc.get("materials",[])),
                   "textures":textures,
                   "skins":len(doc.get("skins",[])),
-                  "animation_names":[a.get("name",f"animation_{i}") for i,a in enumerate(doc.get("animations",[]))],
+                  "animation_count":len(doc.get("animations",[])),
+                  "safe_animation_names":[a.get("name",f"animation_{i}") for i,a in enumerate(doc.get("animations",[]))
+                                          if a.get("name","").lower() in {"idle","idle_neutral","walk","run","run_back","run_left","run_right","wave","jump","fall","land","talk","victory","sprint"}],
+                  "material_options":[{"name":m.get("name"),"base_color":m.get("pbrMetallicRoughness",{}).get("baseColorFactor")} for m in doc.get("materials",[])] ,
                   "external_uris":[b.get("uri") for b in doc.get("buffers",[]) if b.get("uri","").startswith(("http://","https://"))]
               })
           manifest={

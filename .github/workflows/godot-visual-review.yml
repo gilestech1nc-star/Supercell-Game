@@ -1,0 +1,249 @@
+name: Godot visual review evidence
+on:
+  push:
+    branches:
+      - godot-visual-review
+  workflow_dispatch:
+concurrency:
+  group: godot-visual-review-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+  actions: read
+jobs:
+  godot-review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download verified intake artifacts
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 52576457013
+          path: /tmp/intake/characters
+      - name: Extract nested character intake archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/intake/characters/men /tmp/intake/characters/women
+          unzip -o /tmp/intake/characters/quaternius-men-character-intake/men-quaternius-character-intake.zip -d /tmp/intake/characters/men
+          unzip -o /tmp/intake/characters/quaternius-women-character-intake/women-quaternius-character-intake.zip -d /tmp/intake/characters/women
+      - name: Download Downtown, Nature and Kenney artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/intake/downtown /tmp/intake/nature /tmp/intake/cars
+          gh run download 52590143779 -R "${GITHUB_REPOSITORY}" -n downtown-city-standard-selected -D /tmp/intake/downtown
+          gh run download 52590143779 -R "${GITHUB_REPOSITORY}" -n quaternius-stylized-nature-intake-proof -D /tmp/intake/nature
+          gh run download 52594677172 -R "${GITHUB_REPOSITORY}" -n kenney-car-kit-selected-mirror -D /tmp/intake/cars
+          shopt -s nullglob
+          archives=(/tmp/intake/downtown/*.zip /tmp/intake/nature/*.zip /tmp/intake/cars/*.zip)
+          for archive in "${archives[@]}"; do
+            target="${archive%.zip}-unpacked"
+            mkdir -p "$target"
+            unzip -o "$archive" -d "$target"
+          done
+          echo "Archive extraction complete; direct-file artifacts are kept in place."
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Debug all extracted intake paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "=== All intake files ==="
+          find /tmp/intake -maxdepth 9 -type f | sort | head -300
+          echo "=== Character GLTFs ==="
+          find /tmp/intake/characters -type f -iname '*.gltf' -print | sort
+          echo "=== Downtown GLTFs ==="
+          find /tmp/intake/downtown -type f -iname '*.gltf' -print | sort | head -100
+          echo "=== Nature GLTFs ==="
+          find /tmp/intake/nature -type f -iname '*.gltf' -print | sort | head -100
+          echo "=== Car GLBs ==="
+          find /tmp/intake/cars -type f -iname '*.glb' -print | sort
+      - name: Stage selected source assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p Review/assets/characters/men Review/assets/characters/women Review/assets/downtown Review/assets/nature Review/assets/cars
+          for n in Beach Casual_2 Casual_Hoodie Suit Worker; do
+            MODEL="$(find /tmp/intake/characters/men -type f -iname "$n.gltf" -print -quit)"
+            test -n "$MODEL"; cp "$MODEL" "Review/assets/characters/men/$n.gltf"
+          done
+          for n in Casual Formal Punk Suit Worker; do
+            MODEL="$(find /tmp/intake/characters/women -type f -iname "$n.gltf" -print -quit)"
+            test -n "$MODEL"; cp "$MODEL" "Review/assets/characters/women/$n.gltf"
+          done
+          BUILDING="$(find /tmp/intake/downtown -type f -iname 'Building_*.gltf' -print -quit)"
+          STREET="$(find /tmp/intake/downtown -type f \( -iname 'Street_*.gltf' -o -iname 'Sidewalk_*.gltf' \) -print -quit)"
+          test -n "$BUILDING"; test -n "$STREET"
+          cp -a "$(dirname "$BUILDING")/." Review/assets/downtown/
+          for n in CommonTree_1 CommonTree_3 Pine_5 Bush_Common Bush_Common_Flowers Plant_1 Plant_7_Big Fern_1 Grass_Common_Short Grass_Wispy_Short; do
+            MODEL="$(find /tmp/intake/nature -type f -iname "$n.gltf" -print -quit)"
+            test -n "$MODEL"
+            cp "$MODEL" Review/assets/nature/
+            python3 - "$MODEL" Review/assets/nature/ <<'PY'
+          import json,sys,shutil
+          from pathlib import Path
+          model=Path(sys.argv[1]); dest=Path(sys.argv[2])
+          doc=json.loads(model.read_text())
+          for item in [*doc.get('buffers',[]),*doc.get('images',[])]:
+              uri=item.get('uri','')
+              if uri and not uri.startswith('data:'):
+                  src=(model.parent/uri).resolve()
+                  if src.is_file(): shutil.copy2(src,dest/src.name)
+          PY
+          done
+          for n in sedan suv taxi; do
+            MODEL="$(find /tmp/intake/cars -type f -iname "$n.glb" -print -quit)"
+            test -n "$MODEL"; cp "$MODEL" Review/assets/cars/
+          done
+          echo "=== Staged files ==="
+          find Review/assets -type f | sort
+      - name: Install Godot 4.5.1 and headless display
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri python3-pil
+          wget -q https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.5.1-stable_linux.x86_64
+          echo "/tmp/godot" >> "$GITHUB_PATH"
+      - name: Reduce staged texture sizes for mobile review
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import json
+          root=Path("Review/assets")
+          rows=[]
+          before=after=0
+          for path in sorted(root.rglob("*.png")):
+              old=path.stat().st_size
+              limit=512 if "nature" in path.parts else 1024
+              with Image.open(path) as im:
+                  width,height=im.size
+                  if max(width,height) <= limit:
+                      continue
+                  im.thumbnail((limit,limit), Image.Resampling.LANCZOS)
+                  im.save(path, format="PNG", optimize=True)
+                  new=path.stat().st_size
+                  rows.append({"path":str(path),"original_bytes":old,"optimized_bytes":new,"original_dimensions":[width,height],"optimized_dimensions":list(im.size),"max_dimension":limit})
+                  before += old
+                  after += new
+          report={"resized_texture_count":len(rows),"original_resized_bytes":before,"optimized_resized_bytes":after,"saved_bytes":before-after,"textures":rows}
+          Path("Review/evidence").mkdir(parents=True,exist_ok=True)
+          Path("Review/evidence/texture-reduction-report.json").write_text(json.dumps(report,indent=2))
+          print(json.dumps({k:v for k,v in report.items() if k!="textures"},indent=2))
+          PY
+      - name: Freeze optimized selected assets into Gate 2 branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/frozen/Quaternius/Characters/Men /tmp/frozen/Quaternius/Characters/Women /tmp/frozen/Quaternius/Downtown /tmp/frozen/Quaternius/Nature /tmp/frozen/Kenney/Cars
+          cp -a Review/assets/characters/men/. /tmp/frozen/Quaternius/Characters/Men/
+          cp -a Review/assets/characters/women/. /tmp/frozen/Quaternius/Characters/Women/
+          cp -a Review/assets/downtown/. /tmp/frozen/Quaternius/Downtown/
+          cp -a Review/assets/nature/. /tmp/frozen/Quaternius/Nature/
+          cp -a Review/assets/cars/. /tmp/frozen/Kenney/Cars/
+          find /tmp/intake -type f \( -iname 'license*' -o -iname 'licence*' -o -iname 'readme*' -o -iname '*attribution*' \) -print0 | while IFS= read -r -d '' file; do
+            rel="${file#/tmp/intake/}"
+            mkdir -p "/tmp/frozen/Source-Notices/$(dirname "$rel")"
+            cp "$file" "/tmp/frozen/Source-Notices/$rel"
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          root=Path('/tmp/frozen')
+          rows=[]
+          for p in sorted(root.rglob('*')):
+            if p.is_file(): rows.append({'path':str(p.relative_to(root)),'bytes':p.stat().st_size})
+          (root/'ASSET-MANIFEST.json').write_text(json.dumps({'game':'SUPERCELL','milestone':'Gate 2 playable vertical slice','policy':'Selected optimized assets only; source notices copied when present. Verify each included license notice before public release.','files':rows,'total_bytes':sum(x['bytes'] for x in rows)},indent=2))
+          (root/'README.md').write_text('# SUPERCELL selected third-party assets\n\nFrozen optimized assets for the Gate 2 playable vertical slice. Source notices and attribution files found in the intake packages are preserved under Source-Notices/. Review the original source-pack terms before redistribution or release; this manifest is an inventory, not a substitute for the license text.\n')
+          print('Frozen files:',len(rows),'bytes:',sum(x['bytes'] for x in rows))
+          PY
+          git fetch origin godot-main-game
+          if git ls-remote --exit-code --heads origin gate2-playable >/dev/null 2>&1; then
+            git fetch origin gate2-playable:refs/remotes/origin/gate2-playable
+            git switch -C gate2-playable origin/gate2-playable
+          else
+            git switch -C gate2-playable origin/godot-main-game
+          fi
+          mkdir -p Assets/ThirdParty
+          rm -rf Assets/ThirdParty/SUPERCELL_Selected
+          cp -a /tmp/frozen Assets/ThirdParty/SUPERCELL_Selected
+          git add Assets/ThirdParty/SUPERCELL_Selected
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Freeze optimized selected assets for Gate 2 playable slice'
+            git push origin HEAD:gate2-playable
+          fi
+          echo 'Asset freeze branch updated: gate2-playable'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify review scene is tracked and available
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Project root: $(pwd)"
+          test -f project.godot
+          test -f Review/review_scene.tscn
+          echo "=== Review directory ==="
+          ls -lh Review/
+          echo "=== Tracked review scene ==="
+          git ls-files --error-unmatch Review/review_scene.tscn
+      - name: Import assets and reject GDScript parse errors
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o pipefail
+          xvfb-run -a Godot_v4.5.1-stable_linux.x86_64 --editor --path . --import --rendering-method gl_compatibility --quit 2>&1 | tee Review/evidence/godot-import.log
+          if grep -Ein 'SCRIPT ERROR|Parse Error|Parser Error|Failed to load script|Parse failed' Review/evidence/godot-import.log; then
+            echo "Godot import log contains a script parse/load error."
+            exit 1
+          fi
+      - name: Render review screenshots and reject GDScript parse errors
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o pipefail
+          xvfb-run -a Godot_v4.5.1-stable_linux.x86_64 --path . res://Review/review_scene.tscn --rendering-method gl_compatibility --quit-after 180 2>&1 | tee Review/evidence/godot-render.log
+          if grep -Ein 'SCRIPT ERROR|Parse Error|Parser Error|Failed to load script|Parse failed' Review/evidence/godot-render.log; then
+            echo "Godot render log contains a script parse/load error."
+            exit 1
+          fi
+      - name: Verify five rendered screenshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          files=(Review/evidence/01-men-lineup.png Review/evidence/02-women-lineup.png Review/evidence/03-emerson-diamond.png Review/evidence/04-hair-variation.png Review/evidence/05-calder-daylight-city.png)
+          for file in "${files[@]}"; do
+            test -s "$file" || { echo "Missing screenshot: $file"; exit 1; }
+          done
+          echo "All five Godot screenshots exist:"
+          ls -lh "${files[@]}"
+      - name: Inventory imported review assets
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os,json
+          root='Review/assets'; rows=[]
+          for base,_,files in os.walk(root):
+            for f in files:
+              p=os.path.join(base,f); rows.append({'path':p,'bytes':os.path.getsize(p)})
+          os.makedirs('Review/evidence',exist_ok=True)
+          with open('Review/evidence/import_inventory.json','w') as h:
+            json.dump({'files':rows,'total_source_bytes':sum(x['bytes'] for x in rows)},h,indent=2)
+          print('files',len(rows),'bytes',sum(x['bytes'] for x in rows))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: godot-visual-review-evidence
+          path: |
+            Review/evidence/
+            Review/assets/
+          retention-days: 14

@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - godot-visual-review
+  workflow_dispatch:
 concurrency:
   group: godot-visual-review-${{ github.ref }}
   cancel-in-progress: true
@@ -167,6 +168,7 @@ jobs:
           PY
           git fetch origin godot-main-game
           if git ls-remote --exit-code --heads origin gate2-playable >/dev/null 2>&1; then
+            git fetch origin gate2-playable:refs/remotes/origin/gate2-playable
             git switch -C gate2-playable origin/gate2-playable
           else
             git switch -C gate2-playable origin/godot-main-game
@@ -182,6 +184,17 @@ jobs:
           echo 'Asset freeze branch updated: gate2-playable'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify review scene is tracked and available
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Project root: $(pwd)"
+          test -f project.godot
+          test -f Review/review_scene.tscn
+          echo "=== Review directory ==="
+          ls -lh Review/
+          echo "=== Tracked review scene ==="
+          git ls-files --error-unmatch Review/review_scene.tscn
       - name: Import assets and reject GDScript parse errors
         shell: bash
         run: |

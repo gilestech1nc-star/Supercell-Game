@@ -101,7 +101,7 @@ func _ready() -> void:
 	_build_hud()
 	_apply_mission_state()
 	_apply_settings()
-	get_viewport().size_changed.connect(_apply_safe_area)
+	get_viewport().size_changed.connect(_on_viewport_resized)
 
 func _physics_process(delta: float) -> void:
 	if not player:
@@ -863,6 +863,112 @@ func _build_hud() -> void:
 	_build_pulse_button()
 	_build_pause_overlay()
 	_update_touch_settings()
+	_apply_mobile_hud_layout()
+
+
+func _on_viewport_resized() -> void:
+	_apply_safe_area()
+	_apply_mobile_hud_layout()
+
+func _apply_mobile_hud_layout() -> void:
+	if safe_root == null:
+		return
+	var view_size := get_viewport().get_visible_rect().size
+	if view_size.x <= 0.0 or view_size.y <= 0.0:
+		return
+	var ui_scale := clampf(minf(view_size.x / 1920.0, view_size.y / 1080.0), 0.72, 1.0)
+	var margin := 22.0 * ui_scale
+	var objective := safe_root.get_node_or_null("ObjectiveCard") as Control
+	if objective != null:
+		objective.anchor_left = 0.0
+		objective.anchor_right = 0.0
+		objective.anchor_top = 0.0
+		objective.anchor_bottom = 0.0
+		objective.position = Vector2(margin, margin)
+		objective.size = Vector2(minf(view_size.x * 0.28, 520.0 * ui_scale), 0.0)
+		objective.custom_minimum_size.y = 0.0
+		objective.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		objective.add_theme_constant_override("margin_left", 10)
+		objective.add_theme_constant_override("margin_right", 10)
+		objective.add_theme_constant_override("margin_top", 5)
+		objective.add_theme_constant_override("margin_bottom", 5)
+	var compass := safe_root.get_node_or_null("Compass") as Control
+	if compass != null:
+		compass.anchor_left = 0.5
+		compass.anchor_right = 0.5
+		compass.anchor_top = 0.0
+		compass.anchor_bottom = 0.0
+		compass.position = Vector2(-82.0 * ui_scale, margin)
+		compass.size = Vector2(164.0 * ui_scale, 34.0 * ui_scale)
+	var radar := safe_root.get_node_or_null("CompassRadar") as Control
+	if radar != null:
+		radar.anchor_left = 1.0
+		radar.anchor_right = 1.0
+		radar.anchor_top = 0.0
+		radar.anchor_bottom = 0.0
+		radar.position = Vector2(-154.0 * ui_scale - margin, 64.0 * ui_scale + margin)
+		radar.size = Vector2(140.0 * ui_scale, 140.0 * ui_scale)
+	var stats := safe_root.get_node_or_null("PlayerStatus") as Control
+	if stats != null:
+		stats.anchor_left = 1.0
+		stats.anchor_right = 1.0
+		stats.anchor_top = 0.0
+		stats.anchor_bottom = 0.0
+		stats.position = Vector2(-370.0 * ui_scale - margin, 64.0 * ui_scale + margin)
+		stats.size = Vector2(195.0 * ui_scale, 112.0 * ui_scale)
+	var small_button := 44.0 * ui_scale
+	for pair in [[pause_button, Vector2(-104.0 * ui_scale - margin, margin)], [settings_button, Vector2(-52.0 * ui_scale - margin, margin)]]:
+		var control: Control = pair[0]
+		if control != null:
+			control.anchor_left = 1.0
+			control.anchor_right = 1.0
+			control.anchor_top = 0.0
+			control.anchor_bottom = 0.0
+			control.position = pair[1]
+			control.size = Vector2(small_button, small_button)
+			control.custom_minimum_size = Vector2(small_button, small_button)
+			control.add_theme_font_size_override("font_size", 17)
+	var action_size := clampf(84.0 * ui_scale, 72.0, 88.0)
+	var bottom_y := view_size.y - action_size - margin
+	var right_x := view_size.x - action_size - margin
+	for pair in [[dodge_button, Vector2(right_x - action_size - 12.0 * ui_scale, bottom_y)], [jump_button, Vector2(right_x, bottom_y)]]:
+		var control: Control = pair[0]
+		if control != null:
+			control.anchor_left = 0.0
+			control.anchor_right = 0.0
+			control.anchor_top = 0.0
+			control.anchor_bottom = 0.0
+			control.position = pair[1]
+			control.size = Vector2(action_size, action_size)
+			control.custom_minimum_size = Vector2(action_size, action_size)
+			control.add_theme_stylebox_override("normal", _hud_panel_style(Color(0.035, 0.09, 0.12, 0.88), true))
+			control.add_theme_stylebox_override("hover", _hud_panel_style(Color(0.08, 0.22, 0.28, 0.96), true))
+			control.add_theme_stylebox_override("pressed", _hud_panel_style(Color(0.13, 0.38, 0.45, 0.98), true))
+			control.add_theme_font_size_override("font_size", 12)
+	for control in [interact_button, pulse_button]:
+		if control != null:
+			control.anchor_left = 0.0
+			control.anchor_right = 0.0
+			control.anchor_top = 0.0
+			control.anchor_bottom = 0.0
+			control.position = Vector2(right_x - action_size - 12.0 * ui_scale, bottom_y - action_size - 12.0 * ui_scale)
+			control.size = Vector2(action_size, action_size)
+			control.custom_minimum_size = Vector2(action_size, action_size)
+			control.add_theme_stylebox_override("normal", _hud_panel_style(Color(0.035, 0.09, 0.12, 0.88), true))
+	if interaction_prompt != null:
+		interaction_prompt.anchor_left = 0.30
+		interaction_prompt.anchor_right = 0.70
+		interaction_prompt.anchor_top = 0.82
+		interaction_prompt.anchor_bottom = 0.90
+	if joystick_base != null:
+		joystick_base.anchor_left = 0.0
+		joystick_base.anchor_right = 0.0
+		joystick_base.anchor_top = 1.0
+		joystick_base.anchor_bottom = 1.0
+		joystick_base.position = Vector2(margin, -176.0 * ui_scale - margin)
+		joystick_base.size = Vector2(144.0 * ui_scale, 144.0 * ui_scale)
+		joystick_knob.size = Vector2(52.0 * ui_scale, 52.0 * ui_scale)
+		joystick_knob.position = (joystick_base.size - joystick_knob.size) * 0.5
 
 func _hud_panel_style(color: Color, circular := false) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()

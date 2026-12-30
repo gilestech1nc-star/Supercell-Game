@@ -2,10 +2,12 @@ extends Node3D
 
 const GAME_SCENE: PackedScene = preload("res://Game/scenes/main.tscn")
 const OUTPUT_DIR := "res://Review/output"
-const OUTPUT_NAME := "gameplay-" + OS.get_environment("SUPERCELL_CAPTURE_NAME") + ".png"
-const OUTPUT_PATH := "res://Review/output/" + OUTPUT_NAME
+var output_path := ""
 
 func _ready() -> void:
+	var capture_name := OS.get_environment("SUPERCELL_CAPTURE_NAME")
+	if capture_name.is_empty(): capture_name = "default"
+	output_path = OUTPUT_DIR + "/gameplay-" + capture_name + ".png"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUTPUT_DIR))
 	var game := GAME_SCENE.instantiate()
 	game.name = "CalderGame"
@@ -32,14 +34,14 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 
-	var save_error := image.save_png(OUTPUT_PATH)
+	var save_error := image.save_png(output_path)
 	if save_error != OK:
 		push_error("Could not save gameplay screenshot: %s" % error_string(save_error))
 		get_tree().quit(1)
 		return
 
-	var file_bytes := FileAccess.get_file_as_bytes(OUTPUT_PATH)
-	print("SCREENSHOT_SAVED: ", OUTPUT_PATH,
+	var file_bytes := FileAccess.get_file_as_bytes(output_path)
+	print("SCREENSHOT_SAVED: ", output_path,
 		" width=", image.get_width(),
 		" height=", image.get_height(),
 		" bytes=", file_bytes.size())

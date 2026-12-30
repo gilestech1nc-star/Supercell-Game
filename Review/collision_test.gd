@@ -17,45 +17,45 @@ func _run_tests() -> void:
 	# Solid building at (13, -27): approach its west face.
 	player.global_position = Vector3(7.2, 0.92, -27.0)
 	player.velocity = Vector3.ZERO
-	game.move_vector = Vector2(1.0, 0.0)
+	game.set("move_vector", Vector2(1.0, 0.0))
 	await _wait_physics(75)
-	game.move_vector = Vector2.ZERO
+	game.set("move_vector", Vector2.ZERO)
 	var building_pos := player.global_position
 	_test("building_blocks_player", building_pos.x < 9.25 and building_pos.x > 8.0, building_pos)
 
 	# Kiosk collision proxy at (-4.5, -17), approach from the south.
 	player.global_position = Vector3(-4.5, 0.92, -13.0)
 	player.velocity = Vector3.ZERO
-	game.move_vector = Vector2(0.0, -1.0)
+	game.set("move_vector", Vector2(0.0, -1.0))
 	await _wait_physics(65)
-	game.move_vector = Vector2.ZERO
+	game.set("move_vector", Vector2.ZERO)
 	var kiosk_pos := player.global_position
 	_test("kiosk_blocks_player", kiosk_pos.z > -15.9 and kiosk_pos.z < -13.4, kiosk_pos)
 
 	# Planter collision proxy at (-3, -12), approach from the south.
 	player.global_position = Vector3(-3.0, 0.92, -8.5)
 	player.velocity = Vector3.ZERO
-	game.move_vector = Vector2(0.0, -1.0)
+	game.set("move_vector", Vector2(0.0, -1.0))
 	await _wait_physics(65)
-	game.move_vector = Vector2.ZERO
+	game.set("move_vector", Vector2.ZERO)
 	var planter_pos := player.global_position
 	_test("planter_blocks_player", planter_pos.z > -11.25 and planter_pos.z < -9.0, planter_pos)
 
 	# Diagonal movement against building should preserve tangential movement.
 	player.global_position = Vector3(8.8, 0.92, -27.0)
 	player.velocity = Vector3.ZERO
-	game.move_vector = Vector2(1.0, 0.65)
+	game.set("move_vector", Vector2(1.0, 0.65))
 	await _wait_physics(55)
-	game.move_vector = Vector2.ZERO
+	game.set("move_vector", Vector2.ZERO)
 	var slide_pos := player.global_position
 	_test("wall_slide", slide_pos.x < 9.3 and slide_pos.z > -25.2, slide_pos)
 
 	# West/east street boundary at x=21.4.
 	player.global_position = Vector3(19.0, 0.92, 2.0)
 	player.velocity = Vector3.ZERO
-	game.move_vector = Vector2(1.0, 0.0)
+	game.set("move_vector", Vector2(1.0, 0.0))
 	await _wait_physics(90)
-	game.move_vector = Vector2.ZERO
+	game.set("move_vector", Vector2.ZERO)
 	var boundary_pos := player.global_position
 	_test("street_boundary_blocks_player", boundary_pos.x < 21.05 and boundary_pos.x > 19.5, boundary_pos)
 

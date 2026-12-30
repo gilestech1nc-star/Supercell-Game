@@ -1,3 +1,5 @@
+# Calder Planter OBJ surface consolidation
+# Original geometry retained; repeated material runs combined into one surface per material.
 mtllib Calder_Props.mtl
 o Calder_Planter
 v -0.77500 0.00000 -0.42500
@@ -312,613 +314,306 @@ v -0.12000 1.20000 -0.22000
 v -0.12000 1.20000 -0.22000
 v -0.12000 1.20000 -0.22000
 v -0.12000 1.20000 -0.22000
-g PlanterBody
 usemtl Planter_Stone
 f 1 2 3 4
-usemtl Planter_Stone
 f 5 8 7 6
-usemtl Planter_Stone
 f 1 5 6 2
-usemtl Planter_Stone
 f 2 6 7 3
-usemtl Planter_Stone
 f 3 7 8 4
-usemtl Planter_Stone
 f 4 8 5 1
-g Soil
 usemtl Planter_Soil
 f 9 10 11 12
-usemtl Planter_Soil
 f 13 16 15 14
-usemtl Planter_Soil
 f 9 13 14 10
-usemtl Planter_Soil
 f 10 14 15 11
-usemtl Planter_Soil
 f 11 15 16 12
-usemtl Planter_Soil
 f 12 16 13 9
-g PlantStem
 usemtl Planter_Leaves
 f 17 25 26 18
-usemtl Planter_Leaves
 f 33 17 18
-usemtl Planter_Leaves
 f 34 26 25
-usemtl Planter_Leaves
 f 18 26 27 19
-usemtl Planter_Leaves
 f 33 18 19
-usemtl Planter_Leaves
 f 34 27 26
-usemtl Planter_Leaves
 f 19 27 28 20
-usemtl Planter_Leaves
 f 33 19 20
-usemtl Planter_Leaves
 f 34 28 27
-usemtl Planter_Leaves
 f 20 28 29 21
-usemtl Planter_Leaves
 f 33 20 21
-usemtl Planter_Leaves
 f 34 29 28
-usemtl Planter_Leaves
 f 21 29 30 22
-usemtl Planter_Leaves
 f 33 21 22
-usemtl Planter_Leaves
 f 34 30 29
-usemtl Planter_Leaves
 f 22 30 31 23
-usemtl Planter_Leaves
 f 33 22 23
-usemtl Planter_Leaves
 f 34 31 30
-usemtl Planter_Leaves
 f 23 31 32 24
-usemtl Planter_Leaves
 f 33 23 24
-usemtl Planter_Leaves
 f 34 32 31
-usemtl Planter_Leaves
 f 24 32 25 17
-usemtl Planter_Leaves
 f 33 24 17
-usemtl Planter_Leaves
 f 34 25 32
-g LeafCluster
-usemtl Planter_Leaves
 f 35 43 44 36
-usemtl Planter_Leaves
 f 36 44 45 37
-usemtl Planter_Leaves
 f 37 45 46 38
-usemtl Planter_Leaves
 f 38 46 47 39
-usemtl Planter_Leaves
 f 39 47 48 40
-usemtl Planter_Leaves
 f 40 48 49 41
-usemtl Planter_Leaves
 f 41 49 50 42
-usemtl Planter_Leaves
 f 42 50 43 35
-usemtl Planter_Leaves
 f 43 51 52 44
-usemtl Planter_Leaves
 f 44 52 53 45
-usemtl Planter_Leaves
 f 45 53 54 46
-usemtl Planter_Leaves
 f 46 54 55 47
-usemtl Planter_Leaves
 f 47 55 56 48
-usemtl Planter_Leaves
 f 48 56 57 49
-usemtl Planter_Leaves
 f 49 57 58 50
-usemtl Planter_Leaves
 f 50 58 51 43
-usemtl Planter_Leaves
 f 51 59 60 52
-usemtl Planter_Leaves
 f 52 60 61 53
-usemtl Planter_Leaves
 f 53 61 62 54
-usemtl Planter_Leaves
 f 54 62 63 55
-usemtl Planter_Leaves
 f 55 63 64 56
-usemtl Planter_Leaves
 f 56 64 65 57
-usemtl Planter_Leaves
 f 57 65 66 58
-usemtl Planter_Leaves
 f 58 66 59 51
-usemtl Planter_Leaves
 f 59 67 68 60
-usemtl Planter_Leaves
 f 60 68 69 61
-usemtl Planter_Leaves
 f 61 69 70 62
-usemtl Planter_Leaves
 f 62 70 71 63
-usemtl Planter_Leaves
 f 63 71 72 64
-usemtl Planter_Leaves
 f 64 72 73 65
-usemtl Planter_Leaves
 f 65 73 74 66
-usemtl Planter_Leaves
 f 66 74 67 59
-usemtl Planter_Leaves
 f 67 75 76 68
-usemtl Planter_Leaves
 f 68 76 77 69
-usemtl Planter_Leaves
 f 69 77 78 70
-usemtl Planter_Leaves
 f 70 78 79 71
-usemtl Planter_Leaves
 f 71 79 80 72
-usemtl Planter_Leaves
 f 72 80 81 73
-usemtl Planter_Leaves
 f 73 81 82 74
-usemtl Planter_Leaves
 f 74 82 75 67
-usemtl Planter_Leaves
 f 75 83 84 76
-usemtl Planter_Leaves
 f 76 84 85 77
-usemtl Planter_Leaves
 f 77 85 86 78
-usemtl Planter_Leaves
 f 78 86 87 79
-usemtl Planter_Leaves
 f 79 87 88 80
-usemtl Planter_Leaves
 f 80 88 89 81
-usemtl Planter_Leaves
 f 81 89 90 82
-usemtl Planter_Leaves
 f 82 90 83 75
-g PlantStem
-usemtl Planter_Leaves
 f 91 99 100 92
-usemtl Planter_Leaves
 f 107 91 92
-usemtl Planter_Leaves
 f 108 100 99
-usemtl Planter_Leaves
 f 92 100 101 93
-usemtl Planter_Leaves
 f 107 92 93
-usemtl Planter_Leaves
 f 108 101 100
-usemtl Planter_Leaves
 f 93 101 102 94
-usemtl Planter_Leaves
 f 107 93 94
-usemtl Planter_Leaves
 f 108 102 101
-usemtl Planter_Leaves
 f 94 102 103 95
-usemtl Planter_Leaves
 f 107 94 95
-usemtl Planter_Leaves
 f 108 103 102
-usemtl Planter_Leaves
 f 95 103 104 96
-usemtl Planter_Leaves
 f 107 95 96
-usemtl Planter_Leaves
 f 108 104 103
-usemtl Planter_Leaves
 f 96 104 105 97
-usemtl Planter_Leaves
 f 107 96 97
-usemtl Planter_Leaves
 f 108 105 104
-usemtl Planter_Leaves
 f 97 105 106 98
-usemtl Planter_Leaves
 f 107 97 98
-usemtl Planter_Leaves
 f 108 106 105
-usemtl Planter_Leaves
 f 98 106 99 91
-usemtl Planter_Leaves
 f 107 98 91
-usemtl Planter_Leaves
 f 108 99 106
-g LeafCluster
-usemtl Planter_Leaves
 f 109 117 118 110
-usemtl Planter_Leaves
 f 110 118 119 111
-usemtl Planter_Leaves
 f 111 119 120 112
-usemtl Planter_Leaves
 f 112 120 121 113
-usemtl Planter_Leaves
 f 113 121 122 114
-usemtl Planter_Leaves
 f 114 122 123 115
-usemtl Planter_Leaves
 f 115 123 124 116
-usemtl Planter_Leaves
 f 116 124 117 109
-usemtl Planter_Leaves
 f 117 125 126 118
-usemtl Planter_Leaves
 f 118 126 127 119
-usemtl Planter_Leaves
 f 119 127 128 120
-usemtl Planter_Leaves
 f 120 128 129 121
-usemtl Planter_Leaves
 f 121 129 130 122
-usemtl Planter_Leaves
 f 122 130 131 123
-usemtl Planter_Leaves
 f 123 131 132 124
-usemtl Planter_Leaves
 f 124 132 125 117
-usemtl Planter_Leaves
 f 125 133 134 126
-usemtl Planter_Leaves
 f 126 134 135 127
-usemtl Planter_Leaves
 f 127 135 136 128
-usemtl Planter_Leaves
 f 128 136 137 129
-usemtl Planter_Leaves
 f 129 137 138 130
-usemtl Planter_Leaves
 f 130 138 139 131
-usemtl Planter_Leaves
 f 131 139 140 132
-usemtl Planter_Leaves
 f 132 140 133 125
-usemtl Planter_Leaves
 f 133 141 142 134
-usemtl Planter_Leaves
 f 134 142 143 135
-usemtl Planter_Leaves
 f 135 143 144 136
-usemtl Planter_Leaves
 f 136 144 145 137
-usemtl Planter_Leaves
 f 137 145 146 138
-usemtl Planter_Leaves
 f 138 146 147 139
-usemtl Planter_Leaves
 f 139 147 148 140
-usemtl Planter_Leaves
 f 140 148 141 133
-usemtl Planter_Leaves
 f 141 149 150 142
-usemtl Planter_Leaves
 f 142 150 151 143
-usemtl Planter_Leaves
 f 143 151 152 144
-usemtl Planter_Leaves
 f 144 152 153 145
-usemtl Planter_Leaves
 f 145 153 154 146
-usemtl Planter_Leaves
 f 146 154 155 147
-usemtl Planter_Leaves
 f 147 155 156 148
-usemtl Planter_Leaves
 f 148 156 149 141
-usemtl Planter_Leaves
 f 149 157 158 150
-usemtl Planter_Leaves
 f 150 158 159 151
-usemtl Planter_Leaves
 f 151 159 160 152
-usemtl Planter_Leaves
 f 152 160 161 153
-usemtl Planter_Leaves
 f 153 161 162 154
-usemtl Planter_Leaves
 f 154 162 163 155
-usemtl Planter_Leaves
 f 155 163 164 156
-usemtl Planter_Leaves
 f 156 164 157 149
-g PlantStem
-usemtl Planter_Leaves
 f 165 173 174 166
-usemtl Planter_Leaves
 f 181 165 166
-usemtl Planter_Leaves
 f 182 174 173
-usemtl Planter_Leaves
 f 166 174 175 167
-usemtl Planter_Leaves
 f 181 166 167
-usemtl Planter_Leaves
 f 182 175 174
-usemtl Planter_Leaves
 f 167 175 176 168
-usemtl Planter_Leaves
 f 181 167 168
-usemtl Planter_Leaves
 f 182 176 175
-usemtl Planter_Leaves
 f 168 176 177 169
-usemtl Planter_Leaves
 f 181 168 169
-usemtl Planter_Leaves
 f 182 177 176
-usemtl Planter_Leaves
 f 169 177 178 170
-usemtl Planter_Leaves
 f 181 169 170
-usemtl Planter_Leaves
 f 182 178 177
-usemtl Planter_Leaves
 f 170 178 179 171
-usemtl Planter_Leaves
 f 181 170 171
-usemtl Planter_Leaves
 f 182 179 178
-usemtl Planter_Leaves
 f 171 179 180 172
-usemtl Planter_Leaves
 f 181 171 172
-usemtl Planter_Leaves
 f 182 180 179
-usemtl Planter_Leaves
 f 172 180 173 165
-usemtl Planter_Leaves
 f 181 172 165
-usemtl Planter_Leaves
 f 182 173 180
-g LeafCluster
-usemtl Planter_Leaves
 f 183 191 192 184
-usemtl Planter_Leaves
 f 184 192 193 185
-usemtl Planter_Leaves
 f 185 193 194 186
-usemtl Planter_Leaves
 f 186 194 195 187
-usemtl Planter_Leaves
 f 187 195 196 188
-usemtl Planter_Leaves
 f 188 196 197 189
-usemtl Planter_Leaves
 f 189 197 198 190
-usemtl Planter_Leaves
 f 190 198 191 183
-usemtl Planter_Leaves
 f 191 199 200 192
-usemtl Planter_Leaves
 f 192 200 201 193
-usemtl Planter_Leaves
 f 193 201 202 194
-usemtl Planter_Leaves
 f 194 202 203 195
-usemtl Planter_Leaves
 f 195 203 204 196
-usemtl Planter_Leaves
 f 196 204 205 197
-usemtl Planter_Leaves
 f 197 205 206 198
-usemtl Planter_Leaves
 f 198 206 199 191
-usemtl Planter_Leaves
 f 199 207 208 200
-usemtl Planter_Leaves
 f 200 208 209 201
-usemtl Planter_Leaves
 f 201 209 210 202
-usemtl Planter_Leaves
 f 202 210 211 203
-usemtl Planter_Leaves
 f 203 211 212 204
-usemtl Planter_Leaves
 f 204 212 213 205
-usemtl Planter_Leaves
 f 205 213 214 206
-usemtl Planter_Leaves
 f 206 214 207 199
-usemtl Planter_Leaves
 f 207 215 216 208
-usemtl Planter_Leaves
 f 208 216 217 209
-usemtl Planter_Leaves
 f 209 217 218 210
-usemtl Planter_Leaves
 f 210 218 219 211
-usemtl Planter_Leaves
 f 211 219 220 212
-usemtl Planter_Leaves
 f 212 220 221 213
-usemtl Planter_Leaves
 f 213 221 222 214
-usemtl Planter_Leaves
 f 214 222 215 207
-usemtl Planter_Leaves
 f 215 223 224 216
-usemtl Planter_Leaves
 f 216 224 225 217
-usemtl Planter_Leaves
 f 217 225 226 218
-usemtl Planter_Leaves
 f 218 226 227 219
-usemtl Planter_Leaves
 f 219 227 228 220
-usemtl Planter_Leaves
 f 220 228 229 221
-usemtl Planter_Leaves
 f 221 229 230 222
-usemtl Planter_Leaves
 f 222 230 223 215
-usemtl Planter_Leaves
 f 223 231 232 224
-usemtl Planter_Leaves
 f 224 232 233 225
-usemtl Planter_Leaves
 f 225 233 234 226
-usemtl Planter_Leaves
 f 226 234 235 227
-usemtl Planter_Leaves
 f 227 235 236 228
-usemtl Planter_Leaves
 f 228 236 237 229
-usemtl Planter_Leaves
 f 229 237 238 230
-usemtl Planter_Leaves
 f 230 238 231 223
-g PlantStem
-usemtl Planter_Leaves
 f 239 247 248 240
-usemtl Planter_Leaves
 f 255 239 240
-usemtl Planter_Leaves
 f 256 248 247
-usemtl Planter_Leaves
 f 240 248 249 241
-usemtl Planter_Leaves
 f 255 240 241
-usemtl Planter_Leaves
 f 256 249 248
-usemtl Planter_Leaves
 f 241 249 250 242
-usemtl Planter_Leaves
 f 255 241 242
-usemtl Planter_Leaves
 f 256 250 249
-usemtl Planter_Leaves
 f 242 250 251 243
-usemtl Planter_Leaves
 f 255 242 243
-usemtl Planter_Leaves
 f 256 251 250
-usemtl Planter_Leaves
 f 243 251 252 244
-usemtl Planter_Leaves
 f 255 243 244
-usemtl Planter_Leaves
 f 256 252 251
-usemtl Planter_Leaves
 f 244 252 253 245
-usemtl Planter_Leaves
 f 255 244 245
-usemtl Planter_Leaves
 f 256 253 252
-usemtl Planter_Leaves
 f 245 253 254 246
-usemtl Planter_Leaves
 f 255 245 246
-usemtl Planter_Leaves
 f 256 254 253
-usemtl Planter_Leaves
 f 246 254 247 239
-usemtl Planter_Leaves
 f 255 246 239
-usemtl Planter_Leaves
 f 256 247 254
-g LeafCluster
-usemtl Planter_Leaves
 f 257 265 266 258
-usemtl Planter_Leaves
 f 258 266 267 259
-usemtl Planter_Leaves
 f 259 267 268 260
-usemtl Planter_Leaves
 f 260 268 269 261
-usemtl Planter_Leaves
 f 261 269 270 262
-usemtl Planter_Leaves
 f 262 270 271 263
-usemtl Planter_Leaves
 f 263 271 272 264
-usemtl Planter_Leaves
 f 264 272 265 257
-usemtl Planter_Leaves
 f 265 273 274 266
-usemtl Planter_Leaves
 f 266 274 275 267
-usemtl Planter_Leaves
 f 267 275 276 268
-usemtl Planter_Leaves
 f 268 276 277 269
-usemtl Planter_Leaves
 f 269 277 278 270
-usemtl Planter_Leaves
 f 270 278 279 271
-usemtl Planter_Leaves
 f 271 279 280 272
-usemtl Planter_Leaves
 f 272 280 273 265
-usemtl Planter_Leaves
 f 273 281 282 274
-usemtl Planter_Leaves
 f 274 282 283 275
-usemtl Planter_Leaves
 f 275 283 284 276
-usemtl Planter_Leaves
 f 276 284 285 277
-usemtl Planter_Leaves
 f 277 285 286 278
-usemtl Planter_Leaves
 f 278 286 287 279
-usemtl Planter_Leaves
 f 279 287 288 280
-usemtl Planter_Leaves
 f 280 288 281 273
-usemtl Planter_Leaves
 f 281 289 290 282
-usemtl Planter_Leaves
 f 282 290 291 283
-usemtl Planter_Leaves
 f 283 291 292 284
-usemtl Planter_Leaves
 f 284 292 293 285
-usemtl Planter_Leaves
 f 285 293 294 286
-usemtl Planter_Leaves
 f 286 294 295 287
-usemtl Planter_Leaves
 f 287 295 296 288
-usemtl Planter_Leaves
 f 288 296 289 281
-usemtl Planter_Leaves
 f 289 297 298 290
-usemtl Planter_Leaves
 f 290 298 299 291
-usemtl Planter_Leaves
 f 291 299 300 292
-usemtl Planter_Leaves
 f 292 300 301 293
-usemtl Planter_Leaves
 f 293 301 302 294
-usemtl Planter_Leaves
 f 294 302 303 295
-usemtl Planter_Leaves
 f 295 303 304 296
-usemtl Planter_Leaves
 f 296 304 297 289
-usemtl Planter_Leaves
 f 297 305 306 298
-usemtl Planter_Leaves
 f 298 306 307 299
-usemtl Planter_Leaves
 f 299 307 308 300
-usemtl Planter_Leaves
 f 300 308 309 301
-usemtl Planter_Leaves
 f 301 309 310 302
-usemtl Planter_Leaves
 f 302 310 311 303
-usemtl Planter_Leaves
 f 303 311 312 304
-usemtl Planter_Leaves
 f 304 312 305 297

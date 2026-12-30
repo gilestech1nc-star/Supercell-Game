@@ -27,3 +27,11 @@ The current work is the foundation for the opening Calder chapter. The full game
 GitHub Actions workflow: `.github/workflows/supercell-android.yml`
 
 The workflow checks all nine original character FBX files, imports and validates the Godot project, runs the main scene headlessly, and exports an ARM64 Android development APK. An exported APK is considered successful only after the export and artifact-upload steps pass.
+
+## M3 movement and camera validation
+
+The live Calder scene reuses the imported Emerson character and CharacterActionController. Run the M3 smoke test after Godot resource import:
+
+`godot --headless --path . --script res://Game/tests/emerson_movement_smoke.gd`
+
+It checks imported locomotion, jump/fall/land transitions, right-mouse camera orbit, SpringArm collision protection, and the timed dodge action/cooldown.

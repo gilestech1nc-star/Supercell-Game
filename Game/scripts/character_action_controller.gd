@@ -124,7 +124,7 @@ func _install_generated_locomotion() -> void:
 		if animation_player.add_animation_library(&"", library) != OK:
 			push_error("CharacterActionController: could not create animation library.")
 			return
-	for state in ["Walk", "Run", "Jump", "Fall", "Land"]:
+	for state in ["Walk", "Run", "Jump", "Fall", "Land", "Dodge"]:
 		var state_key := StringName(state.to_lower())
 		if _has_alias(state_key):
 			continue
@@ -157,6 +157,9 @@ func _make_bone_clip(state: String) -> Animation:
 			duration = 0.72
 		"Land":
 			duration = 0.34
+			looping = false
+		"Dodge":
+			duration = 0.52
 			looping = false
 	animation.length = duration
 	animation.loop_mode = Animation.LOOP_LINEAR if looping else Animation.LOOP_NONE
@@ -223,6 +226,19 @@ func _bone_rotation(state: String, bone_name: String, phase: float) -> Vector3:
 				return Vector3(0.48 * amount, 0, 0)
 			if bone_name == "Spine":
 				return Vector3(-0.08 * amount, 0, 0)
+			return Vector3.ZERO
+		"Dodge":
+			var amount := sin(phase * PI)
+			if bone_name == "Spine":
+				return Vector3(0.42 * amount, 0.0, 0.0)
+			if bone_name == "Hips":
+				return Vector3(0.18 * amount, 0.0, 0.0)
+			if bone_name.ends_with("UpperLeg"):
+				return Vector3(-0.52 * amount, 0.0, 0.0)
+			if bone_name.ends_with("LowerLeg"):
+				return Vector3(0.68 * amount, 0.0, 0.0)
+			if bone_name.ends_with("UpperArm"):
+				return Vector3(-0.32 * amount, 0.0, side * 0.10 * amount)
 			return Vector3.ZERO
 	return Vector3.ZERO
 

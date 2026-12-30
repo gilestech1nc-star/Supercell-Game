@@ -59,6 +59,12 @@ jobs:
           test -f Review/audit_mesh_surfaces.py
           git ls-files Review/
 
+      - name: Cache Godot imported assets
+        uses: actions/cache@v4
+        with:
+          path: .godot/imported
+          key: ${{ runner.os }}-godot-4.5.1-${{ hashFiles('project.godot', 'Assets/ThirdParty/SUPERCELL_Selected/ASSET-MANIFEST.json', 'Assets/**/*.import') }}
+
       - name: Verbose resource import
         shell: bash
         run: |
@@ -80,47 +86,70 @@ jobs:
           xvfb-run -a godot --audio-driver Dummy --path . --rendering-driver opengl3 res://Review/collision_test.tscn 2>&1 | tee Review/evidence/collision-performance.log
 
       - name: Capture 1920x1080 landscape
+        if: always()
         shell: bash
         run: |
           set -o pipefail
-          SUPERCELL_CAPTURE_NAME=1920x1080 xvfb-run -a godot --audio-driver Dummy --path . --rendering-driver opengl3 --resolution 1920x1080 res://Review/review_scene.tscn --quit-after 180 2>&1 | tee Review/evidence/render-1920x1080.log
+          SUPERCELL_CAPTURE_NAME=1920x1080 xvfb-run -a -s "-screen 0 1920x1080x24" godot --audio-driver Dummy --path . --rendering-driver opengl3 --resolution 1920x1080 res://Review/review_scene.tscn --quit-after 180 2>&1 | tee Review/evidence/render-1920x1080.log
 
       - name: Capture 2340x1080 landscape
+        if: always()
         shell: bash
         run: |
           set -o pipefail
-          SUPERCELL_CAPTURE_NAME=2340x1080 xvfb-run -a godot --audio-driver Dummy --path . --rendering-driver opengl3 --resolution 2340x1080 res://Review/review_scene.tscn --quit-after 180 2>&1 | tee Review/evidence/render-2340x1080.log
+          SUPERCELL_CAPTURE_NAME=2340x1080 xvfb-run -a -s "-screen 0 2340x1080x24" godot --audio-driver Dummy --path . --rendering-driver opengl3 --resolution 2340x1080 res://Review/review_scene.tscn --quit-after 180 2>&1 | tee Review/evidence/render-2340x1080.log
 
       - name: Verify import and screenshot evidence
         if: always()
         shell: bash
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          fail=0
           for log in Review/evidence/godot-import-verbose.log Review/evidence/collision-performance.log Review/evidence/render-1920x1080.log Review/evidence/render-2340x1080.log; do
             if [ -f "$log" ] && grep -Ein -B4 -A4 'SCRIPT ERROR|Parse Error|Parser Error|Failed to load script|Parse failed|ERROR:|MAX_MESH_SURFACES' "$log"; then
               echo "Godot error detected in $log"
-              exit 1
+              fail=1
             fi
           done
-          if grep -q 'MAX_MESH_SURFACES' Review/evidence/godot-import-verbose.log; then
-            echo "Mesh surface limit remains exceeded"
-            exit 1
+          if [ ! -f Review/evidence/godot-import-verbose.log ]; then
+            echo "Missing Godot import log"
+            fail=1
           fi
-          python3 - <<'PY'
+          if [ ! -f Review/evidence/collision-performance.log ] || ! grep -q 'COLLISION_RESULT: PASS failures=0' Review/evidence/collision-performance.log; then
+            echo "Collision gate missing or failed"
+            fail=1
+          else
+            echo "COLLISION_GATE_VERIFIED: PASS"
+          fi
+          if ! python3 - <<'PY'
+          import os
           import struct
           expected = {"Review/output/gameplay-1920x1080.png": (1920, 1080),
                       "Review/output/gameplay-2340x1080.png": (2340, 1080)}
+          failed = False
           for path, dimensions in expected.items():
+              if not os.path.isfile(path):
+                  print(f"SCREENSHOT_MISSING: {path}")
+                  failed = True
+                  continue
               with open(path, "rb") as f:
                   header = f.read(24)
               if header[:8] != b"\x89PNG\r\n\x1a\n":
-                  raise SystemExit(f"Invalid PNG signature: {path}")
+                  print(f"SCREENSHOT_INVALID_PNG: {path}")
+                  failed = True
+                  continue
               actual = struct.unpack(">II", header[16:24])
-              print(f"SCREENSHOT_VERIFIED: {path} {actual[0]}x{actual[1]}")
+              size = os.path.getsize(path)
+              print(f"SCREENSHOT_VERIFIED: {path} {actual[0]}x{actual[1]} bytes={size}")
               if actual != dimensions:
-                  raise SystemExit(f"Unexpected screenshot dimensions for {path}: {actual}")
+                  print(f"SCREENSHOT_DIMENSION_MISMATCH: expected={dimensions} actual={actual}")
+                  failed = True
+          raise SystemExit(1 if failed else 0)
           PY
-          grep -q 'COLLISION_RESULT: PASS failures=0' Review/evidence/collision-performance.log
+          then
+            fail=1
+          fi
+          exit "$fail"
 
       - name: Upload screenshots and logs
         if: always()

@@ -73,18 +73,30 @@ jobs:
           echo "=== Imported sidecars / FBX / GLB file listing ===" | tee Review/evidence/model-file-list.log
           find Assets -type f \( -name '*.import' -o -name '*.fbx' -o -name '*.glb' \) -print | sort | tee -a Review/evidence/model-file-list.log
 
-      - name: Render gameplay screenshot under Xvfb
+      - name: Verify Calder collision and collect performance
         shell: bash
         run: |
           set -o pipefail
-          xvfb-run -a godot --audio-driver Dummy --path . --rendering-driver opengl3 res://Review/review_scene.tscn --quit-after 180 2>&1 | tee Review/evidence/godot-render.log
+          xvfb-run -a godot --audio-driver Dummy --path . --rendering-driver opengl3 res://Review/collision_test.tscn 2>&1 | tee Review/evidence/collision-performance.log
+
+      - name: Capture 1920x1080 landscape
+        shell: bash
+        run: |
+          set -o pipefail
+          SUPERCELL_CAPTURE_NAME=1920x1080 xvfb-run -a godot --audio-driver Dummy --path . --rendering-driver opengl3 --resolution 1920x1080 res://Review/review_scene.tscn --quit-after 180 2>&1 | tee Review/evidence/render-1920x1080.log
+
+      - name: Capture 2340x1080 landscape
+        shell: bash
+        run: |
+          set -o pipefail
+          SUPERCELL_CAPTURE_NAME=2340x1080 xvfb-run -a godot --audio-driver Dummy --path . --rendering-driver opengl3 --resolution 2340x1080 res://Review/review_scene.tscn --quit-after 180 2>&1 | tee Review/evidence/render-2340x1080.log
 
       - name: Verify import and screenshot evidence
         if: always()
         shell: bash
         run: |
           set -euo pipefail
-          for log in Review/evidence/godot-import-verbose.log Review/evidence/godot-render.log; do
+          for log in Review/evidence/godot-import-verbose.log Review/evidence/collision-performance.log Review/evidence/render-1920x1080.log Review/evidence/render-2340x1080.log; do
             if [ -f "$log" ] && grep -Ein -B4 -A4 'SCRIPT ERROR|Parse Error|Parser Error|Failed to load script|Parse failed|ERROR:|MAX_MESH_SURFACES' "$log"; then
               echo "Godot error detected in $log"
               exit 1
@@ -94,20 +106,21 @@ jobs:
             echo "Mesh surface limit remains exceeded"
             exit 1
           fi
-          test -s Review/output/gameplay.png
-          file Review/output/gameplay.png
           python3 - <<'PY'
           import struct
-          path = "Review/output/gameplay.png"
-          with open(path, "rb") as f:
-              header = f.read(24)
-          if header[:8] != b"\x89PNG\r\n\x1a\n":
-              raise SystemExit("Invalid PNG signature")
-          width, height = struct.unpack(">II", header[16:24])
-          print(f"SCREENSHOT_VERIFIED: {path} {width}x{height}")
-          if width < 640 or height < 360:
-              raise SystemExit("Screenshot dimensions unexpectedly small")
+          expected = {"Review/output/gameplay-1920x1080.png": (1920, 1080),
+                      "Review/output/gameplay-2340x1080.png": (2340, 1080)}
+          for path, dimensions in expected.items():
+              with open(path, "rb") as f:
+                  header = f.read(24)
+              if header[:8] != b"\x89PNG\r\n\x1a\n":
+                  raise SystemExit(f"Invalid PNG signature: {path}")
+              actual = struct.unpack(">II", header[16:24])
+              print(f"SCREENSHOT_VERIFIED: {path} {actual[0]}x{actual[1]}")
+              if actual != dimensions:
+                  raise SystemExit(f"Unexpected screenshot dimensions for {path}: {actual}")
           PY
+          grep -q 'COLLISION_RESULT: PASS failures=0' Review/evidence/collision-performance.log
 
       - name: Upload screenshots and logs
         if: always()
@@ -116,6 +129,6 @@ jobs:
           name: gate2-integration-evidence
           path: |
             Review/evidence/
-            Review/output/gameplay.png
+            Review/output/gameplay-*.png
           if-no-files-found: warn
           retention-days: 14

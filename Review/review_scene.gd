@@ -2,7 +2,7 @@ extends Node3D
 
 const GAME_SCENE: PackedScene = preload("res://Game/scenes/main.tscn")
 const OUTPUT_DIR := "res://Review/output"
-const OUTPUT_PATH := OUTPUT_DIR.path_join("gameplay.png")
+const OUTPUT_PATH := "res://Review/output/gameplay.png"
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUTPUT_DIR))

@@ -218,8 +218,10 @@ func _joystick_update(offset: Vector2) -> void:
 	joystick_knob.position = Vector2(joystick_radius - joystick_knob.size.x * 0.5, joystick_radius - joystick_knob.size.y * 0.5) + offset * 0.62
 
 func _joystick_hide() -> void:
-	if joystick_base != null: joystick_base.visible = false
-	if joystick_knob != null: joystick_knob.visible = false
+	if joystick_base != null: joystick_base.visible = true
+	if joystick_knob != null:
+		joystick_knob.visible = true
+		joystick_knob.position = (joystick_base.size - joystick_knob.size) * 0.5
 
 func _toggle_pause() -> void:
 	if pause_panel == null:
@@ -577,6 +579,21 @@ func _build_city() -> void:
 	_add_box("Calder_Plaza", Vector3(0, 0.02, -18), Vector3(9, 0.12, 8), Color(0.25,0.29,0.30), true)
 	_add_box("Plaza_Sign", Vector3(-3.8, 2.0, -18), Vector3(0.16, 3.8, 0.16), Color(0.1,0.75,0.86), false)
 	_place_calder_props()
+	_add_collision_box("Street_Boundary_Left", Vector3(-21.4, 1.5, 0.0), Vector3(0.6, 3.0, 70.0))
+	_add_collision_box("Street_Boundary_Right", Vector3(21.4, 1.5, 0.0), Vector3(0.6, 3.0, 70.0))
+	_add_collision_box("Street_Boundary_North", Vector3(0.0, 1.5, -35.4), Vector3(42.0, 3.0, 0.6))
+	_add_collision_box("Street_Boundary_South", Vector3(0.0, 1.5, 35.4), Vector3(42.0, 3.0, 0.6))
+
+func _add_collision_box(label: String, pos: Vector3, dimensions: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = label
+	body.position = pos
+	var shape_node := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = dimensions
+	shape_node.shape = shape
+	body.add_child(shape_node)
+	add_child(body)
 
 func _place_calder_props() -> void:
 	_place_prop("kiosk", Vector3(-4.5, 0.0, -17.0), 90.0)
@@ -598,6 +615,16 @@ func _place_prop(prop_id: String, world_position: Vector3, yaw_degrees: float) -
 	prop.position = world_position
 	prop.rotation.y = deg_to_rad(yaw_degrees)
 	add_child(prop)
+	if prop_id == "kiosk" or prop_id == "planter":
+		var obstacle := StaticBody3D.new()
+		obstacle.name = "Calder_" + prop_id + "_Collision"
+		var obstacle_shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(2.4, 1.8, 1.8) if prop_id == "kiosk" else Vector3(1.6, 0.9, 1.6)
+		obstacle_shape.shape = box
+		obstacle.position.y = box.size.y * 0.5
+		obstacle.add_child(obstacle_shape)
+		prop.add_child(obstacle)
 
 func _add_building(pos: Vector3, dimensions: Vector3, tint: Color, seed: int) -> void:
 	_add_box("Calder_Building", pos, dimensions, tint, true)
@@ -823,7 +850,7 @@ func _build_hud() -> void:
 	joystick_base = Panel.new()
 	joystick_base.name = "DynamicJoystickBase"
 	joystick_base.size = Vector2.ONE * joystick_radius * 2.0
-	joystick_base.visible = false
+	joystick_base.visible = true
 	joystick_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	joystick_base.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.08, 0.15, 0.20, 0.52), true))
 	safe_root.add_child(joystick_base)
@@ -961,6 +988,8 @@ func _apply_mobile_hud_layout() -> void:
 		interaction_prompt.anchor_top = 0.82
 		interaction_prompt.anchor_bottom = 0.90
 	if joystick_base != null:
+		joystick_base.visible = true
+		joystick_knob.visible = true
 		joystick_base.anchor_left = 0.0
 		joystick_base.anchor_right = 0.0
 		joystick_base.anchor_top = 1.0

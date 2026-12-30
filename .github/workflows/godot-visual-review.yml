@@ -1,0 +1,91 @@
+name: SUPERCELL Gate 2 integration validation
+
+on:
+  push:
+    branches:
+      - gate2-integration
+    paths:
+      - ".github/workflows/godot-visual-review.yml"
+      - "Review/**"
+      - "Game/**"
+      - "Assets/ThirdParty/**"
+      - "project.godot"
+  workflow_dispatch:
+
+concurrency:
+  group: supercell-gate2-integration-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  godot-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout the single integration ref
+        uses: actions/checkout@v4
+        with:
+          ref: gate2-integration
+          fetch-depth: 0
+
+      - name: Install Godot 4.5.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y mesa-vulkan-drivers libgl1-mesa-dri
+          wget -q https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.5.1-stable_linux.x86_64
+          echo "/tmp/godot" >> "$GITHUB_PATH"
+
+      - name: Prepare evidence directory
+        shell: bash
+        run: mkdir -p Review/evidence
+
+      - name: Repository and scene preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "PWD: $(pwd)"
+          echo "BRANCH: $(git branch --show-current)"
+          echo "HEAD: $(git rev-parse HEAD)"
+          test -f project.godot
+          test -f Review/review_scene.tscn
+          git ls-files Review/
+
+      - name: Import project resources
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --import 2>&1 | tee Review/evidence/godot-import.log
+
+      - name: Render fixed Calder gameplay screenshot
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . res://Review/review_scene.tscn --quit-after 120 2>&1 | tee Review/evidence/godot-render.log
+
+      - name: Reject parse and load errors
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          for log in Review/evidence/godot-import.log Review/evidence/godot-render.log; do
+            if [ -f "$log" ] && grep -Ein 'SCRIPT ERROR|Parse Error|Parser Error|Failed to load script|Parse failed|ERROR:' "$log"; then
+              echo "Godot error detected in $log"
+              exit 1
+            fi
+          done
+          test -s Review/evidence/01-calder-gameplay.png
+
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate2-integration-evidence
+          path: Review/evidence/
+          if-no-files-found: warn
+          retention-days: 14

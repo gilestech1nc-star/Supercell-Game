@@ -11,7 +11,7 @@ func _run_tests() -> void:
 	add_child(game)
 	await _wait_physics(90)
 	var player := game.get_node("Emerson_Player") as CharacterBody3D
-	_test("floor_landing", player.global_position.y > 0.72 and player.global_position.y < 1.15, player.global_position)
+	_test("floor_landing", absf(player.global_position.y) < 0.15 and player.is_on_floor(), player.global_position)
 	_test("floor_stable", player.is_on_floor(), player.global_position)
 
 	# Solid building at (13, -27): approach its west face.

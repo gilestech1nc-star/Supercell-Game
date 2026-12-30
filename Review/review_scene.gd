@@ -15,10 +15,12 @@ func _ready() -> void:
 	# Hold the existing third-person camera at a repeatable review angle.
 	var player := game.get_node_or_null("Emerson_Player") as CharacterBody3D
 	if player != null:
-		var pivot := game.get_node_or_null("CameraPivot") as Node3D
-		if pivot != null:
+		var camera := game.find_child("Camera3D", true, false) as Camera3D
+		if camera != null and camera.get_parent() != null and camera.get_parent().get_parent() is Node3D:
+			var pivot := camera.get_parent().get_parent() as Node3D
 			pivot.global_position = player.global_position + Vector3(0.0, 1.55, 0.0)
 			pivot.rotation = Vector3(-0.12, deg_to_rad(12.0), 0.0)
+			camera.current = true
 
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw

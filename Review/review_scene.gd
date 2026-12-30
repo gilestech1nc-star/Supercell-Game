@@ -1,18 +1,19 @@
 extends Node3D
 
 const GAME_SCENE: PackedScene = preload("res://Game/scenes/main.tscn")
-const EVIDENCE_DIR := "res://Review/evidence"
+const OUTPUT_DIR := "res://Review/output"
+const OUTPUT_PATH := OUTPUT_DIR.path_join("gameplay.png")
 
 func _ready() -> void:
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(EVIDENCE_DIR))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUTPUT_DIR))
 	var game := GAME_SCENE.instantiate()
 	game.name = "CalderGame"
 	add_child(game)
-	await get_tree().process_frame
-	await get_tree().process_frame
-	await get_tree().process_frame
 
-	# Hold the existing third-person camera at a repeatable review angle.
+	# Let the gameplay scene and its rendered frame settle before capture.
+	for frame_index in range(30):
+		await get_tree().process_frame
+
 	var player := game.get_node_or_null("Emerson_Player") as CharacterBody3D
 	if player != null:
 		var camera := game.find_child("Camera3D", true, false) as Camera3D
@@ -25,10 +26,20 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
-	var output_path := EVIDENCE_DIR.path_join("01-calder-gameplay.png")
-	var save_error := image.save_png(output_path)
+	if image == null or image.is_empty():
+		push_error("Gameplay viewport image is null or empty")
+		get_tree().quit(1)
+		return
+
+	var save_error := image.save_png(OUTPUT_PATH)
 	if save_error != OK:
-		push_error("Could not save Calder gameplay screenshot: %s" % error_string(save_error))
-	else:
-		print("SCREENSHOT_SAVED: ", output_path)
-	get_tree().quit()
+		push_error("Could not save gameplay screenshot: %s" % error_string(save_error))
+		get_tree().quit(1)
+		return
+
+	var file_bytes := FileAccess.get_file_as_bytes(OUTPUT_PATH)
+	print("SCREENSHOT_SAVED: ", OUTPUT_PATH,
+		" width=", image.get_width(),
+		" height=", image.get_height(),
+		" bytes=", file_bytes.size())
+	get_tree().quit(0)

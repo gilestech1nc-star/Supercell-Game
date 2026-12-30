@@ -58,6 +58,29 @@ func _run_smoke_test() -> void:
 		_fail("Emerson Skeleton3D was not found.")
 		return
 
+	var camera_pivot := game.get("camera_pivot") as Node3D
+	var spring_arm := camera_pivot.get_node_or_null("SpringArm3D") as SpringArm3D
+	if spring_arm == null or spring_arm.spring_length < 3.0 or spring_arm.margin <= 0.0 or spring_arm.collision_mask == 0:
+		_fail("Third-person camera spring arm collision protection is missing.")
+		return
+	var yaw_before := float(game.get("camera_yaw_target"))
+	var pitch_before := float(game.get("camera_pitch_target"))
+	var mouse_press := InputEventMouseButton.new()
+	mouse_press.button_index = MOUSE_BUTTON_RIGHT
+	mouse_press.pressed = true
+	game.call("_unhandled_input", mouse_press)
+	var mouse_motion := InputEventMouseMotion.new()
+	mouse_motion.relative = Vector2(42.0, -18.0)
+	game.call("_unhandled_input", mouse_motion)
+	mouse_press.pressed = false
+	game.call("_unhandled_input", mouse_press)
+	if is_equal_approx(float(game.get("camera_yaw_target")), yaw_before) or is_equal_approx(float(game.get("camera_pitch_target")), pitch_before):
+		_fail("Desktop right-mouse drag did not orbit the camera.")
+		return
+	if not controller.has_action(&"dodge"):
+		_fail("Emerson dodge animation or generated fallback is missing.")
+		return
+
 	var source_clips := controller.get_source_animation_names()
 	var selected_clips := {}
 	var required_states := ["idle", "walk", "run", "jump", "fall", "land"]
@@ -155,12 +178,30 @@ func _run_smoke_test() -> void:
 		_fail("The live jump did not transition into the land state.")
 		return
 
+	game.set("move_vector", Vector2(0.0, -1.0))
+	var dodge_start := player.global_position
+	game.call("_request_dodge")
+	await physics_frame
+	await physics_frame
+	if float(game.get("dodge_time_left")) <= 0.0 or controller.current_action != &"dodge":
+		_fail("Dodge input did not start the timed dodge animation.")
+		return
+	var dodge_distance := player.global_position.distance_to(dodge_start)
+	game.call("_request_dodge")
+	await physics_frame
+	if player.global_position.distance_to(dodge_start) <= dodge_distance:
+		_fail("Dodge movement did not advance the player.")
+		return
+	if float(game.get("dodge_cooldown_left")) <= 0.0:
+		_fail("Dodge cooldown was not applied.")
+		return
+
 	print("EMERSON_MOVEMENT_SMOKE_PASS")
 	print("Emerson source FBX clips: ", source_clips)
 	print("Generated fallback movement clips: ", controller.generated_locomotion)
 	print("Skeleton bone count: ", controller.skeleton.get_bone_count())
-	print("Verified live states: ", required_states)
-	print("Stage 1B HUD/control nodes: safe area, dynamic joystick, jump, interact, reserved dodge, pause/settings, objective, compass, health, stamina and pulse status")
+	print("Verified live states: ", required_states, " + dodge")
+	print("M3 controls: WASD, right-mouse camera orbit, mobile joystick/touch orbit, jump, stamina sprint, dodge/cooldown, pause/settings")
 	game.queue_free()
 	quit(0)
 

@@ -4,6 +4,9 @@ const PLAYER_SPEED := 5.2
 const SPRINT_SPEED := 8.0
 const JUMP_VELOCITY := 5.0
 const LOOK_SENSITIVITY := 0.0048
+const DODGE_SPEED := 10.5
+const DODGE_DURATION := 0.52
+const DODGE_COOLDOWN := 1.15
 
 var player: CharacterBody3D
 var camera_pivot: Node3D
@@ -13,6 +16,10 @@ var look_touch := -1
 var move_vector := Vector2.ZERO
 var jump_requested := false
 var sprint_touch := false
+var mouse_look_active := false
+var dodge_time_left := 0.0
+var dodge_cooldown_left := 0.0
+var dodge_direction := Vector3.ZERO
 var touch_start := Vector2.ZERO
 var yaw := 0.0
 var pitch := -0.16
@@ -138,8 +145,17 @@ func _physics_process(delta: float) -> void:
 		else:
 			speed = lerpf(2.0, PLAYER_SPEED, clampf((input_strength - 0.14) / 0.64, 0.0, 1.0))
 	var target_velocity := direction * speed
-	player.velocity.x = move_toward(player.velocity.x, target_velocity.x, 19.0 * delta)
-	player.velocity.z = move_toward(player.velocity.z, target_velocity.z, 19.0 * delta)
+	if dodge_cooldown_left > 0.0:
+		dodge_cooldown_left = maxf(0.0, dodge_cooldown_left - delta)
+	if dodge_time_left > 0.0:
+		dodge_time_left = maxf(0.0, dodge_time_left - delta)
+		var dodge_fade := clampf(dodge_time_left / DODGE_DURATION, 0.0, 1.0)
+		var dodge_velocity := dodge_direction * DODGE_SPEED * (0.72 + 0.28 * dodge_fade)
+		player.velocity.x = dodge_velocity.x
+		player.velocity.z = dodge_velocity.z
+	else:
+		player.velocity.x = move_toward(player.velocity.x, target_velocity.x, 19.0 * delta)
+		player.velocity.z = move_toward(player.velocity.z, target_velocity.z, 19.0 * delta)
 
 	if not was_on_floor:
 		player.velocity.y -= 9.8 * delta
@@ -147,8 +163,9 @@ func _physics_process(delta: float) -> void:
 		player.velocity.y = JUMP_VELOCITY
 	jump_requested = false
 
-	if direction.length() > 0.08:
-		player.rotation.y = lerp_angle(player.rotation.y, atan2(-direction.x, -direction.z), minf(1.0, delta * 11.0))
+	var facing_direction := dodge_direction if dodge_time_left > 0.0 else direction
+	if facing_direction.length() > 0.08:
+		player.rotation.y = lerp_angle(player.rotation.y, atan2(-facing_direction.x, -facing_direction.z), minf(1.0, delta * 15.0 if dodge_time_left > 0.0 else delta * 11.0))
 	player.move_and_slide()
 	if player.is_on_floor():
 		last_safe_position = player.global_position
@@ -200,11 +217,37 @@ func _unhandled_input(event: InputEvent) -> void:
 			look_last_position = event.position
 			camera_yaw_target -= drag.x * camera_sensitivity
 			camera_pitch_target = clampf(camera_pitch_target - drag.y * camera_sensitivity, -0.78, 0.24)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		mouse_look_active = event.pressed
+	elif event is InputEventMouseMotion and mouse_look_active:
+		camera_yaw_target -= event.relative.x * camera_sensitivity
+		camera_pitch_target = clampf(camera_pitch_target - event.relative.y * camera_sensitivity, -0.78, 0.24)
 	elif event is InputEventKey:
 		if event.pressed and event.keycode == KEY_ESCAPE: _toggle_pause()
 		if event.pressed and event.keycode == KEY_SPACE: jump_requested = true
 		if event.pressed and event.keycode == KEY_E and not dialogue_active: _interact_with_diamond()
+		if event.pressed and event.keycode == KEY_CTRL: _request_dodge()
 		if event.keycode == KEY_SHIFT: sprint_touch = event.pressed
+
+func _request_dodge() -> void:
+	if dialogue_active or get_tree().paused or dodge_time_left > 0.0 or dodge_cooldown_left > 0.0:
+		return
+	var input_vector := move_vector
+	if input_vector.length() < 0.05:
+		input_vector = Vector2(
+			float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
+			float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W))
+		).limit_length(1.0)
+	if input_vector.length() < 0.05:
+		dodge_direction = -player.global_transform.basis.z
+	else:
+		dodge_direction = (Basis(Vector3.UP, yaw) * Vector3(input_vector.x, 0.0, input_vector.y)).normalized()
+	dodge_time_left = DODGE_DURATION
+	dodge_cooldown_left = DODGE_COOLDOWN
+	if player_action_controller != null:
+		player_action_controller.request_action(&"dodge", true)
+	if vibration_enabled:
+		Input.vibrate_handheld(24)
 
 func _joystick_show(pos: Vector2) -> void:
 	if joystick_base == null or safe_root == null: return
@@ -283,6 +326,8 @@ func _play_animation(animation_player: AnimationPlayer, animation_key: String) -
 
 func _update_player_animation(move_amount: float, speed: float, was_on_floor: bool, started_jump: bool) -> void:
 	if player_action_controller == null:
+		return
+	if dodge_time_left > 0.0:
 		return
 	if started_jump:
 		player_action_controller.play_locomotion(&"jump")
@@ -883,8 +928,9 @@ func _build_hud() -> void:
 	dodge_button.anchor_right = 0.855
 	dodge_button.anchor_top = 0.51
 	dodge_button.anchor_bottom = 0.64
-	dodge_button.disabled = true
-	dodge_button.tooltip_text = "Reserved for a later approved stage."
+	dodge_button.disabled = false
+	dodge_button.tooltip_text = "Dodge roll (cooldown)"
+	dodge_button.pressed.connect(_request_dodge)
 	safe_root.add_child(dodge_button)
 	_build_dialogue_ui()
 	_build_pulse_button()

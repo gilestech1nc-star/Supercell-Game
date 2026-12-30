@@ -71,6 +71,12 @@ jobs:
           set -o pipefail
           godot --headless --verbose --path . --editor --import 2>&1 | tee Review/evidence/godot-import-verbose.log
 
+      - name: Verify Emerson movement, camera and dodge
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --script res://Game/tests/emerson_movement_smoke.gd 2>&1 | tee Review/evidence/emerson-movement-smoke.log
+
       - name: Audit model surface counts and imported files
         shell: bash
         run: |

@@ -42,3 +42,8 @@ sysinfo.txt
 # OS noise
 .DS_Store
 Thumbs.db
+
+# Private owner likeness/source assets — never commit
+private_refs/
+**/private_refs/
+*.blend1

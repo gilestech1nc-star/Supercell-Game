@@ -1,6 +1,8 @@
 name: Emerson V1 private Blender build
 
 on:
+  push:
+    branches: [emerson-v1-work]
   workflow_dispatch:
     inputs:
       private_assets_ref:

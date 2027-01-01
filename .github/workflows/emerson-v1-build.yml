@@ -44,13 +44,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p private_refs artifacts/emerson_v1
-          for file in hy3d-model-source.glb emerson_front.png; do
-            url="https://raw.githubusercontent.com/${ASSET_REPO}/${ASSET_REF}/private_refs/${file}"
-            curl --fail --location --retry 3 \
-              -H "Authorization: Bearer ${ASSET_TOKEN}" \
-              "$url" -o "private_refs/${file}"
-            test -s "private_refs/${file}"
-          done
+          url="https://raw.githubusercontent.com/${ASSET_REPO}/${ASSET_REF}/emerson-private-inputs.zip"
+          curl --fail --location --retry 3 \
+            -H "Authorization: Bearer ${ASSET_TOKEN}" \
+            "$url" -o /tmp/emerson-private-inputs.zip
+          unzip -o /tmp/emerson-private-inputs.zip -d .
+          test -s private_refs/hy3d-model-source.glb
+          test -s private_refs/emerson_front.png
           file private_refs/*
           sha256sum private_refs/* | tee artifacts/emerson_v1/private_input_hashes.txt
 

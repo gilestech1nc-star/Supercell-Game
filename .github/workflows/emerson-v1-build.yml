@@ -1,0 +1,125 @@
+name: Emerson V1 private Blender build
+
+on:
+  workflow_dispatch:
+    inputs:
+      private_assets_ref:
+        description: Branch or tag in the private Emerson asset repository
+        required: false
+        default: main
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emerson-v1-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-emerson:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Emerson build branch
+        uses: actions/checkout@v4
+
+      - name: Validate private asset access configuration
+        shell: bash
+        env:
+          ASSET_REPO: ${{ secrets.EMERSON_ASSETS_REPO }}
+          ASSET_TOKEN: ${{ secrets.EMERSON_ASSETS_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$ASSET_REPO" || { echo "::error::Missing EMERSON_ASSETS_REPO secret"; exit 1; }
+          test -n "$ASSET_TOKEN" || { echo "::error::Missing EMERSON_ASSETS_TOKEN secret"; exit 1; }
+          [[ "$ASSET_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || { echo "::error::EMERSON_ASSETS_REPO must be owner/repo"; exit 1; }
+
+      - name: Download private owner assets without committing them
+        shell: bash
+        env:
+          ASSET_REPO: ${{ secrets.EMERSON_ASSETS_REPO }}
+          ASSET_TOKEN: ${{ secrets.EMERSON_ASSETS_TOKEN }}
+          ASSET_REF: ${{ inputs.private_assets_ref }}
+        run: |
+          set -euo pipefail
+          mkdir -p private_refs artifacts/emerson_v1
+          for file in hy3d-model-source.glb emerson_front.png; do
+            url="https://raw.githubusercontent.com/${ASSET_REPO}/${ASSET_REF}/private_refs/${file}"
+            curl --fail --location --retry 3 \
+              -H "Authorization: Bearer ${ASSET_TOKEN}" \
+              "$url" -o "private_refs/${file}"
+            test -s "private_refs/${file}"
+          done
+          file private_refs/*
+          sha256sum private_refs/* | tee artifacts/emerson_v1/private_input_hashes.txt
+
+      - name: Restore cached Blender 4.5.1 archive
+        id: blender-cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/blender-4.5.1-linux-x64.tar.xz
+          key: blender-4.5.1-linux-x64
+
+      - name: Download Blender 4.5.1
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 4 \
+            https://download.blender.org/release/Blender4.5/blender-4.5.1-linux-x64.tar.xz \
+            --output /tmp/blender-4.5.1-linux-x64.tar.xz
+
+      - name: Install Blender 4.5.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /opt/blender
+          tar -xf /tmp/blender-4.5.1-linux-x64.tar.xz -C /opt/blender
+          BLENDER_BIN="$(find /opt/blender -type f -name blender -perm -111 | head -n 1)"
+          test -x "$BLENDER_BIN"
+          "$BLENDER_BIN" --version | tee artifacts/emerson_v1/blender_version.txt
+          echo "BLENDER_BIN=$BLENDER_BIN" >> "$GITHUB_ENV"
+
+      - name: Execute Emerson mesh UV texture and rig build
+        shell: bash
+        run: |
+          set -o pipefail
+          "$BLENDER_BIN" --background --python tools/blender/emerson_texture_rig.py \
+            2>&1 | tee artifacts/emerson_v1/blender_full.log
+
+      - name: Package renders and inspect generated GLB
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile tools/blender/emerson_texture_rig.py
+          "$BLENDER_BIN" --background --python tools/blender/package_emerson_v1.py \
+            2>&1 | tee artifacts/emerson_v1/package_full.log
+
+      - name: Verify required generated outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in \
+            artifacts/emerson_v1/emerson_textured_rigged.glb \
+            artifacts/emerson_v1/face_albedo.png \
+            artifacts/emerson_v1/suit_albedo.png \
+            artifacts/emerson_v1/inspection_report.json \
+            artifacts/emerson_v1/renders/front.png \
+            artifacts/emerson_v1/renders/left.png \
+            artifacts/emerson_v1/renders/right.png \
+            artifacts/emerson_v1/renders/back.png \
+            artifacts/emerson_v1/renders/face_closeup.png \
+            artifacts/emerson_v1/renders/turntable_strip.png; do
+            test -s "$file" || { echo "::error::Missing generated output: $file"; exit 1; }
+          done
+          cat artifacts/emerson_v1/inspection_report.json
+          find artifacts/emerson_v1 -type f -printf '%p %s bytes\n' | sort
+
+      - name: Upload actual Blender output and full logs
+        uses: actions/upload-artifact@v4
+        with:
+          name: emerson-v1-generated-blender-output
+          path: artifacts/emerson_v1/
+          if-no-files-found: error
+          retention-days: 30

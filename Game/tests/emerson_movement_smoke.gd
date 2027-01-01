@@ -37,7 +37,98 @@ func _run_smoke_test() -> void:
 		_fail("Stage 1B safe-area root, dynamic joystick, jump, pause or settings control is missing.")
 		return
 	if game.get("interact_button") == null or game.get("dodge_button") == null or game.get("settings_panel") == null:
-		_fail("Stage 1B contextual interaction, reserved dodge control or settings panel is missing.")
+		_fail("Stage 1B contextual interaction, dodge control or settings panel is missing.")
+		return
+
+	# Verify that the movement control is visible before the player touches the screen.
+	var joystick := game.get("joystick_base") as Control
+	if joystick == null or not joystick.visible or joystick.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+		_fail("The fixed movement joystick must be visible and must not block touch input.")
+		return
+	var joystick_center := joystick.global_position + joystick.size * 0.5
+	var look_position := Vector2(960.0, 324.0)
+	var move_press := InputEventScreenTouch.new()
+	move_press.index = 10
+	move_press.pressed = true
+	move_press.position = joystick_center
+	game.call("_unhandled_input", move_press)
+	var look_press := InputEventScreenTouch.new()
+	look_press.index = 11
+	look_press.pressed = true
+	look_press.position = look_position
+	game.call("_unhandled_input", look_press)
+	var move_drag := InputEventScreenDrag.new()
+	move_drag.index = 10
+	move_drag.position = joystick_center + Vector2(0.0, -58.0)
+	game.call("_unhandled_input", move_drag)
+	var look_drag := InputEventScreenDrag.new()
+	look_drag.index = 11
+	look_drag.position = look_position + Vector2(36.0, 0.0)
+	game.call("_unhandled_input", look_drag)
+	if Vector2(game.get("move_vector")).y > -0.5:
+		_fail("The fixed joystick did not generate forward movement input.")
+		return
+	if absf(float(game.get("camera_yaw_target"))) < 0.001:
+		_fail("The independent right-side camera touch did not rotate the view.")
+		return
+
+	# Movement + jump must remain active at the same time.
+	game.call("_on_jump_pressed")
+	if Vector2(game.get("move_vector")).length() < 0.5 or float(game.get("jump_buffer_remaining")) <= 0.0:
+		_fail("Movement + jump did not remain independently active.")
+		return
+	var move_release := InputEventScreenTouch.new()
+	move_release.index = 10
+	move_release.pressed = false
+	move_release.position = joystick_center + Vector2(0.0, -58.0)
+	game.call("_unhandled_input", move_release)
+	var look_release := InputEventScreenTouch.new()
+	look_release.index = 11
+	look_release.pressed = false
+	look_release.position = look_position + Vector2(36.0, 0.0)
+	game.call("_unhandled_input", look_release)
+	if Vector2(game.get("move_vector")).length() > 0.001:
+		_fail("Movement input did not reset when the joystick finger was released.")
+		return
+
+	# Jump must be buffered while the movement finger is held.
+	var jump_control := game.get("jump_button") as Button
+	if jump_control == null or jump_control.disabled:
+		_fail("The jump control must be available.")
+		return
+	game.call("_on_jump_pressed")
+	if float(game.get("jump_buffer_remaining")) <= 0.0:
+		_fail("Jump press did not create a short input buffer.")
+		return
+
+	# Camera drag and jump remain independent while the right thumb is active.
+	var camera_press := InputEventScreenTouch.new()
+	camera_press.index = 12
+	camera_press.pressed = true
+	camera_press.position = look_position
+	game.call("_unhandled_input", camera_press)
+	var camera_drag := InputEventScreenDrag.new()
+	camera_drag.index = 12
+	camera_drag.position = look_position + Vector2(-42.0, 18.0)
+	game.call("_unhandled_input", camera_drag)
+	game.call("_on_jump_pressed")
+	if absf(float(game.get("camera_yaw_target"))) < 0.001 or float(game.get("jump_buffer_remaining")) <= 0.0:
+		_fail("Camera + jump did not remain independently active.")
+		return
+	var camera_release := InputEventScreenTouch.new()
+	camera_release.index = 12
+	camera_release.pressed = false
+	camera_release.position = look_position + Vector2(-42.0, 18.0)
+	game.call("_unhandled_input", camera_release)
+
+	# Dodge is a real action, not a disabled placeholder button.
+	var dodge_control := game.get("dodge_button") as Button
+	if dodge_control == null or dodge_control.disabled:
+		_fail("Dodge control is missing or disabled.")
+		return
+	game.call("_on_dodge_pressed")
+	if float(game.get("dodge_remaining")) <= 0.0 or float(game.get("dodge_cooldown_remaining")) <= 0.0:
+		_fail("Dodge press did not start its movement and cooldown.")
 		return
 	if ProjectSettings.get_setting("display/window/stretch/aspect") != "expand" or int(ProjectSettings.get_setting("display/window/handheld/orientation")) != 0:
 		_fail("Stage 1B fullscreen landscape expand configuration is missing.")
@@ -125,7 +216,7 @@ func _run_smoke_test() -> void:
 		return
 
 	# Exercise the complete jump -> fall -> land transition in the live scene.
-	game.set("jump_requested", true)
+	game.call("_on_jump_pressed")
 	await physics_frame
 	await physics_frame
 	if player.velocity.y <= 0.0 or controller.current_locomotion != &"jump" or controller.animation_player.current_animation != selected_clips["jump"]:
@@ -160,7 +251,7 @@ func _run_smoke_test() -> void:
 	print("Generated fallback movement clips: ", controller.generated_locomotion)
 	print("Skeleton bone count: ", controller.skeleton.get_bone_count())
 	print("Verified live states: ", required_states)
-	print("Stage 1B HUD/control nodes: safe area, dynamic joystick, jump, interact, reserved dodge, pause/settings, objective, compass, health, stamina and pulse status")
+	print("Stage 1B HUD/control nodes: safe area, fixed joystick, buffered jump, interact, dodge, pause/settings, objective, compass, health, stamina and pulse status")
 	game.queue_free()
 	quit(0)
 

@@ -2,9 +2,21 @@ name: SUPERCELL Android Development Build
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - godot-main-game
+    paths:
+      - 'Game/**'
+      - 'Assets/ThirdParty/Characters/GameReady/**'
+      - 'Assets/ThirdParty/Environment/StreetProps/**'
+      - 'project.godot'
+      - 'export_presets.cfg'
+      - 'GameData/**'
+      - '.github/workflows/supercell-android.yml'
   push:
     branches:
       - godot-main-game
+      - mobile-controls-rework
     paths:
       - 'Game/**'
       - 'Assets/ThirdParty/Characters/GameReady/**'

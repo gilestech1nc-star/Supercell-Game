@@ -11,7 +11,11 @@ var camera: Camera3D
 var move_touch := -1
 var look_touch := -1
 var move_vector := Vector2.ZERO
-var jump_requested := false
+var jump_buffer_remaining := 0.0
+const JUMP_BUFFER_SECONDS := 0.18
+var dodge_remaining := 0.0
+var dodge_cooldown_remaining := 0.0
+var dodge_direction := Vector3.FORWARD
 var sprint_touch := false
 var touch_start := Vector2.ZERO
 var yaw := 0.0
@@ -111,7 +115,9 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var was_on_floor := player.is_on_floor()
-	var started_jump := was_on_floor and jump_requested
+	jump_buffer_remaining = maxf(0.0, jump_buffer_remaining - delta)
+	var started_jump := was_on_floor and jump_buffer_remaining > 0.0
+	dodge_cooldown_remaining = maxf(0.0, dodge_cooldown_remaining - delta)
 	var input_vector := move_vector
 	var keyboard_input := Vector2(
 		float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
@@ -145,7 +151,12 @@ func _physics_process(delta: float) -> void:
 		player.velocity.y -= 9.8 * delta
 	elif started_jump:
 		player.velocity.y = JUMP_VELOCITY
-	jump_requested = false
+		jump_buffer_remaining = 0.0
+
+	if dodge_remaining > 0.0:
+		dodge_remaining = maxf(0.0, dodge_remaining - delta)
+		player.velocity.x = dodge_direction.x * 11.5
+		player.velocity.z = dodge_direction.z * 11.5
 
 	if direction.length() > 0.08:
 		player.rotation.y = lerp_angle(player.rotation.y, atan2(-direction.x, -direction.z), minf(1.0, delta * 11.0))
@@ -171,12 +182,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	var size := get_viewport().get_visible_rect().size
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			if event.position.x < size.x * 0.48 and event.position.y > size.y * 0.30 and move_touch == -1:
+			# Movement is deliberately bound to the visible fixed joystick. This avoids
+			# invisible "touch anywhere" controls and makes the control discoverable.
+			if move_touch == -1 and joystick_base != null and joystick_base.get_global_rect().has_point(event.position):
 				move_touch = event.index
-				touch_start = event.position
+				touch_start = joystick_base.global_position + joystick_base.size * 0.5
 				move_vector = Vector2.ZERO
 				sprint_touch = false
-				_joystick_show(event.position)
+				_joystick_show()
 			elif event.position.x >= size.x * 0.48 and look_touch == -1:
 				look_touch = event.index
 				look_last_position = event.position
@@ -202,24 +215,29 @@ func _unhandled_input(event: InputEvent) -> void:
 			camera_pitch_target = clampf(camera_pitch_target - drag.y * camera_sensitivity, -0.78, 0.24)
 	elif event is InputEventKey:
 		if event.pressed and event.keycode == KEY_ESCAPE: _toggle_pause()
-		if event.pressed and event.keycode == KEY_SPACE: jump_requested = true
+		if event.pressed and event.keycode == KEY_SPACE: jump_buffer_remaining = JUMP_BUFFER_SECONDS
 		if event.pressed and event.keycode == KEY_E and not dialogue_active: _interact_with_diamond()
 		if event.keycode == KEY_SHIFT: sprint_touch = event.pressed
 
-func _joystick_show(pos: Vector2) -> void:
-	if joystick_base == null or safe_root == null: return
+func _joystick_show() -> void:
+	if joystick_base == null or joystick_knob == null: return
 	joystick_base.visible = true
-	joystick_base.position = pos - safe_root.global_position - Vector2.ONE * joystick_radius
-	joystick_knob.position = Vector2(joystick_radius - joystick_knob.size.x * 0.5, joystick_radius - joystick_knob.size.y * 0.5)
+	joystick_base.modulate.a = minf(1.0, button_opacity + 0.16)
 	joystick_knob.visible = true
+	joystick_knob.position = Vector2(joystick_radius - joystick_knob.size.x * 0.5, joystick_radius - joystick_knob.size.y * 0.5)
 
 func _joystick_update(offset: Vector2) -> void:
 	if joystick_knob == null: return
 	joystick_knob.position = Vector2(joystick_radius - joystick_knob.size.x * 0.5, joystick_radius - joystick_knob.size.y * 0.5) + offset * 0.62
 
 func _joystick_hide() -> void:
-	if joystick_base != null: joystick_base.visible = false
-	if joystick_knob != null: joystick_knob.visible = false
+	# Keep the fixed base visible so players can always see where movement starts.
+	if joystick_base != null:
+		joystick_base.visible = true
+		joystick_base.modulate.a = button_opacity
+	if joystick_knob != null:
+		joystick_knob.visible = true
+		joystick_knob.position = Vector2(joystick_radius - joystick_knob.size.x * 0.5, joystick_radius - joystick_knob.size.y * 0.5)
 
 func _toggle_pause() -> void:
 	if pause_panel == null:
@@ -264,7 +282,7 @@ func _notification(what: int) -> void:
 		look_touch = -1
 		move_vector = Vector2.ZERO
 		sprint_touch = false
-		jump_requested = false
+		jump_buffer_remaining = 0.0
 		_joystick_hide()
 
 func _find_character_animation_player(character: Node3D) -> AnimationPlayer:
@@ -823,9 +841,19 @@ func _build_hud() -> void:
 	joystick_base = Panel.new()
 	joystick_base.name = "DynamicJoystickBase"
 	joystick_base.size = Vector2.ONE * joystick_radius * 2.0
-	joystick_base.visible = false
+	# Fixed, always-visible left-thumb movement control. Anchors keep it in the
+	# lower-left safe area across phone aspect ratios and screen sizes.
+	joystick_base.anchor_left = 0.045
+	joystick_base.anchor_top = 0.69
+	joystick_base.anchor_right = 0.045
+	joystick_base.anchor_bottom = 0.69
+	joystick_base.offset_left = 0.0
+	joystick_base.offset_top = 0.0
+	joystick_base.offset_right = joystick_radius * 2.0
+	joystick_base.offset_bottom = joystick_radius * 2.0
+	joystick_base.visible = true
 	joystick_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	joystick_base.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.08, 0.15, 0.20, 0.52), true))
+	joystick_base.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.08, 0.15, 0.20, 0.58), true))
 	safe_root.add_child(joystick_base)
 	joystick_knob = Panel.new()
 	joystick_knob.name = "DynamicJoystickKnob"
@@ -856,8 +884,7 @@ func _build_hud() -> void:
 	dodge_button.anchor_right = 0.855
 	dodge_button.anchor_top = 0.51
 	dodge_button.anchor_bottom = 0.64
-	dodge_button.disabled = true
-	dodge_button.tooltip_text = "Reserved for a later approved stage."
+	dodge_button.pressed.connect(_on_dodge_pressed)
 	safe_root.add_child(dodge_button)
 	_build_dialogue_ui()
 	_build_pulse_button()
@@ -936,6 +963,9 @@ func _update_hud(_delta: float) -> void:
 		var l := ability_bar.get_meta("caption_label") as Label
 		if l != null: l.text = "◈ PULSE %s" % ("READY" if pulse_unlocked else "LOCKED")
 	if health_warning != null: health_warning.visible = health_value <= 25.0
+	if dodge_button != null:
+		dodge_button.disabled = dodge_cooldown_remaining > 0.0
+		dodge_button.text = "DODGE" if dodge_cooldown_remaining <= 0.0 else "DODGE %.1f" % dodge_cooldown_remaining
 	if fps_label != null:
 		fps_label.visible = fps_counter_enabled
 		fps_label.text = "%d FPS" % int(Engine.get_frames_per_second())
@@ -1143,16 +1173,35 @@ func _update_touch_settings() -> void:
 	joystick_radius = 76.0 * joystick_size_scale
 	if joystick_base != null:
 		joystick_base.size = Vector2.ONE * joystick_radius * 2.0
+		joystick_base.offset_right = joystick_radius * 2.0
+		joystick_base.offset_bottom = joystick_radius * 2.0
 		joystick_base.modulate.a = button_opacity
-	if joystick_knob != null: joystick_knob.modulate.a = button_opacity
+	if joystick_knob != null:
+		joystick_knob.modulate.a = button_opacity
+		joystick_knob.position = Vector2(joystick_radius - joystick_knob.size.x * 0.5, joystick_radius - joystick_knob.size.y * 0.5)
 	for control in [jump_button, interact_button, pulse_button, dodge_button, pause_button, settings_button]:
 		if control != null:
 			control.modulate.a = button_opacity
 			control.scale = Vector2.ONE * button_size_scale
 
 func _on_jump_pressed() -> void:
-	jump_requested = true
+	jump_buffer_remaining = JUMP_BUFFER_SECONDS
 	if vibration_enabled: Input.vibrate_handheld(18)
+
+func _on_dodge_pressed() -> void:
+	if dodge_cooldown_remaining > 0.0 or dialogue_active or get_tree().paused:
+		return
+	var input := move_vector
+	if input.length() < 0.12:
+		input = Vector2(0.0, -1.0)
+	dodge_direction = (Basis(Vector3.UP, yaw) * Vector3(input.x, 0.0, input.y)).normalized()
+	if dodge_direction.length_squared() < 0.01:
+		dodge_direction = -player.global_transform.basis.z
+	dodge_remaining = 0.24
+	dodge_cooldown_remaining = 1.0
+	if player_action_controller != null:
+		player_action_controller.request_action(&"dodge")
+	if vibration_enabled: Input.vibrate_handheld(24)
 
 func _open_settings() -> void:
 	if pause_panel != null: pause_panel.visible = true

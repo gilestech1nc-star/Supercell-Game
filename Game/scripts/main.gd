@@ -11,7 +11,11 @@ var camera: Camera3D
 var move_touch := -1
 var look_touch := -1
 var move_vector := Vector2.ZERO
-var jump_requested := false
+var jump_buffer_remaining := 0.0
+const JUMP_BUFFER_SECONDS := 0.18
+var dodge_remaining := 0.0
+var dodge_cooldown_remaining := 0.0
+var dodge_direction := Vector3.FORWARD
 var sprint_touch := false
 var touch_start := Vector2.ZERO
 var yaw := 0.0
@@ -111,7 +115,9 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var was_on_floor := player.is_on_floor()
-	var started_jump := was_on_floor and jump_requested
+	jump_buffer_remaining = maxf(0.0, jump_buffer_remaining - delta)
+	var started_jump := was_on_floor and jump_buffer_remaining > 0.0
+	dodge_cooldown_remaining = maxf(0.0, dodge_cooldown_remaining - delta)
 	var input_vector := move_vector
 	var keyboard_input := Vector2(
 		float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
@@ -145,7 +151,12 @@ func _physics_process(delta: float) -> void:
 		player.velocity.y -= 9.8 * delta
 	elif started_jump:
 		player.velocity.y = JUMP_VELOCITY
-	jump_requested = false
+		jump_buffer_remaining = 0.0
+
+	if dodge_remaining > 0.0:
+		dodge_remaining = maxf(0.0, dodge_remaining - delta)
+		player.velocity.x = dodge_direction.x * 11.5
+		player.velocity.z = dodge_direction.z * 11.5
 
 	if direction.length() > 0.08:
 		player.rotation.y = lerp_angle(player.rotation.y, atan2(-direction.x, -direction.z), minf(1.0, delta * 11.0))
@@ -204,7 +215,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			camera_pitch_target = clampf(camera_pitch_target - drag.y * camera_sensitivity, -0.78, 0.24)
 	elif event is InputEventKey:
 		if event.pressed and event.keycode == KEY_ESCAPE: _toggle_pause()
-		if event.pressed and event.keycode == KEY_SPACE: jump_requested = true
+		if event.pressed and event.keycode == KEY_SPACE: jump_buffer_remaining = JUMP_BUFFER_SECONDS
 		if event.pressed and event.keycode == KEY_E and not dialogue_active: _interact_with_diamond()
 		if event.keycode == KEY_SHIFT: sprint_touch = event.pressed
 
@@ -271,7 +282,7 @@ func _notification(what: int) -> void:
 		look_touch = -1
 		move_vector = Vector2.ZERO
 		sprint_touch = false
-		jump_requested = false
+		jump_buffer_remaining = 0.0
 		_joystick_hide()
 
 func _find_character_animation_player(character: Node3D) -> AnimationPlayer:
@@ -873,8 +884,7 @@ func _build_hud() -> void:
 	dodge_button.anchor_right = 0.855
 	dodge_button.anchor_top = 0.51
 	dodge_button.anchor_bottom = 0.64
-	dodge_button.disabled = true
-	dodge_button.tooltip_text = "Reserved for a later approved stage."
+	dodge_button.pressed.connect(_on_dodge_pressed)
 	safe_root.add_child(dodge_button)
 	_build_dialogue_ui()
 	_build_pulse_button()
@@ -953,6 +963,9 @@ func _update_hud(_delta: float) -> void:
 		var l := ability_bar.get_meta("caption_label") as Label
 		if l != null: l.text = "◈ PULSE %s" % ("READY" if pulse_unlocked else "LOCKED")
 	if health_warning != null: health_warning.visible = health_value <= 25.0
+	if dodge_button != null:
+		dodge_button.disabled = dodge_cooldown_remaining > 0.0
+		dodge_button.text = "DODGE" if dodge_cooldown_remaining <= 0.0 else "DODGE %.1f" % dodge_cooldown_remaining
 	if fps_label != null:
 		fps_label.visible = fps_counter_enabled
 		fps_label.text = "%d FPS" % int(Engine.get_frames_per_second())
@@ -1171,9 +1184,24 @@ func _update_touch_settings() -> void:
 			control.modulate.a = button_opacity
 			control.scale = Vector2.ONE * button_size_scale
 
-func _on_jump_pressed() -> void:
-	jump_requested = true
+	func _on_jump_pressed() -> void:
+	jump_buffer_remaining = JUMP_BUFFER_SECONDS
 	if vibration_enabled: Input.vibrate_handheld(18)
+
+func _on_dodge_pressed() -> void:
+	if dodge_cooldown_remaining > 0.0 or dialogue_active or get_tree().paused:
+		return
+	var input := move_vector
+	if input.length() < 0.12:
+		input = Vector2(0.0, -1.0)
+	dodge_direction = (Basis(Vector3.UP, yaw) * Vector3(input.x, 0.0, input.y)).normalized()
+	if dodge_direction.length_squared() < 0.01:
+		dodge_direction = -player.global_transform.basis.z
+	dodge_remaining = 0.24
+	dodge_cooldown_remaining = 1.0
+	if player_action_controller != null:
+		player_action_controller.request_action(&"dodge")
+	if vibration_enabled: Input.vibrate_handheld(24)
 
 func _open_settings() -> void:
 	if pause_panel != null: pause_panel.visible = true

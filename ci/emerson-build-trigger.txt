@@ -1,0 +1,1 @@
+Trigger the private Emerson Blender build workflow after enabling push events on emerson-v1-work. No private assets or credentials are stored here.

@@ -1,0 +1,340 @@
+{
+  "chapters": [
+    {
+      "title": "Chapter 1: Signal in the Rain",
+      "location": "Calder Residential District",
+      "enemies": 2,
+      "collectibles": 5,
+      "tint": [
+        0.1,
+        0.22,
+        0.3
+      ],
+      "unlock": "Resonance Pulse and Burst",
+      "intro": [
+        [
+          "ECHO",
+          "Emerson. The storm above Calder is repeating a signal. It sounds like a memory."
+        ],
+        [
+          "Emerson",
+          "Then we follow it. Diamond is waiting by the kiosk. Stay close, ECHO."
+        ],
+        [
+          "Diamond",
+          "You came. Good. The Grid says stay indoors. The city says something is wrong."
+        ]
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "label": "Meet Diamond by the kiosk",
+          "count": 1
+        },
+        {
+          "type": "collect",
+          "label": "Collect resonance shards",
+          "count": 3
+        },
+        {
+          "type": "echo",
+          "label": "Use PULSE near the Memory Echo",
+          "count": 1
+        },
+        {
+          "type": "defeat",
+          "label": "Defeat the Sentinels",
+          "count": 2
+        },
+        {
+          "type": "reach",
+          "label": "Reach the transit shelter",
+          "count": 1
+        }
+      ],
+      "outro": [
+        [
+          "Diamond",
+          "That echo showed my street before the blackout. Someone hid the truth in the storm."
+        ],
+        [
+          "ECHO",
+          "Archive fragment recovered. Trust is a variable I am learning."
+        ]
+      ]
+    },
+    {
+      "title": "Chapter 2: Kiosk Blackout",
+      "location": "Market Row",
+      "enemies": 3,
+      "collectibles": 6,
+      "tint": [
+        0.24,
+        0.16,
+        0.1
+      ],
+      "unlock": "Energy Shield",
+      "intro": [
+        [
+          "Diamond",
+          "Market Row lost power. Families are trapped behind Grid barriers."
+        ],
+        [
+          "Emerson",
+          "We restore the cells. Nobody gets left in the dark."
+        ],
+        [
+          "ECHO",
+          "New protocol found: Energy Shield. I will hold the light around you."
+        ]
+      ],
+      "objectives": [
+        {
+          "type": "collect",
+          "label": "Recover power cells (shards)",
+          "count": 4
+        },
+        {
+          "type": "defeat",
+          "label": "Clear Market Row Sentinels",
+          "count": 3
+        },
+        {
+          "type": "echo",
+          "label": "Pulse the blackout Memory Echo",
+          "count": 1
+        },
+        {
+          "type": "reach",
+          "label": "Reach the market gate",
+          "count": 1
+        }
+      ],
+      "outro": [
+        [
+          "Diamond",
+          "Lights are back. People will remember who showed up."
+        ],
+        [
+          "Emerson",
+          "Then we keep showing up."
+        ]
+      ]
+    },
+    {
+      "title": "Chapter 3: The Transit Line",
+      "location": "Calder Transit Shelter",
+      "enemies": 4,
+      "collectibles": 6,
+      "tint": [
+        0.12,
+        0.2,
+        0.18
+      ],
+      "unlock": "Phase Dash",
+      "intro": [
+        [
+          "ECHO",
+          "Transit records were edited. A whole train is missing from the archive."
+        ],
+        [
+          "Diamond",
+          "My brother was on that line. We find the record, Emerson."
+        ],
+        [
+          "Emerson",
+          "We will. And if Sentinels block us, we move faster."
+        ]
+      ],
+      "objectives": [
+        {
+          "type": "talk",
+          "label": "Check in with Diamond",
+          "count": 1
+        },
+        {
+          "type": "defeat",
+          "label": "Defeat transit Sentinels",
+          "count": 4
+        },
+        {
+          "type": "collect",
+          "label": "Collect transit shards",
+          "count": 3
+        },
+        {
+          "type": "reach",
+          "label": "Board at the transit gate",
+          "count": 1
+        }
+      ],
+      "outro": [
+        [
+          "Diamond",
+          "The record exists. He got off one stop early. He is alive."
+        ],
+        [
+          "ECHO",
+          "Relief detected. I will store this sound carefully."
+        ]
+      ]
+    },
+    {
+      "title": "Chapter 4: Archive Vault",
+      "location": "Civic Grid Archive",
+      "enemies": 3,
+      "collectibles": 5,
+      "tint": [
+        0.16,
+        0.12,
+        0.26
+      ],
+      "unlock": "Warden key",
+      "intro": [
+        [
+          "ECHO",
+          "This vault contains my first memory. I am afraid of what I was made to forget."
+        ],
+        [
+          "Emerson",
+          "Whatever is inside, we face it together."
+        ],
+        [
+          "Diamond",
+          "Warden signature ahead. Big one. Shield up, dash ready."
+        ]
+      ],
+      "objectives": [
+        {
+          "type": "echo",
+          "label": "Pulse the vault Memory Echo",
+          "count": 1
+        },
+        {
+          "type": "defeat",
+          "label": "Defeat vault Sentinels",
+          "count": 3
+        },
+        {
+          "type": "boss",
+          "label": "Defeat the Sentinel Warden",
+          "count": 1
+        },
+        {
+          "type": "reach",
+          "label": "Enter the vault core",
+          "count": 1
+        }
+      ],
+      "outro": [
+        [
+          "ECHO",
+          "I remember now. The Supercell is not a weapon. It is Calder remembering itself."
+        ],
+        [
+          "Diamond",
+          "Then the Grid wants to own the city's memory."
+        ]
+      ]
+    },
+    {
+      "title": "Chapter 5: Supercell Heart",
+      "location": "Rooftop Relay, Calder",
+      "enemies": 4,
+      "collectibles": 8,
+      "tint": [
+        0.08,
+        0.14,
+        0.34
+      ],
+      "unlock": "Ending choice",
+      "intro": [
+        [
+          "Diamond",
+          "The relay can broadcast the archive to everyone, or lock it away forever."
+        ],
+        [
+          "ECHO",
+          "If Calder remembers, Calder can choose. That is the point of an archive."
+        ],
+        [
+          "Emerson",
+          "Then we protect the choice. Final push."
+        ]
+      ],
+      "objectives": [
+        {
+          "type": "collect",
+          "label": "Charge the relay with shards",
+          "count": 5
+        },
+        {
+          "type": "defeat",
+          "label": "Hold the rooftop",
+          "count": 4
+        },
+        {
+          "type": "boss",
+          "label": "Defeat the Warden Prime",
+          "count": 1
+        },
+        {
+          "type": "reach",
+          "label": "Reach the Supercell Heart",
+          "count": 1
+        }
+      ],
+      "outro": [
+        [
+          "Emerson",
+          "Calder, this is your memory. Take it back."
+        ],
+        [
+          "Diamond",
+          "We did it. Together."
+        ],
+        [
+          "ECHO",
+          "Archive open. Story continuing."
+        ]
+      ]
+    }
+  ],
+  "characters": {
+    "emerson": {
+      "name": "Emerson",
+      "role": "Playable protagonist",
+      "personality": "Responsible, stubborn, protective",
+      "background": "Calder archive runner carrying ECHO",
+      "ability": "Pulse, Burst, Shield, Phase Dash"
+    },
+    "diamond": {
+      "name": "Diamond",
+      "role": "Central ally, systems runner",
+      "personality": "Warm, sharp, brave",
+      "background": "Market Row grid runner searching for her brother",
+      "ability": "Grid access, routing, trust choices"
+    },
+    "echo": {
+      "name": "ECHO",
+      "role": "Archive AI companion",
+      "personality": "Curious, literal, quietly emotional",
+      "background": "Built from Calder's deleted archive",
+      "ability": "Memory Echo reveal and hints"
+    },
+    "sentinel": {
+      "name": "Resonance Sentinel",
+      "role": "Civic Grid security unit",
+      "personality": "Patrol, detect, pursue, retreat",
+      "background": "Deployed to suppress resonance events",
+      "ability": "Melee strike"
+    },
+    "warden": {
+      "name": "Sentinel Warden",
+      "role": "Boss guardian",
+      "personality": "Adaptive, escalating",
+      "background": "Vault guardian with Prime variant",
+      "ability": "Radial pulse, summons, enrage"
+    }
+  }
+}

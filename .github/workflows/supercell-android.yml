@@ -17,6 +17,7 @@ on:
     branches:
       - godot-main-game
       - mobile-controls-rework
+      - milestone-1-lobby-heroes
     paths:
       - 'Game/**'
       - 'Assets/ThirdParty/Characters/GameReady/**'

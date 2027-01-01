@@ -1184,7 +1184,7 @@ func _update_touch_settings() -> void:
 			control.modulate.a = button_opacity
 			control.scale = Vector2.ONE * button_size_scale
 
-	func _on_jump_pressed() -> void:
+func _on_jump_pressed() -> void:
 	jump_buffer_remaining = JUMP_BUFFER_SECONDS
 	if vibration_enabled: Input.vibrate_handheld(18)
 

@@ -23,7 +23,7 @@ const MODES := [
 	{"id":"boss","name":"BOSS FIGHT","detail":"Defeat a multi-phase boss","reward":300}
 ]
 
-var profile := {"guest":false,"level":1,"xp":0,"coins":1200,"gems":30,"energy":100,"selected_hero":"emerson","unlocked":["emerson","diamond"],"hero_levels":{"emerson":1,"diamond":1},"skins":[],"daily_claimed":"","missions_claimed":[]}
+var profile := {"guest":false,"level":1,"xp":0,"coins":1200,"gems":30,"energy":100,"selected_hero":"emerson","unlocked":["emerson","diamond"],"hero_levels":{"emerson":1,"diamond":1},"skins":[],"daily_claimed":"","missions_claimed":[],"settings":{"quality":"AUTO","music":true,"sfx":true,"vibration":true,"camera_sensitivity":1.0,"joystick_size":1.0}}
 var current_page := "welcome"
 var selected_hero_id := "emerson"
 var selected_mode := "arena"
@@ -407,7 +407,7 @@ func _start_guest() -> void:
 	_show_page("home")
 
 func _reset_profile() -> void:
-	profile = {"guest":false,"level":1,"xp":0,"coins":1200,"gems":30,"energy":100,"selected_hero":"emerson","unlocked":["emerson","diamond"],"hero_levels":{"emerson":1,"diamond":1},"skins":[],"daily_claimed":"","missions_claimed":[]}
+	profile = {"guest":false,"level":1,"xp":0,"coins":1200,"gems":30,"energy":100,"selected_hero":"emerson","unlocked":["emerson","diamond"],"hero_levels":{"emerson":1,"diamond":1},"skins":[],"daily_claimed":"","missions_claimed":[],"settings":{"quality":"AUTO","music":true,"sfx":true,"vibration":true,"camera_sensitivity":1.0,"joystick_size":1.0}}
 	_save_profile()
 	_show_page("welcome")
 
@@ -424,8 +424,12 @@ func _load_profile() -> void:
 	if parsed is Dictionary:
 		for key in parsed: profile[key] = parsed[key]
 	selected_hero_id = str(profile.get("selected_hero", "emerson"))
+	var stored_settings: Variant = profile.get("settings", {})
+	if stored_settings is Dictionary:
+		for key in stored_settings: settings[key] = stored_settings[key]
 
 func _save_profile() -> void:
+	profile["settings"] = settings.duplicate(true)
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
 		push_error("Could not write local player profile.")
@@ -445,7 +449,6 @@ func _setting_row(caption: String, control: Control) -> Control:
 	row.add_child(_label(caption, 11, Color("#bcefff")))
 	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(control)
-	page_body.add_child(row)
 	return row
 
 func _panel_label(title_text: String, body_text: String) -> PanelContainer:

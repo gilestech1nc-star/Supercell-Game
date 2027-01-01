@@ -28,6 +28,9 @@ on:
       - 'project.godot'
       - 'export_presets.cfg'
       - 'GameData/**'
+      - 'tools/blender/emerson_texture_rig.py'
+      - 'Docs/EMERSON_V1_ASSET_PIPELINE.md'
+      - 'PROGRESS.md'
       - '.github/workflows/supercell-android.yml'
 
 permissions:

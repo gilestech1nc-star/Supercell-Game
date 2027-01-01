@@ -71,6 +71,12 @@ func _run_smoke_test() -> void:
 	if absf(float(game.get("camera_yaw_target"))) < 0.001:
 		_fail("The independent right-side camera touch did not rotate the view.")
 		return
+
+	# Movement + jump must remain active at the same time.
+	game.call("_on_jump_pressed")
+	if Vector2(game.get("move_vector")).length() < 0.5 or float(game.get("jump_buffer_remaining")) <= 0.0:
+		_fail("Movement + jump did not remain independently active.")
+		return
 	var move_release := InputEventScreenTouch.new()
 	move_release.index = 10
 	move_release.pressed = false

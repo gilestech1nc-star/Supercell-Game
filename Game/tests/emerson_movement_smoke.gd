@@ -216,7 +216,7 @@ func _run_smoke_test() -> void:
 		return
 
 	# Exercise the complete jump -> fall -> land transition in the live scene.
-	game.set("jump_requested", true)
+	game.call("_on_jump_pressed")
 	await physics_frame
 	await physics_frame
 	if player.velocity.y <= 0.0 or controller.current_locomotion != &"jump" or controller.animation_player.current_animation != selected_clips["jump"]:

@@ -39,6 +39,51 @@ func _run_smoke_test() -> void:
 	if game.get("interact_button") == null or game.get("dodge_button") == null or game.get("settings_panel") == null:
 		_fail("Stage 1B contextual interaction, reserved dodge control or settings panel is missing.")
 		return
+
+	# Verify that the movement control is visible before the player touches the screen.
+	var joystick := game.get("joystick_base") as Control
+	if joystick == null or not joystick.visible or joystick.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+		_fail("The fixed movement joystick must be visible and must not block touch input.")
+		return
+	var joystick_center := joystick.global_position + joystick.size * 0.5
+	var look_position := Vector2(960.0, 324.0)
+	var move_press := InputEventScreenTouch.new()
+	move_press.index = 10
+	move_press.pressed = true
+	move_press.position = joystick_center
+	game.call("_unhandled_input", move_press)
+	var look_press := InputEventScreenTouch.new()
+	look_press.index = 11
+	look_press.pressed = true
+	look_press.position = look_position
+	game.call("_unhandled_input", look_press)
+	var move_drag := InputEventScreenDrag.new()
+	move_drag.index = 10
+	move_drag.position = joystick_center + Vector2(0.0, -58.0)
+	game.call("_unhandled_input", move_drag)
+	var look_drag := InputEventScreenDrag.new()
+	look_drag.index = 11
+	look_drag.position = look_position + Vector2(36.0, 0.0)
+	game.call("_unhandled_input", look_drag)
+	if Vector2(game.get("move_vector")).y > -0.5:
+		_fail("The fixed joystick did not generate forward movement input.")
+		return
+	if absf(float(game.get("camera_yaw_target"))) < 0.001:
+		_fail("The independent right-side camera touch did not rotate the view.")
+		return
+	var move_release := InputEventScreenTouch.new()
+	move_release.index = 10
+	move_release.pressed = false
+	move_release.position = joystick_center + Vector2(0.0, -58.0)
+	game.call("_unhandled_input", move_release)
+	var look_release := InputEventScreenTouch.new()
+	look_release.index = 11
+	look_release.pressed = false
+	look_release.position = look_position + Vector2(36.0, 0.0)
+	game.call("_unhandled_input", look_release)
+	if Vector2(game.get("move_vector")).length() > 0.001:
+		_fail("Movement input did not reset when the joystick finger was released.")
+		return
 	if ProjectSettings.get_setting("display/window/stretch/aspect") != "expand" or int(ProjectSettings.get_setting("display/window/handheld/orientation")) != 0:
 		_fail("Stage 1B fullscreen landscape expand configuration is missing.")
 		return

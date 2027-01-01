@@ -55,10 +55,10 @@ Do not use the ephemeral CI debug key for a public release. Create and securely 
 - Use the round **JUMP** button to jump.
 - **INTERACT** appears when Emerson is close enough to Diamond.
 - **PULSE** remains the existing story action when it is unlocked.
-- **DODGE** is intentionally disabled until a later approved stage.
+- **DODGE** performs a short directional evade with a one-second cooldown; its imported dodge animation plays when the character has a matching clip.
 - Pause and settings are separate HUD buttons.
 
-Multiple fingers should be able to operate movement, camera and an action button at the same time. Touch controls must release cleanly when a finger lifts or the app loses focus.
+Jump input is buffered briefly so a tap just before landing can still trigger. Multiple fingers should be able to operate movement, camera and an action button at the same time. Touch controls must release cleanly when a finger lifts or the app loses focus. The manual phone checklist in [CONTROLS_TEST.md](CONTROLS_TEST.md) is required before Stage 1B approval.
 
 The project uses landscape immersive fullscreen and an expand-to-fill viewport aspect. The HUD is placed inside a display-safe-area root. Confirm this on a real phone: emulators and headless CI cannot validate every notch/cutout layout.
 

@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - godot-main-game
+      - mobile-controls-rework
     paths:
       - 'Game/**'
       - 'Assets/ThirdParty/Characters/GameReady/**'

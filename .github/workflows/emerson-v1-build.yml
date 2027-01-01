@@ -33,6 +33,8 @@ jobs:
           ASSET_TOKEN: ${{ secrets.EMERSON_ASSETS_TOKEN }}
         run: |
           set -euo pipefail
+          if [[ -n "${ASSET_REPO:-}" ]]; then echo "ASSET_REPO_SET=true"; else echo "ASSET_REPO_SET=false"; fi
+          if [[ -n "${ASSET_TOKEN:-}" ]]; then echo "ASSET_TOKEN_SET=true"; else echo "ASSET_TOKEN_SET=false"; fi
           test -n "$ASSET_REPO" || { echo "::error::Missing EMERSON_ASSETS_REPO secret"; exit 1; }
           test -n "$ASSET_TOKEN" || { echo "::error::Missing EMERSON_ASSETS_TOKEN secret"; exit 1; }
           [[ "$ASSET_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || { echo "::error::EMERSON_ASSETS_REPO must be owner/repo"; exit 1; }

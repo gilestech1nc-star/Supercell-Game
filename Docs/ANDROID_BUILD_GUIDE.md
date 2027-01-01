@@ -50,8 +50,8 @@ Do not use the ephemeral CI debug key for a public release. Create and securely 
 ## Stage 1B phone controls
 
 - Keyboard: **W/A/S/D** move, **Shift** run, **Space** jump, **E** interact, **Esc** pause.
-- Touch: touch and drag on the left half to move; greater joystick displacement requests a run.
-- Touch and drag on open space on the right half to rotate the camera.
+- Touch: use the always-visible fixed joystick in the lower-left safe area to move; greater joystick displacement requests a run.
+- Touch and drag on open space on the right half to rotate the camera independently. The movement and camera fingers must work simultaneously.
 - Use the round **JUMP** button to jump.
 - **INTERACT** appears when Emerson is close enough to Diamond.
 - **PULSE** remains the existing story action when it is unlocked.

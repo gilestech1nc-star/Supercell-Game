@@ -63,6 +63,8 @@ def uv_and_materials(body):
     face=mat("Emerson_Face_FrontProjection",(1,1,1),rough=0.58)
     img=bpy.data.images.load(PHOTO,check_existing=True)
     tex=face.node_tree.nodes.new("ShaderNodeTexImage"); tex.name="PRIVATE_FrontPortrait"; tex.image=img
+    uv=face.node_tree.nodes.new("ShaderNodeUVMap"); uv.uv_map="Emerson_HeadUV"
+    face.node_tree.links.new(uv.outputs["UV"],tex.inputs["Vector"])
     face.node_tree.links.new(tex.outputs["Color"],face.node_tree.nodes.get("Principled BSDF").inputs["Base Color"])
     mesh.materials.clear()
     for m in (skin,hair,eyes,suit,gold,cyan,face): mesh.materials.append(m)
@@ -159,6 +161,11 @@ def make_actions(rig):
                 pb=rig.pose.bones.get(n)
                 if pb: pb.rotation_euler=rot; pb.keyframe_insert(data_path="rotation_euler",frame=frame,group=n)
         action.use_fake_user=True
+        track=rig.animation_data.nla_tracks.new()
+        track.name="Emerson_"+name
+        strip=track.strips.new(name,int(action.frame_range[0]),action)
+        strip.blend_type="REPLACE"
+    rig.animation_data.action=None
 
 def main():
     if not os.path.isfile(PHOTO): raise RuntimeError("Missing private front portrait: "+PHOTO)

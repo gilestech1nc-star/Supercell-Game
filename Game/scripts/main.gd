@@ -171,12 +171,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	var size := get_viewport().get_visible_rect().size
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			if event.position.x < size.x * 0.48 and event.position.y > size.y * 0.30 and move_touch == -1:
+			# Movement is deliberately bound to the visible fixed joystick. This avoids
+			# invisible "touch anywhere" controls and makes the control discoverable.
+			if move_touch == -1 and joystick_base != null and joystick_base.get_global_rect().has_point(event.position):
 				move_touch = event.index
-				touch_start = event.position
+				touch_start = joystick_base.global_position + joystick_base.size * 0.5
 				move_vector = Vector2.ZERO
 				sprint_touch = false
-				_joystick_show(event.position)
+				_joystick_show()
 			elif event.position.x >= size.x * 0.48 and look_touch == -1:
 				look_touch = event.index
 				look_last_position = event.position
@@ -206,20 +208,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.pressed and event.keycode == KEY_E and not dialogue_active: _interact_with_diamond()
 		if event.keycode == KEY_SHIFT: sprint_touch = event.pressed
 
-func _joystick_show(pos: Vector2) -> void:
-	if joystick_base == null or safe_root == null: return
+func _joystick_show() -> void:
+	if joystick_base == null or joystick_knob == null: return
 	joystick_base.visible = true
-	joystick_base.position = pos - safe_root.global_position - Vector2.ONE * joystick_radius
-	joystick_knob.position = Vector2(joystick_radius - joystick_knob.size.x * 0.5, joystick_radius - joystick_knob.size.y * 0.5)
+	joystick_base.modulate.a = minf(1.0, button_opacity + 0.16)
 	joystick_knob.visible = true
+	joystick_knob.position = Vector2(joystick_radius - joystick_knob.size.x * 0.5, joystick_radius - joystick_knob.size.y * 0.5)
 
 func _joystick_update(offset: Vector2) -> void:
 	if joystick_knob == null: return
 	joystick_knob.position = Vector2(joystick_radius - joystick_knob.size.x * 0.5, joystick_radius - joystick_knob.size.y * 0.5) + offset * 0.62
 
 func _joystick_hide() -> void:
-	if joystick_base != null: joystick_base.visible = false
-	if joystick_knob != null: joystick_knob.visible = false
+	# Keep the fixed base visible so players can always see where movement starts.
+	if joystick_base != null:
+		joystick_base.visible = true
+		joystick_base.modulate.a = button_opacity
+	if joystick_knob != null:
+		joystick_knob.visible = true
+		joystick_knob.position = Vector2(joystick_radius - joystick_knob.size.x * 0.5, joystick_radius - joystick_knob.size.y * 0.5)
 
 func _toggle_pause() -> void:
 	if pause_panel == null:
@@ -823,9 +830,19 @@ func _build_hud() -> void:
 	joystick_base = Panel.new()
 	joystick_base.name = "DynamicJoystickBase"
 	joystick_base.size = Vector2.ONE * joystick_radius * 2.0
-	joystick_base.visible = false
+	# Fixed, always-visible left-thumb movement control. Anchors keep it in the
+	# lower-left safe area across phone aspect ratios and screen sizes.
+	joystick_base.anchor_left = 0.045
+	joystick_base.anchor_top = 0.69
+	joystick_base.anchor_right = 0.045
+	joystick_base.anchor_bottom = 0.69
+	joystick_base.offset_left = 0.0
+	joystick_base.offset_top = 0.0
+	joystick_base.offset_right = joystick_radius * 2.0
+	joystick_base.offset_bottom = joystick_radius * 2.0
+	joystick_base.visible = true
 	joystick_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	joystick_base.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.08, 0.15, 0.20, 0.52), true))
+	joystick_base.add_theme_stylebox_override("panel", _hud_panel_style(Color(0.08, 0.15, 0.20, 0.58), true))
 	safe_root.add_child(joystick_base)
 	joystick_knob = Panel.new()
 	joystick_knob.name = "DynamicJoystickKnob"
@@ -1143,8 +1160,12 @@ func _update_touch_settings() -> void:
 	joystick_radius = 76.0 * joystick_size_scale
 	if joystick_base != null:
 		joystick_base.size = Vector2.ONE * joystick_radius * 2.0
+		joystick_base.offset_right = joystick_radius * 2.0
+		joystick_base.offset_bottom = joystick_radius * 2.0
 		joystick_base.modulate.a = button_opacity
-	if joystick_knob != null: joystick_knob.modulate.a = button_opacity
+	if joystick_knob != null:
+		joystick_knob.modulate.a = button_opacity
+		joystick_knob.position = Vector2(joystick_radius - joystick_knob.size.x * 0.5, joystick_radius - joystick_knob.size.y * 0.5)
 	for control in [jump_button, interact_button, pulse_button, dodge_button, pause_button, settings_button]:
 		if control != null:
 			control.modulate.a = button_opacity

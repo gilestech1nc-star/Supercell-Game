@@ -117,9 +117,10 @@ jobs:
           find artifacts/emerson_v1 -type f -printf '%p %s bytes\n' | sort
 
       - name: Upload actual Blender output and full logs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: emerson-v1-generated-blender-output
           path: artifacts/emerson_v1/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 30

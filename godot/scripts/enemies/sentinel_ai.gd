@@ -25,7 +25,7 @@ static func update(e: Dictionary, delta: float, player_pos: Vector2, bounds: Rec
 		return result
 	var pos: Vector2 = e["pos"]
 	var dist := pos.distance_to(player_pos)
-	var hp_frac := float(e["hp"]) / max(1.0, float(e["max_hp"]))
+	var hp_frac: float = float(e["hp"]) / maxf(1.0, float(e["max_hp"]))
 	if bool(e["boss"]):
 		e["radial_cool"] = float(e["radial_cool"]) - delta
 		if hp_frac < 0.66:

@@ -667,7 +667,7 @@ func handle_menu_press(pos: Vector2) -> void:
 			return
 		start_new_game()
 	elif menu_rect(1).has_point(pos) and bool(save.get("has_progress", false)):
-		var idx := clamp(int(save.get("chapter", 0)), 0, chapters.size() - 1)
+		var idx: int = clampi(int(save.get("chapter", 0)), 0, chapters.size() - 1)
 		start_chapter(idx)
 	elif menu_rect(2).has_point(pos):
 		state = "chapters"
@@ -762,8 +762,8 @@ func choose_ending(broadcast: bool) -> void:
 func draw_sprite(texture: Texture2D, pos: Vector2, height: float, flip: bool, modulate: Color = Color.WHITE) -> void:
 	if texture == null:
 		return
-	var ratio := float(texture.get_width()) / max(1.0, float(texture.get_height()))
-	var w := height * ratio
+	var ratio: float = float(texture.get_width()) / maxf(1.0, float(texture.get_height()))
+	var w: float = height * ratio
 	draw_circle(pos + Vector2(0, 4), w * 0.42, Color(0, 0, 0, 0.32))
 	if flip:
 		draw_set_transform(pos, 0.0, Vector2(-1, 1))
@@ -950,8 +950,8 @@ func draw_game() -> void:
 		if bool(e["boss"]):
 			UiKit.text(self, e["pos"] + Vector2(-72, -h - 38), "SENTINEL WARDEN", 20, Color(1, 0.5, 0.45))
 	for d in deaths:
-		var frac := clamp(float(d["timer"]) / 0.9, 0.0, 1.0)
-		var dh := (212.0 if bool(d["boss"]) else 136.0) * (0.45 + 0.55 * frac)
+		var frac: float = clampf(float(d["timer"]) / 0.9, 0.0, 1.0)
+		var dh: float = (212.0 if bool(d["boss"]) else 136.0) * (0.45 + 0.55 * frac)
 		draw_sprite(tex["sentinel"], d["pos"] + Vector2(0, (1.0 - frac) * 26.0), dh, false, Color(1, 0.6, 0.55, frac))
 	for pr in projectiles:
 		draw_circle(pr["pos"], 9, Color(1, 0.4, 0.85, 0.95))
@@ -970,7 +970,7 @@ func draw_game() -> void:
 	if player.shield_time > 0.0:
 		draw_arc(player.pos + Vector2(0, -62), 76, 0, TAU, 48, Color(0.35, 0.85, 1, 0.85), 5.0)
 	for fx in effects:
-		var a := clamp(float(fx["life"]) / 0.55, 0.0, 1.0)
+		var a: float = clampf(float(fx["life"]) / 0.55, 0.0, 1.0)
 		var col: Color = fx["color"]
 		col.a = a
 		draw_arc(fx["pos"] + Vector2(0, -45), float(fx["r"]), 0, TAU, 64, col, 6.0)

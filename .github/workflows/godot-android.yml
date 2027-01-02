@@ -78,9 +78,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          godot --headless --editor --path . --install-android-build-template
-          test -d android/build
+          TEMPLATE_ZIP="$HOME/.local/share/godot/export_templates/4.3.stable/android_source.zip"
+          test -s "$TEMPLATE_ZIP"
+          mkdir -p android/build
+          unzip -q -o "$TEMPLATE_ZIP" -d android/build
+          touch android/build/.gdignore
+          printf '%s\n' '4.3.stable' > android/.build_version
           test -f android/build/build.gradle
+          echo "Android Gradle template installed directly from the matching Godot 4.3 export templates."
 
       - name: Export debug APK
         working-directory: godot

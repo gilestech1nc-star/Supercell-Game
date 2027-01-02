@@ -21,42 +21,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Repair Godot 4.3 script typing
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("godot/scripts/core/main.gd")
-          s = p.read_text()
-          replacements = {
-              'var idx := clamp(int(save.get("chapter", 0)), 0, chapters.size() - 1)': 'var idx: int = clampi(int(save.get("chapter", 0)), 0, chapters.size() - 1)',
-              'var ratio := float(texture.get_width()) / max(1.0, float(texture.get_height()))': 'var ratio: float = float(texture.get_width()) / maxf(1.0, float(texture.get_height()))',
-              'var w := height * ratio': 'var w: float = height * ratio',
-              'var frac := clamp(float(d["timer"]) / 0.9, 0.0, 1.0)': 'var frac: float = clampf(float(d["timer"]) / 0.9, 0.0, 1.0)',
-              'var dh := (212.0 if bool(d["boss"]) else 136.0) * (0.45 + 0.55 * frac)': 'var dh: float = (212.0 if bool(d["boss"]) else 136.0) * (0.45 + 0.55 * frac)',
-              'var a := clamp(float(fx["life"]) / 0.55, 0.0, 1.0)': 'var a: float = clampf(float(fx["life"]) / 0.55, 0.0, 1.0)',
-          }
-          for old, new in replacements.items():
-              if old not in s:
-                  raise SystemExit(f"Expected source line not found: {old}")
-              s = s.replace(old, new, 1)
-          p.write_text(s)
-          p = Path("godot/scripts/enemies/sentinel_ai.gd")
-          s = p.read_text()
-          old = 'var hp_frac := float(e["hp"]) / max(1.0, float(e["max_hp"]))'
-          if old not in s:
-              raise SystemExit("Expected sentinel hp_frac line not found")
-          p.write_text(s.replace(old, 'var hp_frac: float = float(e["hp"]) / maxf(1.0, float(e["max_hp"]))', 1))
-          PY
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add godot/scripts/core/main.gd godot/scripts/enemies/sentinel_ai.gd
-          if ! git diff --cached --quiet; then
-            git commit -m "Fix Godot 4.3 GDScript type inference errors"
-            git push origin HEAD:godot-complete-development
-          fi
-
       - name: Install Godot 4.3
         shell: bash
         run: |

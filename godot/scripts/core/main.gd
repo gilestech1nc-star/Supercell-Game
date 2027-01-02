@@ -1,16 +1,13 @@
-extends Node2D
-## SUPERCELL by GilesTech Studios
-## Complete 5-chapter action-adventure: splash, menu, dialogue, gameplay,
-## abilities, Sentinel AI, boss, progression, settings, save/continue, ending.
+extends Node3D
+## SUPERCELL: Calder 2038 - complete 3D action-adventure entry point.
+
+const BOUNDS := Rect2(-24, -24, 48, 48)
+const SCREEN_LANDSCAPE := 1
 
 var state := "splash"
-var settings_return := "menu"
-var dialogue_next := "play"
 var time := 0.0
 var splash_timer := 0.0
-var shake := 0.0
-var new_confirm := false
-
+var splash_root: Control
 var save: Dictionary = {}
 var settings: Dictionary = {}
 var chapters: Array = []
@@ -23,60 +20,65 @@ var trust_diamond := 0
 var trust_echo := 0
 var reward_given := false
 var ending_text := ""
-
-var player: PlayerController
 var mission: MissionSystem
 var dialogue: DialogueSystem
 var audio: AudioManager
-var tex: Dictionary = {}
-
+var player_body: CharacterBody3D
+var player_model: Node3D
+var player_hp := 100.0
+var player_energy := 100.0
+var shield_time := 0.0
+var dash_time := 0.0
+var dash_cooldown := 0.0
+var burst_cooldown := 0.0
+var pulse_cooldown := 0.0
+var jump_vel := 0.0
+var checkpoint_pos := Vector3(0, 1, 12)
+var diamond_pos := Vector3(-4, 1, 10)
+var diamond_model: Node3D
+var diamond_following := false
+var echo_pos := Vector3(12, 1.2, -8)
+var exit_pos := Vector3(18, 0, -18)
 var enemies: Array = []
 var collectibles: Array = []
-var effects: Array = []
-var floaters: Array = []
-var pending: Dictionary = {}
-var diamond_pos := Vector2(430, 540)
-var echo_pos := Vector2(900, 300)
-var exit_pos := Vector2(1140, 590)
 var boss_spawned := false
-var echo_done := false
-var checkpoint_pos := Vector2(170, 590)
-var diamond_following := false
-var diamond_zap_cool := 3.0
+var dialogue_next := "play"
 var interactables: Array = []
 var citizens: Array = []
 var projectiles: Array = []
 var deaths: Array = []
-var fade_alpha := 0.0
-var hint_text := ""
-var hint_timer := 0.0
-var footstep_timer := 0.0
-
 var joy_active := false
-var joy_origin := Vector2(150, 590)
 var joy_vector := Vector2.ZERO
-
-const BOUNDS := Rect2(40, 92, 1200, 590)
+var joy_origin := Vector2(150, 590)
+var ui: CanvasLayer
+var hud: Control
+var menu_root: Control
+var chapters_root: Control
+var howto_root: Control
+var credits_root: Control
+var dialogue_root: Control
+var pause_root: Control
+var complete_root: Control
+var settings_root: Control
+var ending_root: Control
+var gameover_root: Control
+var choice_root: Control
+var sprinting := false
+var spring: SpringArm3D
+var camera: Camera3D
+var camera_yaw := 0.0
+var camera_pitch := -18.0
 
 func _ready() -> void:
 	randomize()
 	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
-	# Initialize all game systems and textures before the first frame is drawn.
 	save = SaveSystem.load_save()
 	settings = save.get("settings", {})
 	chapters = GameData.chapters()
-	player = PlayerController.new()
 	mission = MissionSystem.new()
 	dialogue = DialogueSystem.new()
 	audio = AudioManager.new()
 	add_child(audio)
-	tex["emerson"] = load("res://assets/characters/emerson.png")
-	tex["diamond"] = load("res://assets/characters/diamond.png")
-	tex["echo"] = load("res://assets/characters/echo.png")
-	tex["sentinel"] = load("res://assets/characters/sentinel.png")
-	tex["calder"] = load("res://assets/environments/calder.jpg")
-	tex["logo"] = load("res://assets/branding/logo.jpg")
-	tex["icon"] = load("res://icon.png")
 	level = int(save.get("level", 1))
 	xp = int(save.get("xp", 0))
 	shards = int(save.get("shards", 0))
@@ -84,11 +86,15 @@ func _ready() -> void:
 	trust_diamond = int(save.get("trust_diamond", 0))
 	trust_echo = int(save.get("trust_echo", 0))
 	audio.set_volumes(float(settings.get("music", 0.8)), float(settings.get("sfx", 0.9)))
+	create_world()
+	create_actors()
+	create_ui()
 	audio.play_music("menu_music")
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and state == "play":
 		state = "pause"
+		show_only(pause_root)
 		persist()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		persist()
@@ -128,282 +134,392 @@ func start_new_game() -> void:
 	medkits = 2
 	trust_diamond = 0
 	trust_echo = 0
-	new_confirm = false
 	start_chapter(0)
 
 func start_chapter(idx: int) -> void:
 	chapter_idx = clamp(idx, 0, chapters.size() - 1)
 	reward_given = false
 	boss_spawned = false
-	echo_done = false
-	pending.clear()
-	enemies.clear()
-	collectibles.clear()
-	effects.clear()
-	floaters.clear()
-	player.reset(Vector2(170, 590), level)
-	checkpoint_pos = Vector2(170, 590)
-	diamond_pos = Vector2(430, 540)
-	diamond_following = false
-	diamond_zap_cool = 3.0
-	fade_alpha = 1.0
-	projectiles.clear()
-	deaths.clear()
-	interactables = [
-		{"pos": Vector2(395, 545), "kind": "kiosk", "used": false, "label": "KIOSK"},
-		{"pos": Vector2(915, 545), "kind": "shelter", "used": false, "label": "SHELTER"},
-		{"pos": Vector2(640, 300), "kind": "terminal", "used": false, "label": "TERMINAL"},
-	]
-	citizens = [
-		{"pos": Vector2(520, 620), "home": Vector2(520, 620), "phase": 0.0, "line": "Citizen: The rain is repeating yesterday."},
-		{"pos": Vector2(760, 250), "home": Vector2(760, 250), "phase": 2.1, "line": "Citizen: Diamond helped our street. We trust her."},
-		{"pos": Vector2(980, 620), "home": Vector2(980, 620), "phase": 4.2, "line": "Citizen: Sentinels took the archive screens."},
-	]
-	echo_pos = Vector2(900, 300)
-	exit_pos = Vector2(1140, 590)
-	var ch := chapter()
-	mission.start(ch)
-	diamond_following = true
-	for obj in ch.get("objectives", []):
-		if str(obj.get("type", "")) == "talk":
-			diamond_following = false
-	var spots := [Vector2(520, 250), Vector2(700, 560), Vector2(860, 430), Vector2(1020, 250), Vector2(620, 300), Vector2(1080, 470), Vector2(420, 300), Vector2(760, 220)]
-	for i in range(int(ch.get("collectibles", 5))):
-		collectibles.append({"pos": spots[(i + chapter_idx * 2) % spots.size()], "taken": false})
-	var enemy_spots := [Vector2(820, 520), Vector2(1020, 380), Vector2(700, 250), Vector2(1120, 560), Vector2(560, 470)]
-	for i in range(int(ch.get("enemies", 2))):
-		var kind := "ranged" if i % 3 == 2 else "melee"
-		enemies.append(SentinelAI.make_enemy(enemy_spots[i % enemy_spots.size()], chapter_idx + int(save.get("ng_plus", 0)), difficulty(), false, kind))
-	persist()
-	dialogue.start(ch.get("intro", []))
+	player_hp = 100.0 + float(level - 1) * 12.0
+	player_energy = 100.0
+	player_body.position = Vector3(0, 1, 12)
+	checkpoint_pos = player_body.position
+	mission.start(chapter())
+	clear_dynamic()
+	spawn_collectibles()
+	spawn_enemies()
+	dialogue.start(chapter().get("intro", []))
 	dialogue_next = "play"
 	state = "dialogue"
+	update_dialogue_ui()
+	show_only(dialogue_root)
 	audio.play_music("gameplay_music")
 	audio.play_ambience("rain_ambience")
+	persist()
 
 func finish_chapter_dialogue() -> void:
 	dialogue.start(chapter().get("outro", []))
 	dialogue_next = "choice" if chapter_idx == chapters.size() - 1 else "complete"
 	state = "dialogue"
+	update_dialogue_ui()
+	show_only(dialogue_root)
 	audio.sfx("victory")
 
 func apply_rewards() -> void:
 	if reward_given:
 		return
 	reward_given = true
-	gain_xp(80 + chapter_idx * 30)
+	xp += 80 + chapter_idx * 30
+	while xp >= level * 100:
+		xp -= level * 100
+		level += 1
 	shards += 20 + chapter_idx * 5
 	medkits += 1
 	save["chapter_unlocked"] = max(int(save.get("chapter_unlocked", 0)), min(chapters.size() - 1, chapter_idx + 1))
 	if chapter_idx == chapters.size() - 1:
 		save["completed"] = true
 	persist()
-
-func gain_xp(amount: int) -> void:
-	xp += amount
-	while xp >= level * 100:
-		xp -= level * 100
-		level += 1
-		player.max_hp += 12.0
-		player.heal(40.0)
-		add_floater(player.pos + Vector2(-40, -130), "LEVEL " + str(level) + "!", Color(1, 0.8, 0.2))
-
-func add_floater(pos: Vector2, value: String, color: Color) -> void:
-	floaters.append({"pos": pos, "text": value, "color": color, "life": 1.6})
-
-func add_effect(pos: Vector2, color: Color, max_r: float) -> void:
-	effects.append({"pos": pos, "r": 12.0, "max_r": max_r, "color": color, "life": 0.55})
+	update_complete_ui()
+	show_only(complete_root)
+	state = "complete"
 
 func emit_event(kind: String) -> void:
-	var obj := mission.current()
-	if not obj.is_empty() and str(obj.get("type", "")) == kind:
-		if mission.event(kind):
-			after_objective()
-	else:
-		pending[kind] = int(pending.get(kind, 0)) + 1
+	if mission.event(kind):
+		checkpoint_pos = player_body.position
+		persist()
+		if mission.is_complete():
+			finish_chapter_dialogue()
 
-func after_objective() -> void:
-	checkpoint_pos = player.pos
-	save["checkpoint_objective"] = mission.index
-	persist()
-	audio.sfx("pickup")
-	add_floater(player.pos + Vector2(-90, -150), "Objective complete", Color(0.4, 1, 0.7))
-	check_boss_spawn()
-	while not mission.is_complete():
-		var kind := str(mission.current().get("type", ""))
-		if int(pending.get(kind, 0)) <= 0:
-			break
-		pending[kind] = int(pending[kind]) - 1
-		mission.event(kind)
-		check_boss_spawn()
-	if mission.is_complete():
-		finish_chapter_dialogue()
+func create_world() -> void:
+	var env := WorldEnvironment.new()
+	var world := Environment.new()
+	world.background_mode = Environment.BG_COLOR
+	world.background_color = Color(0.018, 0.045, 0.09)
+	world.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	world.ambient_light_color = Color(0.28, 0.38, 0.55)
+	world.ambient_light_energy = 0.42
+	world.fog_enabled = true
+	world.fog_light_color = Color(0.12, 0.22, 0.32)
+	world.fog_density = 0.012
+	world.volumetric_fog_enabled = int(settings.get("quality", 1)) >= 2
+	env.environment = world
+	add_child(env)
 
-func check_boss_spawn() -> void:
-	var obj := mission.current()
-	if obj.is_empty() or str(obj.get("type", "")) != "boss" or boss_spawned:
-		return
-	boss_spawned = true
-	enemies.append(SentinelAI.make_enemy(Vector2(980, 420), chapter_idx + int(save.get("ng_plus", 0)), difficulty(), true))
-	add_floater(Vector2(860, 250), "WARDEN DETECTED", Color(1, 0.35, 0.3))
-	audio.sfx("hit")
-	if bool(settings.get("screen_shake", true)):
-		shake = 8.0
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-38, -32, 0)
+	sun.light_color = Color(0.72, 0.82, 1.0)
+	sun.light_energy = 1.15
+	sun.shadow_enabled = int(settings.get("quality", 1)) >= 1
+	sun.shadow_bias = 0.08
+	add_child(sun)
 
-func shield_unlocked() -> bool:
-	return max(chapter_idx, int(save.get("chapter_unlocked", 0))) >= 1
+	create_box(Vector3(0, -0.5, 0), Vector3(55, 1, 55), Color(0.055, 0.07, 0.09), true)
+	create_box(Vector3(0, 0.018, 0), Vector3(52, 0.03, 10), Color(0.09, 0.105, 0.12), false)
+	create_box(Vector3(0, 0.02, 0), Vector3(10, 0.04, 52), Color(0.08, 0.095, 0.11), false)
+	for z in range(-20, 21, 4):
+		create_box(Vector3(-2.5, 0.025, z), Vector3(0.12, 0.01, 1.7), Color(0.9, 0.62, 0.12), false)
+	for x in range(-20, 21, 4):
+		create_box(Vector3(x, 0.026, -2.5), Vector3(1.7, 0.01, 0.12), Color(0.2, 0.78, 0.9), false)
 
-func dash_unlocked() -> bool:
-	return max(chapter_idx, int(save.get("chapter_unlocked", 0))) >= 2
+	var building_positions := [
+		Vector3(-15, 6, -15), Vector3(15, 7, -15), Vector3(-15, 5, 15),
+		Vector3(15, 8, 15), Vector3(-24, 12, 0), Vector3(24, 10, 0),
+	]
+	var i := 0
+	for pos in building_positions:
+		var tint := Color(0.12, 0.14, 0.17) if i % 2 == 0 else Color(0.09, 0.16, 0.20)
+		create_box(pos, Vector3(9, float(pos.y) * 2.0, 9), tint, true)
+		add_windows(pos, i)
+		i += 1
+
+	create_box(Vector3(-10, 1.3, 8), Vector3(5, 2.6, 3), Color(0.18, 0.12, 0.09), true)
+	create_box(Vector3(-10, 3.0, 8), Vector3(5.4, 0.18, 3.4), Color(0.95, 0.48, 0.12), false)
+	create_box(Vector3(10, 1.1, 8), Vector3(7, 2.2, 2.2), Color(0.08, 0.22, 0.25), true)
+	for x in range(-20, 21, 5):
+		create_streetlight(Vector3(x, 0, 5 if x % 2 == 0 else -5), i)
+		i += 1
+
+	var billboard_mat := StandardMaterial3D.new()
+	billboard_mat.albedo_color = Color(0.05, 0.75, 0.9)
+	billboard_mat.emission_enabled = true
+	billboard_mat.emission = Color(0.05, 0.75, 0.9)
+	billboard_mat.emission_energy_multiplier = 2.0
+	create_box(Vector3(18, 4.5, -18), Vector3(5, 2.2, 0.2), Color(0.05, 0.75, 0.9), false).material_override = billboard_mat
+
+func create_box(pos: Vector3, size: Vector3, color: Color, collision: bool) -> MeshInstance3D:
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	mesh.mesh = box
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.65
+	mat.metallic = 0.15 if collision else 0.05
+	mesh.material_override = mat
+	mesh.position = pos
+	add_child(mesh)
+	if collision:
+		var body := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		var box_shape := BoxShape3D.new()
+		box_shape.size = size
+		shape.shape = box_shape
+		body.position = pos
+		add_child(body)
+		body.add_child(shape)
+	return mesh
+
+func add_windows(pos: Vector3, seed: int) -> void:
+	for y in range(2, int(pos.y * 2.0), 3):
+		for x in range(-3, 4, 2):
+			var window := MeshInstance3D.new()
+			var box := BoxMesh.new()
+			box.size = Vector3(0.8, 1.0, 0.08)
+			window.mesh = box
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color(0.05, 0.18, 0.25)
+			mat.emission_enabled = true
+			mat.emission = Color(0.2, 0.65, 0.85)
+			mat.emission_energy_multiplier = 1.2 if (x + y + seed) % 3 == 0 else 0.25
+			window.material_override = mat
+			window.position = pos + Vector3(x, y - pos.y + 1.0, -4.55)
+			add_child(window)
+
+func create_streetlight(pos: Vector3, seed: int) -> void:
+	create_cylinder(pos + Vector3(0, 1.8, 0), 0.08, 3.6, Color(0.16, 0.19, 0.22))
+	var lamp := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 0.18
+	sphere.height = 0.36
+	lamp.mesh = sphere
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.45, 0.85, 1.0)
+	mat.emission_enabled = true
+	mat.emission = Color(0.45, 0.85, 1.0)
+	mat.emission_energy_multiplier = 3.0
+	lamp.material_override = mat
+	lamp.position = pos + Vector3(0, 3.7, 0)
+	add_child(lamp)
+
+func create_cylinder(pos: Vector3, radius: float, height: float, color: Color) -> MeshInstance3D:
+	var mesh := MeshInstance3D.new()
+	var cylinder := CylinderMesh.new()
+	cylinder.top_radius = radius
+	cylinder.bottom_radius = radius
+	cylinder.height = height
+	mesh.mesh = cylinder
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.metallic = 0.25
+	mesh.material_override = mat
+	mesh.position = pos
+	add_child(mesh)
+	return mesh
+
+func create_actors() -> void:
+	player_body = CharacterBody3D.new()
+	player_body.name = "Emerson"
+	player_body.position = Vector3(0, 1, 12)
+	add_child(player_body)
+	var collision := CollisionShape3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.38
+	shape.height = 1.7
+	collision.shape = shape
+	collision.position.y = 0.85
+	player_body.add_child(collision)
+	player_model = load_character("emerson")
+	player_body.add_child(player_model)
+
+	spring = SpringArm3D.new()
+	spring.spring_length = 7.0
+	spring.margin = 0.35
+	spring.rotation_degrees = Vector3(camera_pitch, 0, 0)
+	player_body.add_child(spring)
+	camera = Camera3D.new()
+	camera.current = true
+	camera.fov = 55.0
+	spring.add_child(camera)
+
+	var diamond_body := Node3D.new()
+	diamond_body.name = "Diamond"
+	diamond_body.position = diamond_pos
+	add_child(diamond_body)
+	diamond_model = load_character("diamond")
+	diamond_body.add_child(diamond_model)
+
+func load_character(kind: String) -> Node3D:
+	var path := "res://assets/models/" + kind + ".glb"
+	if not ResourceLoader.exists(path):
+		return Node3D.new()
+	var packed := load(path)
+	var instance: Node3D = packed.instantiate()
+	instance.scale = Vector3.ONE
+	return instance
+
+func clear_dynamic() -> void:
+	for item in collectibles:
+		if item.get("node") is Node:
+			item["node"].queue_free()
+	collectibles.clear()
+	for item in enemies:
+		if item.get("node") is Node:
+			item["node"].queue_free()
+	enemies.clear()
+	projectiles.clear()
+	deaths.clear()
+	interactables.clear()
+	citizens.clear()
+
+func spawn_collectibles() -> void:
+	var spots := [
+		Vector3(-8, 1, 6), Vector3(8, 1, 4), Vector3(14, 1, -5),
+		Vector3(-14, 1, -8), Vector3(4, 1, -14), Vector3(-5, 1, -18),
+		Vector3(17, 1, 10), Vector3(-18, 1, 14),
+	]
+	var count := int(chapter().get("collectibles", 5))
+	for i in range(count):
+		var pos: Vector3 = spots[(i + chapter_idx * 2) % spots.size()]
+		var node := create_crystal(pos)
+		collectibles.append({"node": node, "pos": pos, "taken": false})
+
+func create_crystal(pos: Vector3) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.28
+	mesh.height = 0.56
+	node.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(1.0, 0.65, 0.18)
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.45, 0.08)
+	mat.emission_energy_multiplier = 2.5
+	mat.roughness = 0.18
+	node.material_override = mat
+	node.position = pos
+	add_child(node)
+	return node
+
+func spawn_enemies() -> void:
+	var spots := [
+		Vector3(8, 1, 8), Vector3(-8, 1, 4), Vector3(12, 1, -12),
+		Vector3(-12, 1, -10), Vector3(16, 1, 0), Vector3(-16, 1, 8),
+	]
+	var count := int(chapter().get("enemies", 2))
+	for i in range(count):
+		spawn_sentinel(spots[i % spots.size()], false)
+	var needs_boss := chapter_idx >= 3
+	if needs_boss:
+		spawn_sentinel(Vector3(18, 1, -18), true)
+
+func spawn_sentinel(pos: Vector3, boss: bool) -> void:
+	var body := CharacterBody3D.new()
+	body.position = pos
+	var collision := CollisionShape3D.new()
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.42 if boss else 0.34
+	shape.height = 1.8 if boss else 1.5
+	collision.shape = shape
+	collision.position.y = 0.85
+	body.add_child(collision)
+	var model := load_character("sentinel")
+	model.scale = Vector3.ONE * (1.28 if boss else 1.0)
+	body.add_child(model)
+	add_child(body)
+	var hp_scale := 1.0 + chapter_idx * 0.22 + difficulty() * 0.35
+	var hp := (620.0 if boss else 120.0) * hp_scale
+	enemies.append({"node": body, "model": model, "hp": hp, "max_hp": hp, "cool": randf_range(0.5, 1.5), "boss": boss, "stun": 0.0})
+
+func respawn_checkpoint() -> void:
+	player_hp = 100.0 + float(level - 1) * 12.0
+	player_energy = 100.0
+	player_body.position = checkpoint_pos
+	state = "play"
+	show_only(hud)
+	audio.play_music("gameplay_music")
+
+func do_jump() -> void:
+	if player_body.is_on_floor():
+		jump_vel = 6.2
 
 func do_pulse() -> void:
-	if state != "play" or not player.try_pulse():
+	if pulse_cooldown > 0.0 or player_energy < 25.0:
 		return
+	pulse_cooldown = 2.4
+	player_energy -= 25.0
 	audio.sfx("pulse")
-	player.attack_timer = 0.35
-	add_effect(player.pos, Color(0.2, 0.95, 1), 215.0)
-	for e in enemies:
-		if player.pos.distance_to(e["pos"]) < 215.0:
-			damage_enemy(e, 24.0 + float(level) * 3.0, true)
-	enemies = enemies.filter(func(e): return float(e["hp"]) > 0.0)
-	if not echo_done and player.pos.distance_to(echo_pos) < 210.0:
-		echo_done = true
-		trust_echo += 1
-		add_floater(echo_pos + Vector2(-80, -90), "MEMORY ECHO REVEALED", Color(0.5, 0.95, 1))
+	for enemy in enemies:
+		var dist: float = enemy["node"].position.distance_to(player_body.position)
+		if dist < 4.5:
+			damage_enemy(enemy, 35.0)
+	var obj := mission.current()
+	if str(obj.get("type", "")) == "echo" and player_body.position.distance_to(echo_pos) < 5.0:
 		emit_event("echo")
 
 func do_burst() -> void:
-	if state != "play" or not player.try_burst():
+	if burst_cooldown > 0.0 or player_energy < 15.0:
 		return
+	burst_cooldown = 0.55
+	player_energy -= 15.0
 	audio.sfx("burst")
-	player.attack_timer = 0.3
-	add_effect(player.pos + player.facing * 70.0, Color(1, 0.75, 0.25), 105.0)
-	for e in enemies:
-		var to_enemy: Vector2 = e["pos"] - player.pos
-		if to_enemy.length() < 155.0 and (to_enemy.normalized().dot(player.facing) > 0.15 or to_enemy.length() < 72.0):
-			e["pos"] = e["pos"] + to_enemy.normalized() * 26.0
-			damage_enemy(e, 36.0 + float(level) * 4.0, false)
-	enemies = enemies.filter(func(e): return float(e["hp"]) > 0.0)
-
-func damage_enemy(e: Dictionary, amount: float, stun: bool) -> void:
-	e["hp"] = float(e["hp"]) - amount
-	e["flash"] = 0.18
-	if stun:
-		e["stun"] = 2.2
-	add_floater(e["pos"] + Vector2(-24, -105), str(int(amount)), Color(1, 0.85, 0.3))
-	if float(e["hp"]) <= 0.0 and not bool(e.get("counted", false)):
-		e["counted"] = true
-		gain_xp(90 if bool(e["boss"]) else 28)
-		shards += 12 if bool(e["boss"]) else 4
-		add_effect(e["pos"], Color(1, 0.4, 0.3), 130.0)
-		deaths.append({"pos": e["pos"], "timer": 0.9, "boss": bool(e["boss"])})
-		audio.sfx("enemy_death")
-		emit_event("boss" if bool(e["boss"]) else "defeat")
+	var forward := -player_body.global_transform.basis.z
+	for enemy in enemies:
+		var to_enemy: Vector3 = enemy["node"].position - player_body.position
+		if to_enemy.length() < 4.0 and forward.dot(to_enemy.normalized()) > 0.15:
+			damage_enemy(enemy, 42.0)
 
 func do_shield() -> void:
-	if state == "play" and player.try_shield(shield_unlocked()):
-		audio.sfx("shield")
-		add_effect(player.pos, Color(0.4, 0.8, 1), 82.0)
+	if chapter_idx < 1 or player_energy < 20.0 or shield_time > 0.0:
+		return
+	shield_time = 2.6
+	player_energy -= 20.0
+	audio.sfx("shield")
 
 func do_dash() -> void:
-	if state == "play" and player.try_dash(dash_unlocked()):
-		audio.sfx("dash")
+	if chapter_idx < 2 or dash_cooldown > 0.0 or player_energy < 12.0:
+		return
+	dash_time = 0.22
+	dash_cooldown = 1.1
+	player_energy -= 12.0
+	audio.sfx("dash")
 
 func do_interact() -> void:
-	if state != "play":
-		return
-	player.interact_timer = 0.4
-	if player.pos.distance_to(diamond_pos) < 110.0:
+	var obj := mission.current()
+	if str(obj.get("type", "")) == "talk" and player_body.position.distance_to(diamond_pos) < 3.0:
 		trust_diamond += 1
 		diamond_following = true
-		add_floater(diamond_pos + Vector2(-70, -140), "Diamond: I have your back.", Color(1, 0.85, 0.4))
-		if str(mission.current().get("type", "")) == "talk":
-			emit_event("talk")
-	elif player.pos.distance_to(exit_pos) < 110.0:
-		if str(mission.current().get("type", "")) == "reach":
-			emit_event("reach")
-		else:
-			add_floater(exit_pos + Vector2(-100, -120), "Finish the objective first", Color.WHITE)
-	elif player.pos.distance_to(echo_pos) < 160.0:
-		add_floater(echo_pos + Vector2(-90, -100), "ECHO: Use PULSE here.", Color(0.5, 0.95, 1))
-	else:
-		for c in citizens:
-			if player.pos.distance_to(c["pos"]) < 100.0:
-				trust_diamond += 0
-				add_floater(c["pos"] + Vector2(-150, -125), str(c["line"]), Color(0.9, 0.95, 1))
-				return
-		for item in interactables:
-			if not bool(item["used"]) and player.pos.distance_to(item["pos"]) < 105.0:
-				item["used"] = true
-				if str(item["kind"]) == "shelter":
-					player.heal(35.0)
-					add_floater(item["pos"] + Vector2(-70, -110), "Shelter rest +35 HP", Color(0.45, 1, 0.55))
-				elif str(item["kind"]) == "kiosk":
-					shards += 8
-					add_floater(item["pos"] + Vector2(-70, -110), "Kiosk cache +8 shards", Color(1, 0.85, 0.3))
-				else:
-					gain_xp(20)
-					trust_echo += 1
-					add_floater(item["pos"] + Vector2(-90, -110), "ECHO decoded terminal +20 XP", Color(0.5, 0.95, 1))
-				audio.sfx("pickup")
-				return
-		hint_text = "ECHO: " + mission.label() + ". Follow the gold marker."
-		hint_timer = 3.2
+		emit_event("talk")
+	if str(obj.get("type", "")) == "reach" and player_body.position.distance_to(exit_pos) < 3.5:
+		emit_event("reach")
 
-func do_jump() -> void:
-	if state == "play" and player.try_jump():
-		audio.sfx("dash")
-
-func respawn_checkpoint() -> void:
-	player.pos = checkpoint_pos
-	player.hp = max(player.max_hp * 0.7, 40.0)
-	player.energy = 100.0
-	player.jump_height = 0.0
-	player.jump_vel = 0.0
-	projectiles.clear()
-	for e in enemies:
-		e["pos"] = e["home"]
-		e["stun"] = 0.0
-	effects.clear()
-	fade_alpha = 1.0
-	state = "play"
-	audio.play_music("gameplay_music")
-	audio.play_ambience("rain_ambience")
-
-func do_medkit() -> void:
-	if state != "play":
-		return
-	if medkits > 0 and player.hp < player.max_hp:
-		medkits -= 1
-		player.heal(45.0)
-		audio.sfx("pickup")
-		add_floater(player.pos + Vector2(-35, -130), "+45 HP", Color(0.45, 1, 0.55))
-	else:
-		add_floater(player.pos + Vector2(-70, -130), "No medkit needed", Color.WHITE)
+func damage_enemy(enemy: Dictionary, amount: float) -> void:
+	enemy["hp"] = max(0.0, float(enemy["hp"]) - amount)
+	enemy["stun"] = 0.3
+	if float(enemy["hp"]) <= 0.0:
+		var pos: Vector3 = enemy["node"].position
+		deaths.append({"pos": pos, "boss": bool(enemy["boss"]), "timer": 0.9})
+		enemy["node"].queue_free()
+		audio.sfx("enemy_death")
+		emit_event("boss" if bool(enemy["boss"]) else "defeat")
+	enemies = enemies.filter(func(item): return float(item["hp"]) > 0.0)
 
 func _process(delta: float) -> void:
 	time += delta
-	fade_alpha = max(0.0, fade_alpha - delta * 1.8)
-	hint_timer = max(0.0, hint_timer - delta)
-	for d in deaths:
-		d["timer"] = float(d["timer"]) - delta
-	deaths = deaths.filter(func(d): return float(d["timer"]) > 0.0)
-	shake = max(0.0, shake - delta * 26.0)
-	for fx in effects:
-		fx["r"] = float(fx["r"]) + delta * 360.0
-		fx["life"] = float(fx["life"]) - delta
-	effects = effects.filter(func(fx): return float(fx["life"]) > 0.0)
-	for f in floaters:
-		f["pos"] = f["pos"] + Vector2(0, -34) * delta
-		f["life"] = float(f["life"]) - delta
-	floaters = floaters.filter(func(f): return float(f["life"]) > 0.0)
+	shield_time = max(0.0, shield_time - delta)
+	dash_time = max(0.0, dash_time - delta)
+	dash_cooldown = max(0.0, dash_cooldown - delta)
+	burst_cooldown = max(0.0, burst_cooldown - delta)
+	pulse_cooldown = max(0.0, pulse_cooldown - delta)
+	player_energy = min(100.0, player_energy + delta * 11.0)
 	if state == "splash":
 		splash_timer += delta
-		if splash_timer > 2.4:
+		if splash_timer > 2.2:
 			state = "menu"
-	if state == "play":
+			show_only(menu_root)
+	elif state == "play":
 		update_play(delta)
-	queue_redraw()
+	elif state == "dialogue":
+		update_companions(delta)
 
 func update_play(delta: float) -> void:
 	var move := Vector2.ZERO
@@ -415,682 +531,560 @@ func update_play(delta: float) -> void:
 		move.y -= 1.0
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
 		move.y += 1.0
-	if joy_active and joy_vector.length() > 0.12:
+	if joy_active:
 		move = joy_vector
-	var sprint := Input.is_key_pressed(KEY_SHIFT)
-	player.update(delta, move, sprint, BOUNDS, WorldRenderer.obstacles(chapter_idx))
-	if player.moving and player.jump_height <= 0.0:
-		footstep_timer -= delta
-		if footstep_timer <= 0.0:
-			footstep_timer = 0.27 if sprint else 0.36
-			audio.sfx("footstep", 0.35)
-	for c in citizens:
-		c["phase"] = float(c["phase"]) + delta * 0.55
-		c["pos"] = c["home"] + Vector2(sin(float(c["phase"])) * 58.0, cos(float(c["phase"]) * 0.8) * 16.0)
-	check_boss_spawn()
-	var obj_type := str(mission.current().get("type", ""))
-	if obj_type == "talk" and player.pos.distance_to(diamond_pos) < 92.0:
-		trust_diamond += 1
-		diamond_following = true
-		emit_event("talk")
-	if obj_type == "reach" and player.pos.distance_to(exit_pos) < 82.0:
-		emit_event("reach")
-	draw_arc(checkpoint_pos + Vector2(0, -8), 34.0 + sin(time * 3.0) * 5.0, 0, TAU, 40, Color(0.45, 1, 0.65, 0.8), 3.0)
-	UiKit.text(self, checkpoint_pos + Vector2(-52, -58), "CHECKPOINT", 17, Color(0.55, 1, 0.7))
-	for item in interactables:
-		var ip: Vector2 = item["pos"]
-		var col := Color(0.4, 0.45, 0.5) if bool(item["used"]) else Color(0.8, 0.45, 1)
-		draw_rect(Rect2(ip.x - 26, ip.y - 74, 52, 74), Color(0.05, 0.1, 0.2, 0.92))
-		draw_rect(Rect2(ip.x - 26, ip.y - 74, 52, 74), col, false, 3.0)
-		draw_circle(ip + Vector2(0, -48), 9, col)
-		UiKit.text(self, ip + Vector2(-34, -84), str(item["label"]), 16, col)
-	for c in citizens:
-		draw_sprite(tex["diamond"], c["pos"], 104, sin(float(c["phase"])) < 0.0, Color(0.75, 0.8, 0.95, 0.92))
-		UiKit.text(self, c["pos"] + Vector2(-34, -112), "Citizen", 16, Color(0.85, 0.92, 1))
-	for c in collectibles:
-		if not bool(c["taken"]) and player.pos.distance_to(c["pos"]) < 46.0:
-			c["taken"] = true
-			shards += 3
-			gain_xp(8)
-			audio.sfx("pickup")
-			add_floater(c["pos"] + Vector2(-20, -50), "+3 shards", Color(1, 0.85, 0.3))
-			emit_event("collect")
-	if diamond_following:
-		var follow_target := player.pos - player.facing * 92.0 + Vector2(0, 26)
-		var to_target := follow_target - diamond_pos
-		if to_target.length() > 64.0:
-			diamond_pos += to_target.normalized() * min(228.0 * delta, to_target.length())
-		diamond_zap_cool -= delta
-		if diamond_zap_cool <= 0.0:
-			diamond_zap_cool = 3.6
-			var nearest: Dictionary = {}
-			var best := 270.0
-			for e in enemies:
-				var d := diamond_pos.distance_to(e["pos"])
-				if d < best:
-					best = d
-					nearest = e
-			if not nearest.is_empty():
-				add_effect(nearest["pos"], Color(0.75, 0.45, 1), 62.0)
-				add_floater(diamond_pos + Vector2(-60, -145), "Diamond zap!", Color(0.85, 0.6, 1))
-				damage_enemy(nearest, 11.0 + float(trust_diamond), false)
-				enemies = enemies.filter(func(e): return float(e["hp"]) > 0.0)
-	# projectiles
-	for pr in projectiles:
-		pr["pos"] = pr["pos"] + pr["vel"] * delta
-		pr["life"] = float(pr["life"]) - delta
-		if float(pr["life"]) > 0.0 and pr["pos"].distance_to(player.pos + Vector2(0, -55)) < 36.0:
-			pr["life"] = 0.0
-			if player.airborne():
-				add_floater(player.pos + Vector2(-42, -165), "Dodged!", Color(0.6, 0.98, 1))
-			else:
-				var dealt_p := player.take_damage(11.0)
-				if dealt_p > 0.0:
-					audio.sfx("hit")
-					add_floater(player.pos + Vector2(-24, -130), "-" + str(int(dealt_p)), Color(1, 0.45, 0.4))
-	projectiles = projectiles.filter(func(pr): return float(pr["life"]) > 0.0)
-	var spawned: Array = []
-	for e in enemies:
-		var result := SentinelAI.update(e, delta, player.pos, BOUNDS)
-		if bool(result.get("alert", false)):
-			audio.sfx("enemy_alert", 0.5)
-		if bool(result.get("shoot", false)):
-			audio.sfx("shoot", 0.6)
-			var dir: Vector2 = (player.pos + Vector2(0, -55) - (e["pos"] + Vector2(0, -80))).normalized()
-			projectiles.append({"pos": e["pos"] + Vector2(0, -80), "vel": dir * 330.0, "life": 2.2})
-		if bool(result.get("attack", false)) and player.airborne():
-			add_floater(player.pos + Vector2(-42, -165), "Dodged!", Color(0.6, 0.98, 1))
-		elif bool(result.get("attack", false)):
-			var dealt := player.take_damage(float(e["dmg"]))
-			if dealt > 0.0:
-				audio.sfx("hit")
-				if bool(settings.get("screen_shake", true)):
-					shake = 6.0
-				add_floater(player.pos + Vector2(-24, -130), "-" + str(int(dealt)), Color(1, 0.45, 0.4))
-		if bool(result.get("radial", false)):
-			add_effect(e["pos"], Color(1, 0.3, 0.25), 245.0)
-			audio.sfx("pulse")
-			if player.pos.distance_to(e["pos"]) < 245.0:
-				player.take_damage(18.0)
-		if bool(result.get("summon", false)):
-			spawned.append(SentinelAI.make_enemy(e["pos"] + Vector2(-130, 60), chapter_idx, difficulty(), false))
-			spawned.append(SentinelAI.make_enemy(e["pos"] + Vector2(130, 60), chapter_idx, difficulty(), false))
-			add_floater(e["pos"] + Vector2(-90, -170), "WARDEN SUMMONS SENTINELS", Color(1, 0.4, 0.35))
-	for e in spawned:
-		enemies.append(e)
-	if player.hp <= 0.0:
+
+	sprinting = Input.is_key_pressed(KEY_SHIFT) or move.length() > 0.98
+	var world_move := Vector3.ZERO
+	if move.length() > 0.12:
+		move = move.normalized()
+		var forward := Vector3(-sin(camera_yaw), 0, -cos(camera_yaw))
+		var right := Vector3(cos(camera_yaw), 0, -sin(camera_yaw))
+		world_move = (right * move.x + forward * -move.y).normalized()
+	var speed := 6.4 if sprinting else 4.2
+	if dash_time > 0.0:
+		speed = 14.0
+	player_body.velocity.x = world_move.x * speed
+	player_body.velocity.z = world_move.z * speed
+	if not player_body.is_on_floor():
+		player_body.velocity.y -= 20.0 * delta
+	else:
+		player_body.velocity.y = -1.0
+		if jump_vel > 0.0:
+			player_body.velocity.y = jump_vel
+			jump_vel = 0.0
+	player_body.move_and_slide()
+	player_body.position.x = clamp(player_body.position.x, -24.0, 24.0)
+	player_body.position.z = clamp(player_body.position.z, -24.0, 24.0)
+	if world_move.length() > 0.1:
+		player_body.rotation.y = atan2(world_move.x, world_move.z)
+		play_character_anim(player_model, "Run" if sprinting else "Walk")
+	else:
+		play_character_anim(player_model, "Idle")
+
+	update_camera(delta)
+	update_collectibles()
+	update_companions(delta)
+	update_enemies(delta)
+	update_objectives()
+	update_hud()
+
+	if player_hp <= 0.0:
 		state = "gameover"
+		show_only(gameover_root)
 		audio.sfx("defeat")
-		audio.play_music("menu_music")
 		audio.stop_ambience()
+
+func update_camera(delta: float) -> void:
+	spring.position = Vector3(0, 1.2, 0)
+	spring.rotation_degrees = Vector3(camera_pitch, camera_yaw, 0)
+	camera_yaw = lerp(camera_yaw, camera_yaw, 1.0)
+
+func update_collectibles() -> void:
+	for item in collectibles:
+		if bool(item["taken"]):
+			continue
+		var node: MeshInstance3D = item["node"]
+		node.rotation.y += 0.025
+		node.position.y = float(item["pos"].y) + sin(time * 3.0 + node.position.x) * 0.12
+		if player_body.position.distance_to(node.position) < 1.5:
+			item["taken"] = true
+			node.queue_free()
+			shards += 3
+			xp += 8
+			audio.sfx("pickup")
+			emit_event("collect")
+
+func update_companions(delta: float) -> void:
+	if diamond_model == null:
+		return
+	var diamond_body: Node3D = diamond_model.get_parent()
+	if diamond_following:
+		var target := player_body.position - player_body.global_transform.basis.z * 2.2
+		var offset: Vector3 = target - diamond_body.position
+		if offset.length() > 0.8:
+			diamond_body.position += offset.normalized() * min(delta * 2.8, offset.length())
+			diamond_body.rotation.y = atan2(offset.x, offset.z)
+			play_character_anim(diamond_model, "Walk")
+		else:
+			play_character_anim(diamond_model, "Idle")
+	else:
+		diamond_pos = diamond_body.position
+
+func update_enemies(delta: float) -> void:
+	for enemy in enemies:
+		enemy["cool"] = max(0.0, float(enemy["cool"]) - delta)
+		enemy["stun"] = max(0.0, float(enemy["stun"]) - delta)
+		if float(enemy["stun"]) > 0.0:
+			continue
+		var body: CharacterBody3D = enemy["node"]
+		var diff := player_body.position - body.position
+		diff.y = 0.0
+		if diff.length() < 14.0:
+			var dir := diff.normalized()
+			var speed := 2.7 if bool(enemy["boss"]) else 2.1
+			body.velocity.x = dir.x * speed
+			body.velocity.z = dir.z * speed
+			body.move_and_slide()
+			body.rotation.y = atan2(dir.x, dir.z)
+			play_character_anim(enemy["model"], "Run")
+			if diff.length() < 1.8 and float(enemy["cool"]) <= 0.0:
+				enemy["cool"] = 1.2
+				var damage := 18.0 if bool(enemy["boss"]) else 12.0
+				if shield_time <= 0.0:
+					player_hp -= damage
+				else:
+					player_hp -= damage * 0.25
+				audio.sfx("hit")
+
+func update_objectives() -> void:
+	var obj := mission.current()
+	var kind := str(obj.get("type", ""))
+	if kind == "talk" and player_body.position.distance_to(diamond_pos) < 2.8:
+		do_interact()
+	if kind == "reach" and player_body.position.distance_to(exit_pos) < 3.0:
+		do_interact()
+	if kind == "echo" and player_body.position.distance_to(echo_pos) < 3.0:
+		pass
+
+func play_character_anim(model: Node3D, preferred: String) -> void:
+	if model == null:
+		return
+	var players := model.find_children("*", "AnimationPlayer", true, false)
+	if players.is_empty():
+		return
+	var player_anim: AnimationPlayer = players[0]
+	var names: Array = player_anim.get_animation_list()
+	var target := ""
+	for name in names:
+		if str(name).findn(preferred) >= 0:
+			target = str(name)
+			break
+	if target == "" and names.size() > 0:
+		target = str(names[0])
+	if target != "" and player_anim.current_animation != target:
+		player_anim.play(target)
+
+func create_ui() -> void:
+	ui = CanvasLayer.new()
+	add_child(ui)
+
+	splash_root = Control.new()
+	splash_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.add_child(splash_root)
+	add_full_background(splash_root, Color(0.01, 0.03, 0.07, 1.0))
+	var splash_icon := TextureRect.new()
+	splash_icon.texture = load("res://assets/branding/logo.jpg")
+	splash_icon.position = Vector2(460, 70)
+	splash_icon.size = Vector2(360, 360)
+	splash_icon.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	splash_root.add_child(splash_icon)
+	add_label(splash_root, "GilesTech Studios", Vector2(430, 470), 42, Color.WHITE)
+	add_label(splash_root, "SUPERCELL: CALDER 2038", Vector2(430, 530), 30, Color(0.45, 0.92, 1.0))
+
+	menu_root = Control.new()
+	menu_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.add_child(menu_root)
+	add_full_background(menu_root)
+
+	var brand := TextureRect.new()
+	brand.texture = load("res://icon.png")
+	brand.position = Vector2(760, 90)
+	brand.size = Vector2(330, 330)
+	brand.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+	menu_root.add_child(brand)
+	add_label(menu_root, "SUPERCELL", Vector2(70, 62), 68, Color(1.0, 0.75, 0.18))
+	add_label(menu_root, "CALDER 2038", Vector2(74, 138), 32, Color(0.45, 0.92, 1.0))
+	add_label(menu_root, "GilesTech Studios", Vector2(76, 180), 20, Color.WHITE)
+	var menu_box := VBoxContainer.new()
+	menu_box.position = Vector2(72, 240)
+	menu_box.size = Vector2(430, 390)
+	menu_box.add_theme_constant_override("separation", 12)
+	menu_root.add_child(menu_box)
+	add_menu_button(menu_box, "NEW GAME", _menu_new_game)
+	add_menu_button(menu_box, "CONTINUE", _menu_continue, bool(save.get("has_progress", false)))
+	add_menu_button(menu_box, "CHAPTERS", _menu_chapters)
+	add_menu_button(menu_box, "SETTINGS", _menu_settings)
+	add_menu_button(menu_box, "HOW TO PLAY", _menu_howto)
+	add_menu_button(menu_box, "CREDITS", _menu_credits)
+
+	chapters_root = create_overlay_panel()
+	ui.add_child(chapters_root)
+	chapters_root.visible = false
+	add_label(chapters_root, "CHAPTERS", Vector2(500, 70), 46, Color(1, 0.82, 0.3))
+	for i in range(chapters.size()):
+		var ch: Dictionary = chapters[i]
+		var unlocked := i <= int(save.get("chapter_unlocked", 0))
+		var chapter_button := Button.new()
+		chapter_button.position = Vector2(300, 140 + i * 78)
+		chapter_button.size = Vector2(680, 58)
+		chapter_button.text = str(ch.get("title", "")) if unlocked else "LOCKED"
+		chapter_button.disabled = not unlocked
+		chapter_button.pressed.connect(start_chapter.bind(i))
+		chapters_root.add_child(chapter_button)
+	add_center_button(chapters_root, "BACK", 540, func(): show_only(menu_root))
+
+	howto_root = create_overlay_panel()
+	ui.add_child(howto_root)
+	howto_root.visible = false
+	add_label(howto_root, "HOW TO PLAY", Vector2(470, 70), 46, Color(1, 0.82, 0.3))
+	var howto_lines := [
+		"WASD / arrows or left-side touch drag: move",
+		"Shift: sprint  |  F/J: burst  |  Q: resonance pulse",
+		"K: shield  |  L: dash  |  E: interact",
+		"Space: jump  |  H: medkit  |  P / Esc: pause",
+		"Collect shards, follow gold objectives, and defeat Sentinels.",
+	]
+	for i in range(howto_lines.size()):
+		add_label(howto_root, howto_lines[i], Vector2(250, 160 + i * 58), 24, Color.WHITE)
+	add_center_button(howto_root, "BACK", 520, func(): show_only(menu_root))
+
+	credits_root = create_overlay_panel()
+	ui.add_child(credits_root)
+	credits_root.visible = false
+	add_label(credits_root, "CREDITS", Vector2(520, 90), 46, Color(1, 0.82, 0.3))
+	var credit_lines := [
+		"SUPERCELL: Calder 2038",
+		"GilesTech Studios",
+		"Original rigged character and environment assets",
+		"Godot 4  |  GDScript  |  Open-source production tools",
+		"Original synthesized audio  |  Offline campaign",
+	]
+	for i in range(credit_lines.size()):
+		add_label(credits_root, credit_lines[i], Vector2(320, 180 + i * 54), 24, Color.WHITE)
+	add_center_button(credits_root, "BACK", 520, func(): show_only(menu_root))
+
+	hud = Control.new()
+	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.visible = false
+	ui.add_child(hud)
+	add_full_background(hud, Color(0, 0, 0, 0.0))
+	var hud_panel := ColorRect.new()
+	hud_panel.position = Vector2(18, 16)
+	hud_panel.size = Vector2(330, 94)
+	hud_panel.color = Color(0.02, 0.06, 0.11, 0.82)
+	hud.add_child(hud_panel)
+	add_label(hud, "EMERSON", Vector2(34, 28), 22, Color.WHITE)
+	var hp_bg := ColorRect.new()
+	hp_bg.position = Vector2(34, 54)
+	hp_bg.size = Vector2(290, 16)
+	hp_bg.color = Color(0.12, 0.14, 0.16)
+	hp_bg.name = "HP_BG"
+	hud.add_child(hp_bg)
+	var hp_bar := ColorRect.new()
+	hp_bar.position = Vector2(34, 54)
+	hp_bar.size = Vector2(290, 16)
+	hp_bar.color = Color(0.35, 0.95, 0.45)
+	hp_bar.name = "HP"
+	hud.add_child(hp_bar)
+	var energy_bar := ColorRect.new()
+	energy_bar.position = Vector2(34, 76)
+	energy_bar.size = Vector2(290, 12)
+	energy_bar.color = Color(0.25, 0.85, 1.0)
+	energy_bar.name = "ENERGY"
+	hud.add_child(energy_bar)
+	add_label(hud, "SHARDS", Vector2(920, 28), 22, Color(1, 0.82, 0.35)).name = "SHARDS"
+	add_action_button(hud, "BURST", Vector2(1160, 590), 54, do_burst)
+	add_action_button(hud, "PULSE", Vector2(1042, 628), 44, do_pulse)
+	add_action_button(hud, "SHIELD", Vector2(1160, 462), 42, do_shield)
+	add_action_button(hud, "DASH", Vector2(1042, 500), 42, do_dash)
+	add_action_button(hud, "USE", Vector2(928, 628), 38, do_interact)
+	add_action_button(hud, "JUMP", Vector2(928, 520), 38, do_jump)
+	add_action_button(hud, "II", Vector2(1218, 32), 28, _pause_game)
+
+	dialogue_root = create_overlay_panel()
+	ui.add_child(dialogue_root)
+	dialogue_root.visible = false
+	add_label(dialogue_root, "", Vector2(90, 520), 28, Color(0.45, 0.95, 1)).name = "SPEAKER"
+	add_label(dialogue_root, "", Vector2(90, 566), 25, Color.WHITE).name = "DIALOGUE_TEXT"
+	var dialogue_continue := Button.new()
+	dialogue_continue.position = Vector2(1080, 640)
+	dialogue_continue.size = Vector2(150, 44)
+	dialogue_continue.text = "CONTINUE"
+	dialogue_continue.pressed.connect(_advance_dialogue)
+	dialogue_root.add_child(dialogue_continue)
+
+	pause_root = create_overlay_panel()
+	ui.add_child(pause_root)
+	pause_root.visible = false
+	add_label(pause_root, "PAUSED", Vector2(520, 160), 54, Color(1, 0.82, 0.3))
+	add_center_button(pause_root, "RESUME", 250, _resume_game)
+	add_center_button(pause_root, "SETTINGS", 318, _menu_settings)
+	add_center_button(pause_root, "RESTART CHAPTER", 386, func(): start_chapter(chapter_idx))
+	add_center_button(pause_root, "SAVE AND MENU", 454, _save_and_menu)
+
+	complete_root = create_overlay_panel()
+	ui.add_child(complete_root)
+	complete_root.visible = false
+	add_label(complete_root, "CHAPTER COMPLETE", Vector2(410, 180), 44, Color(1, 0.82, 0.3)).name = "COMPLETE_TITLE"
+	add_center_button(complete_root, "NEXT CHAPTER", 300, _next_chapter)
+	add_center_button(complete_root, "REPLAY CHAPTER", 368, func(): start_chapter(chapter_idx))
+	add_center_button(complete_root, "MAIN MENU", 436, _save_and_menu)
+
+	settings_root = create_overlay_panel()
+	ui.add_child(settings_root)
+	settings_root.visible = false
+	add_label(settings_root, "SETTINGS", Vector2(500, 100), 48, Color(1, 0.82, 0.3))
+	add_setting_row(settings_root, "Music", "MUSIC", 190)
+	add_setting_row(settings_root, "Sound", "SFX", 250)
+	add_setting_row(settings_root, "Graphics", "QUALITY", 310)
+	add_setting_row(settings_root, "Subtitles", "SUBTITLES", 370)
+	add_setting_row(settings_root, "Screen shake", "SHAKE", 430)
+	add_center_button(settings_root, "BACK", 520, _settings_back)
+
+	gameover_root = create_overlay_panel()
+	ui.add_child(gameover_root)
+	gameover_root.visible = false
+	add_label(gameover_root, "SIGNAL LOST", Vector2(420, 180), 58, Color(1, 0.42, 0.38))
+	add_center_button(gameover_root, "RESPAWN AT CHECKPOINT", 300, respawn_checkpoint)
+	add_center_button(gameover_root, "RESTART CHAPTER", 368, func(): start_chapter(chapter_idx))
+	add_center_button(gameover_root, "MAIN MENU", 436, _save_and_menu)
+
+	choice_root = create_overlay_panel()
+	ui.add_child(choice_root)
+	choice_root.visible = false
+	add_label(choice_root, "THE FINAL CHOICE", Vector2(390, 150), 46, Color(1, 0.82, 0.3))
+	add_label(choice_root, "Broadcast Calder's memory or keep the archive locked?", Vector2(300, 220), 26, Color.WHITE)
+	add_center_button(choice_root, "BROADCAST ARCHIVE", 330, func(): choose_ending(true))
+	add_center_button(choice_root, "LOCK ARCHIVE", 398, func(): choose_ending(false))
+
+	ending_root = create_overlay_panel()
+	ui.add_child(ending_root)
+	ending_root.visible = false
+	add_label(ending_root, "SUPERCELL", Vector2(500, 160), 48, Color(1, 0.82, 0.3))
+	add_label(ending_root, "", Vector2(300, 230), 26, Color.WHITE).name = "ENDING_TEXT"
+	add_center_button(ending_root, "NEW GAME+", 390, start_new_game_plus)
+	add_center_button(ending_root, "MAIN MENU", 458, _save_and_menu)
+
+	show_only(menu_root)
+
+func add_full_background(root: Control, color: Color = Color(0.018, 0.045, 0.09, 0.97)) -> void:
+	var bg := ColorRect.new()
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.color = color
+	root.add_child(bg)
+	root.move_child(bg, 0)
+
+func create_overlay_panel() -> Control:
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0.01, 0.04, 0.08, 0.92)
+	root.add_child(bg)
+	return root
+
+func add_label(root: Control, text: String, pos: Vector2, size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.position = pos
+	label.size = Vector2(650, size + 20)
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	root.add_child(label)
+	return label
+
+func add_menu_button(parent: Control, text: String, callback: Callable, enabled: bool = true) -> void:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(430, 48)
+	button.text = text
+	button.disabled = not enabled
+	button.pressed.connect(callback)
+	parent.add_child(button)
+
+func add_center_button(root: Control, text: String, y: int, callback: Callable) -> void:
+	var button := Button.new()
+	button.position = Vector2(440, y)
+	button.size = Vector2(400, 54)
+	button.text = text
+	button.pressed.connect(callback)
+	root.add_child(button)
+
+func add_action_button(root: Control, text: String, pos: Vector2, radius: float, callback: Callable) -> void:
+	var button := Button.new()
+	button.position = pos - Vector2(radius, radius)
+	button.size = Vector2(radius * 2.0, radius * 2.0)
+	button.text = text
+	button.pressed.connect(callback)
+	root.add_child(button)
+
+func add_setting_row(root: Control, label_text: String, key: String, y: int) -> void:
+	add_label(root, label_text, Vector2(300, y), 26, Color.WHITE)
+	var minus := Button.new()
+	minus.position = Vector2(760, y)
+	minus.size = Vector2(64, 44)
+	minus.text = "-"
+	minus.pressed.connect(_setting_change.bind(key, -1))
+	root.add_child(minus)
+	var plus := Button.new()
+	plus.position = Vector2(850, y)
+	plus.size = Vector2(64, 44)
+	plus.text = "+"
+	plus.pressed.connect(_setting_change.bind(key, 1))
+	root.add_child(plus)
+
+func show_only(target: Control) -> void:
+	for root in [splash_root, menu_root, chapters_root, howto_root, credits_root, hud, dialogue_root, pause_root, complete_root, settings_root, gameover_root, choice_root, ending_root]:
+		if root != null:
+			root.visible = root == target
+
+func _menu_new_game() -> void:
+	start_new_game()
+
+func _menu_continue() -> void:
+	var idx: int = clamp(int(save.get("chapter", 0)), 0, chapters.size() - 1)
+	start_chapter(idx)
+
+func _menu_chapters() -> void:
+	show_only(chapters_root)
+	for child in menu_root.get_children():
+		pass
+
+func _menu_settings() -> void:
+	show_only(settings_root)
+
+func _menu_howto() -> void:
+	show_only(howto_root)
+
+func _menu_credits() -> void:
+	show_only(credits_root)
+
+func _settings_back() -> void:
+	persist_settings()
+	if state == "pause":
+		show_only(pause_root)
+	else:
+		show_only(menu_root)
+
+func _setting_change(key: String, delta: int) -> void:
+	match key:
+		"MUSIC":
+			settings["music"] = clamp(float(settings.get("music", 0.8)) + delta * 0.1, 0.0, 1.0)
+		"SFX":
+			settings["sfx"] = clamp(float(settings.get("sfx", 0.9)) + delta * 0.1, 0.0, 1.0)
+		"QUALITY":
+			settings["quality"] = clamp(int(settings.get("quality", 1)) + delta, 0, 2)
+			# Graphics quality: Low, Medium, High
+		"SUBTITLES":
+			settings["subtitles"] = not bool(settings.get("subtitles", true))
+		"SHAKE":
+			settings["screen_shake"] = not bool(settings.get("screen_shake", true))
+	persist_settings()
+
+func _pause_game() -> void:
+	if state == "play":
+		state = "pause"
+		show_only(pause_root)
 		persist()
 
-# ---------- input ----------
-func menu_rect(i: int) -> Rect2:
-	return Rect2(80, 252 + i * 58, 360, 48)
+func _resume_game() -> void:
+	state = "play"
+	show_only(hud)
 
-func chapter_rect(i: int) -> Rect2:
-	return Rect2(320, 142 + i * 82, 640, 64)
+func _save_and_menu() -> void:
+	persist()
+	audio.stop_ambience()
+	audio.play_music("menu_music")
+	state = "menu"
+	show_only(menu_root)
 
-func back_rect() -> Rect2:
-	return Rect2(80, 632, 220, 52)
-
-func center_rect(i: int) -> Rect2:
-	return Rect2(440, 300 + i * 72, 400, 56)
-
-func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		handle_key(event.keycode)
-	elif event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			if event.pressed:
-				handle_press(event.position)
-			else:
-				handle_release()
-	elif event is InputEventMouseMotion and joy_active:
-		update_joy(event.position)
-	elif event is InputEventScreenTouch:
-		if event.pressed:
-			handle_press(event.position)
-		else:
-			handle_release()
-	elif event is InputEventScreenDrag and joy_active:
-		update_joy(event.position)
-
-func handle_key(keycode: int) -> void:
-	if state == "splash":
-		state = "menu"
-	elif state == "dialogue" and (keycode == KEY_SPACE or keycode == KEY_ENTER or keycode == KEY_E):
-		advance_dialogue()
-	elif state == "play":
-		match keycode:
-			KEY_Q: do_pulse()
-			KEY_F, KEY_J: do_burst()
-			KEY_K: do_shield()
-			KEY_L: do_dash()
-			KEY_E: do_interact()
-			KEY_H: do_medkit()
-			KEY_SPACE: do_jump()
-			KEY_P, KEY_ESCAPE: state = "pause"
-	elif state == "pause" and (keycode == KEY_P or keycode == KEY_ESCAPE):
-		state = "play"
-	elif keycode == KEY_ESCAPE and state in ["settings", "chapters", "howto", "credits"]:
-		state = settings_return if state == "settings" else "menu"
-
-func update_joy(pos: Vector2) -> void:
-	var diff := pos - joy_origin
-	if diff.length() > 68.0:
-		diff = diff.normalized() * 68.0
-	joy_vector = diff / 68.0
-
-func handle_release() -> void:
-	joy_active = false
-	joy_vector = Vector2.ZERO
-
-func handle_press(pos: Vector2) -> void:
-	audio.sfx("ui_click")
-	match state:
-		"splash":
-			state = "menu"
-		"menu":
-			handle_menu_press(pos)
-		"chapters":
-			for i in range(chapters.size()):
-				if chapter_rect(i).has_point(pos) and i <= int(save.get("chapter_unlocked", 0)):
-					start_chapter(i)
-					return
-			if back_rect().has_point(pos):
-				state = "menu"
-		"settings":
-			handle_settings_press(pos)
-		"howto", "credits":
-			if back_rect().has_point(pos):
-				state = "menu"
-		"dialogue":
-			if Rect2(1080, 24, 160, 48).has_point(pos):
-				dialogue.skip()
-				finish_dialogue()
-			else:
-				advance_dialogue()
-		"play":
-			handle_play_press(pos)
-		"pause":
-			if center_rect(0).has_point(pos):
-				state = "play"
-			elif center_rect(1).has_point(pos):
-				settings_return = "pause"
-				state = "settings"
-			elif center_rect(2).has_point(pos):
-				start_chapter(chapter_idx)
-			elif center_rect(3).has_point(pos):
-				persist()
-				state = "menu"
-				audio.play_music("menu_music")
-				audio.stop_ambience()
-		"complete":
-			if center_rect(0).has_point(pos) and chapter_idx < chapters.size() - 1:
-				start_chapter(chapter_idx + 1)
-			elif center_rect(1).has_point(pos):
-				start_chapter(chapter_idx)
-			elif center_rect(2).has_point(pos):
-				state = "menu"
-				audio.play_music("menu_music")
-				audio.stop_ambience()
-		"gameover":
-			if center_rect(0).has_point(pos):
-				respawn_checkpoint()
-			elif center_rect(1).has_point(pos):
-				start_chapter(chapter_idx)
-			elif center_rect(2).has_point(pos):
-				state = "menu"
-				audio.play_music("menu_music")
-		"choice":
-			if Rect2(190, 400, 400, 120).has_point(pos):
-				choose_ending(true)
-			elif Rect2(690, 400, 400, 120).has_point(pos):
-				choose_ending(false)
-		"ending":
-			if center_rect(0).has_point(pos):
-				save["ng_plus"] = int(save.get("ng_plus", 0)) + 1
-				persist()
-				start_chapter(0)
-			elif center_rect(1).has_point(pos):
-				state = "chapters"
-			elif center_rect(2).has_point(pos):
-				state = "menu"
-				audio.play_music("menu_music")
-				audio.stop_ambience()
-
-func handle_menu_press(pos: Vector2) -> void:
-	if menu_rect(0).has_point(pos):
-		if bool(save.get("has_progress", false)) and not new_confirm:
-			new_confirm = true
-			return
-		start_new_game()
-	elif menu_rect(1).has_point(pos) and bool(save.get("has_progress", false)):
-		var idx: int = clampi(int(save.get("chapter", 0)), 0, chapters.size() - 1)
-		start_chapter(idx)
-	elif menu_rect(2).has_point(pos):
-		state = "chapters"
-	elif menu_rect(3).has_point(pos):
-		settings_return = "menu"
-		state = "settings"
-	elif menu_rect(4).has_point(pos):
-		state = "howto"
-	elif menu_rect(5).has_point(pos):
-		state = "credits"
-
-func handle_settings_press(pos: Vector2) -> void:
-	if back_rect().has_point(pos):
-		state = settings_return
-		return
-	for i in range(6):
-		var y := 178 + i * 68
-		var minus := Rect2(760, y, 64, 52)
-		var plus := Rect2(940, y, 64, 52)
-		if not (minus.has_point(pos) or plus.has_point(pos)):
-			continue
-		var dir := 1.0 if plus.has_point(pos) else -1.0
-		match i:
-			0: settings["music"] = clamp(float(settings.get("music", 0.8)) + dir * 0.1, 0.0, 1.0)
-			1: settings["sfx"] = clamp(float(settings.get("sfx", 0.9)) + dir * 0.1, 0.0, 1.0)
-			2: settings["subtitles"] = not bool(settings.get("subtitles", true))
-			3: settings["screen_shake"] = not bool(settings.get("screen_shake", true))
-			4: settings["difficulty"] = clamp(difficulty() + int(dir), 0, 2)
-			5: settings["quality"] = clamp(int(settings.get("quality", 1)) + int(dir), 0, 2)
-		persist_settings()
-		return
-
-func handle_play_press(pos: Vector2) -> void:
-	if Rect2(1180, 18, 76, 52).has_point(pos):
-		state = "pause"
-		return
-	var buttons := [
-		[Vector2(1160, 590), 54.0, "burst"], [Vector2(1042, 628), 44.0, "pulse"],
-		[Vector2(1160, 462), 42.0, "shield"], [Vector2(1042, 500), 42.0, "dash"],
-		[Vector2(928, 628), 38.0, "use"], [Vector2(928, 520), 38.0, "medkit"],
-		[Vector2(1160, 356), 40.0, "jump"],
-	]
-	for b in buttons:
-		if pos.distance_to(b[0]) <= float(b[1]):
-			match str(b[2]):
-				"burst": do_burst()
-				"pulse": do_pulse()
-				"shield": do_shield()
-				"dash": do_dash()
-				"use": do_interact()
-				"medkit": do_medkit()
-				"jump": do_jump()
-			return
-	if pos.x < 560.0 and pos.y > 300.0:
-		joy_active = true
-		joy_origin = pos
-		joy_vector = Vector2.ZERO
-
-func advance_dialogue() -> void:
-	if not dialogue.advance():
-		finish_dialogue()
-
-func finish_dialogue() -> void:
-	if dialogue_next == "play":
-		state = "play"
-	elif dialogue_next == "choice":
-		state = "choice"
+func _next_chapter() -> void:
+	if chapter_idx < chapters.size() - 1:
+		start_chapter(chapter_idx + 1)
 	else:
-		apply_rewards()
-		state = "complete"
-		audio.play_music("menu_music")
-		audio.stop_ambience()
+		choice_root.visible = true
+		show_only(choice_root)
 
 func choose_ending(broadcast: bool) -> void:
-	apply_rewards()
-	if broadcast:
-		trust_diamond += 2
-		trust_echo += 2
-		save["ending"] = "broadcast"
-		ending_text = "You broadcast the archive. Calder wakes to its own memory, street by street. Diamond laughs through tears. ECHO says: 'Now everyone can choose.' The Supercell storm softens into rain."
-	else:
-		trust_echo += 1
-		save["ending"] = "locked"
-		ending_text = "You lock the archive to protect Calder from chaos. The city is safe, but quiet. Diamond asks what safety costs. ECHO keeps the key, and the question, for you."
+	ending_text = "Calder recovered the memory and chose its future together." if broadcast else "Calder locked the archive and chose to rebuild in silence."
+	save["ending"] = "broadcast" if broadcast else "lock"
 	persist()
+	var ending_label := ending_root.get_node("ENDING_TEXT")
+	if ending_label is Label:
+		ending_label.text = ending_text
 	state = "ending"
-	audio.sfx("victory")
-	audio.play_music("menu_music")
-	audio.stop_ambience()
+	show_only(ending_root)
 
-# ---------- drawing ----------
-func draw_sprite(texture: Texture2D, pos: Vector2, height: float, flip: bool, modulate: Color = Color.WHITE) -> void:
-	if texture == null:
-		return
-	var ratio: float = float(texture.get_width()) / maxf(1.0, float(texture.get_height()))
-	var w: float = height * ratio
-	draw_circle(pos + Vector2(0, 4), w * 0.42, Color(0, 0, 0, 0.32))
-	if flip:
-		draw_set_transform(pos, 0.0, Vector2(-1, 1))
-		draw_texture_rect(texture, Rect2(-w * 0.5, -height, w, height), false, modulate)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+func start_new_game_plus() -> void:
+	save["ng_plus"] = int(save.get("ng_plus", 0)) + 1
+	save["completed"] = false
+	persist()
+	start_new_game()
+
+func update_dialogue_ui() -> void:
+	var speaker_node := dialogue_root.get_node("SPEAKER")
+	var text_node := dialogue_root.get_node("DIALOGUE_TEXT")
+	if speaker_node is Label:
+		speaker_node.text = dialogue.speaker()
+	if text_node is Label:
+		text_node.text = dialogue.text()
+
+func update_complete_ui() -> void:
+	var title := complete_root.get_node("COMPLETE_TITLE")
+	if title is Label:
+		title.text = "CHAPTER COMPLETE"
+
+func _advance_dialogue() -> void:
+	if dialogue.advance():
+		update_dialogue_ui()
 	else:
-		draw_texture_rect(texture, Rect2(pos.x - w * 0.5, pos.y - height, w, height), false, modulate)
+		if dialogue_next == "play":
+			state = "play"
+			show_only(hud)
+		elif dialogue_next == "complete":
+			apply_rewards()
+		elif dialogue_next == "choice":
+			state = "choice"
+			show_only(choice_root)
 
-func _draw() -> void:
-	if shake > 0.0:
-		draw_set_transform(Vector2(randf_range(-shake, shake), randf_range(-shake, shake)), 0.0, Vector2.ONE)
-	match state:
-		"splash": draw_splash()
-		"menu": draw_menu()
-		"chapters": draw_chapters()
-		"settings": draw_settings()
-		"howto": draw_howto()
-		"credits": draw_credits()
-		"dialogue":
-			draw_game()
-			draw_dialogue()
-		"play", "pause":
-			draw_game()
-			if state == "pause":
-				draw_pause()
-		"complete": draw_complete()
-		"gameover": draw_gameover()
-		"choice": draw_choice()
-		"ending": draw_ending()
-	if fade_alpha > 0.0:
-		draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, fade_alpha))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+func update_hud() -> void:
+	var hp_bar := hud.get_node_or_null("HP")
+	var energy_bar := hud.get_node_or_null("ENERGY")
+	var shards_label := hud.get_node_or_null("SHARDS")
+	var max_hp := 100.0 + float(level - 1) * 12.0
+	if hp_bar is ColorRect:
+		hp_bar.size.x = 290.0 * clamp(player_hp / max_hp, 0.0, 1.0)
+	if energy_bar is ColorRect:
+		energy_bar.size.x = 290.0 * clamp(player_energy / 100.0, 0.0, 1.0)
+	if shards_label is Label:
+		shards_label.text = "SHARDS " + str(shards)
 
-func draw_bg() -> void:
-	draw_texture_rect(tex["calder"], Rect2(0, 0, 1280, 720), false)
-	draw_rect(Rect2(0, 0, 1280, 720), Color(0.02, 0.06, 0.12, 0.42))
-
-func draw_splash() -> void:
-	draw_rect(Rect2(0, 0, 1280, 720), Color(0.01, 0.03, 0.07))
-	draw_texture_rect(tex["logo"], Rect2(460, 90, 360, 360), false)
-	UiKit.text(self, Vector2(455, 520), "GilesTech Studios", 42, Color.WHITE)
-	UiKit.text(self, Vector2(520, 580), "presents", 28, Color(0.5, 0.9, 1))
-	UiKit.text(self, Vector2(500, 665), "Tap to continue", 24, Color(1, 0.8, 0.3))
-
-func draw_menu() -> void:
-	draw_bg()
-	draw_rect(Rect2(0, 0, 560, 720), Color(0.02, 0.07, 0.14, 0.78))
-	UiKit.text(self, Vector2(72, 105), "SUPERCELL", 76, Color(1, 0.78, 0.18))
-	UiKit.text(self, Vector2(78, 148), "Calder, 2038  •  A Giles Tech action-adventure", 24, Color(0.65, 0.95, 1))
-	UiKit.text(self, Vector2(78, 190), "Guest profile  •  Level " + str(level) + "  •  " + str(shards) + " shards", 22, Color.WHITE)
-	var labels := ["NEW GAME" if not new_confirm else "TAP AGAIN: OVERWRITE", "CONTINUE", "CHAPTERS", "SETTINGS", "HOW TO PLAY", "CREDITS"]
-	for i in range(labels.size()):
-		var enabled := i != 1 or bool(save.get("has_progress", false))
-		UiKit.button(self, menu_rect(i), labels[i], i == 0, enabled)
-	draw_sprite(tex["emerson"], Vector2(820, 665), 520, false)
-	draw_sprite(tex["diamond"], Vector2(1025, 665), 500, false)
-	draw_sprite(tex["echo"], Vector2(930, 250 + sin(time * 2.0) * 10.0), 150, false)
-	UiKit.text(self, Vector2(80, 700), "Offline story  •  Touch + keyboard  •  v1.0.0", 20, Color(0.8, 0.9, 1))
-
-func draw_chapters() -> void:
-	draw_bg()
-	UiKit.panel(self, Rect2(260, 55, 760, 610), Color(0.02, 0.08, 0.16, 0.92))
-	UiKit.text(self, Vector2(520, 112), "CHAPTERS", 44, Color(1, 0.8, 0.25))
-	for i in range(chapters.size()):
-		var unlocked := i <= int(save.get("chapter_unlocked", 0))
-		var ch: Dictionary = chapters[i]
-		UiKit.button(self, chapter_rect(i), str(ch.get("title", "")) if unlocked else "LOCKED", i == chapter_idx, unlocked)
-		if unlocked:
-			UiKit.text(self, chapter_rect(i).position + Vector2(22, 58), str(ch.get("location", "")) + "  •  Unlock: " + str(ch.get("unlock", "")), 19, Color(0.75, 0.95, 1))
-	UiKit.button(self, back_rect(), "BACK", false)
-
-func draw_settings() -> void:
-	draw_bg()
-	UiKit.panel(self, Rect2(240, 70, 800, 560), Color(0.02, 0.08, 0.16, 0.94))
-	UiKit.text(self, Vector2(520, 135), "SETTINGS", 46, Color(1, 0.8, 0.25))
-	var diff_names := ["Story", "Normal", "Hard"]
-	var rows := [
-		["Music volume", str(int(float(settings.get("music", 0.8)) * 100.0)) + "%"],
-		["Sound volume", str(int(float(settings.get("sfx", 0.9)) * 100.0)) + "%"],
-		["Subtitles", "ON" if bool(settings.get("subtitles", true)) else "OFF"],
-		["Screen shake", "ON" if bool(settings.get("screen_shake", true)) else "OFF"],
-		["Difficulty", diff_names[difficulty()]],
-		["Graphics quality", ["Low", "Medium", "High"][clamp(int(settings.get("quality", 1)), 0, 2)]],
-	]
-	for i in range(rows.size()):
-		var y := 178 + i * 68
-		UiKit.text(self, Vector2(320, y + 36), rows[i][0], 28, Color.WHITE)
-		UiKit.button(self, Rect2(760, y, 64, 52), "-", false)
-		UiKit.text(self, Vector2(838, y + 36), rows[i][1], 26, Color(1, 0.85, 0.35))
-		UiKit.button(self, Rect2(940, y, 64, 52), "+", false)
-	UiKit.button(self, back_rect(), "BACK", true)
-
-func draw_howto() -> void:
-	draw_bg()
-	UiKit.panel(self, Rect2(220, 60, 840, 590), Color(0.02, 0.08, 0.16, 0.94))
-	UiKit.text(self, Vector2(470, 125), "HOW TO PLAY", 46, Color(1, 0.8, 0.25))
-	var lines := [
-		"Move: left joystick, WASD or arrow keys. Hold SHIFT to sprint.",
-		"BURST (F/J): resonance attack in front of Emerson.",
-		"PULSE (Q): reveals Memory Echoes, damages and stuns Sentinels.",
-		"SHIELD (K): unlocks in Chapter 2. Blocks damage.",
-		"DASH (L): unlocks in Chapter 3. Fast phase movement.",
-		"USE (E): talk to Diamond, use gates and echoes.",
-		"MEDKIT (H): heal. JUMP (Space): dodge strikes and shots.",
-		"Diamond follows and zaps. Talk to citizens. USE props.",
-		"Checkpoints save at every completed objective.",
-		"Follow the gold marker. Complete objectives in order.",
-		"Collect shards, gain XP, level up, and save automatically.",
-	]
-	for i in range(lines.size()):
-		UiKit.text(self, Vector2(290, 190 + i * 48), lines[i], 25, Color.WHITE)
-	UiKit.button(self, back_rect(), "BACK", true)
-
-func draw_credits() -> void:
-	draw_bg()
-	UiKit.panel(self, Rect2(260, 70, 760, 560), Color(0.02, 0.08, 0.16, 0.94))
-	UiKit.text(self, Vector2(520, 140), "CREDITS", 46, Color(1, 0.8, 0.25))
-	var lines := [
-		"SUPERCELL by GilesTech Studios",
-		"Story world: Calder, 2038",
-		"Emerson, Diamond and ECHO",
-		"Engine: Godot 4  •  Language: GDScript",
-		"Original characters, environment art and synthesized audio",
-		"Free-first pipeline: Godot, Blender, Mixamo, Kenney.nl,",
-		"OpenGameArt and Sonniss with licence checks.",
-		"Working title: trademark clearance required before",
-		"public commercial release.",
-	]
-	for i in range(lines.size()):
-		UiKit.text(self, Vector2(360, 210 + i * 44), lines[i], 26, Color.WHITE)
-	UiKit.button(self, back_rect(), "BACK", true)
-
-func objective_target() -> Vector2:
-	var kind := str(mission.current().get("type", ""))
-	match kind:
-		"talk": return diamond_pos
-		"echo": return echo_pos
-		"reach": return exit_pos
-		"collect":
-			for c in collectibles:
-				if not bool(c["taken"]):
-					return c["pos"]
-		"defeat", "boss":
-			for e in enemies:
-				if float(e["hp"]) > 0.0:
-					return e["pos"]
-	return exit_pos
-
-func draw_game() -> void:
-	var tint_arr: Array = chapter().get("tint", [0.1, 0.2, 0.3])
-	var tint := Color(float(tint_arr[0]), float(tint_arr[1]), float(tint_arr[2]))
-	WorldRenderer.draw_world(self, chapter_idx, tint, time, tex["calder"], int(settings.get("quality", 1)))
-	# exit gate and echo
-	draw_rect(Rect2(exit_pos.x - 38, exit_pos.y - 120, 76, 120), Color(0.1, 0.8, 0.95, 0.35))
-	draw_rect(Rect2(exit_pos.x - 38, exit_pos.y - 120, 76, 120), Color(0.4, 0.95, 1), false, 3.0)
-	UiKit.text(self, exit_pos + Vector2(-28, -132), "EXIT", 22, Color(0.6, 0.98, 1))
-	var echo_alpha := 1.0 if str(mission.current().get("type", "")) == "echo" else 0.45
-	draw_arc(echo_pos + Vector2(0, -45), 58.0 + sin(time * 3.0) * 8.0, 0, TAU, 48, Color(0.3, 0.95, 1, echo_alpha), 3.0)
-	draw_sprite(tex["echo"], echo_pos + Vector2(0, -18 + sin(time * 2.4) * 7.0), 82, false, Color(1, 1, 1, echo_alpha))
-	for c in collectibles:
-		if bool(c["taken"]):
-			continue
-		var p: Vector2 = c["pos"] + Vector2(0, sin(time * 3.0 + c["pos"].x) * 6.0)
-		draw_circle(p, 24, Color(1, 0.78, 0.2, 0.22))
-		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -20), p + Vector2(14, 0), p + Vector2(0, 20), p + Vector2(-14, 0)]), Color(1, 0.82, 0.25))
-	# objective marker
-	if state == "play":
-		var target := objective_target()
-		var bob := sin(time * 4.0) * 9.0
-		draw_colored_polygon(PackedVector2Array([target + Vector2(0, -150 + bob), target + Vector2(18, -122 + bob), target + Vector2(-18, -122 + bob)]), Color(1, 0.8, 0.18))
-	# Diamond and ECHO companion
-	draw_sprite(tex["diamond"], diamond_pos, 122, player.pos.x < diamond_pos.x)
-	UiKit.text(self, diamond_pos + Vector2(-42, -132), "Diamond", 20, Color(1, 0.88, 0.45))
-	var echo_companion := player.pos + Vector2(-78, -92 + sin(time * 2.6) * 8.0)
-	draw_sprite(tex["echo"], echo_companion + Vector2(0, 34), 66, false)
-	# enemies sorted by y with player for simple depth
-	for e in enemies:
-		var h := 212.0 if bool(e["boss"]) else 136.0
-		var mod := Color(1, 0.55, 0.5) if float(e["flash"]) > 0.0 else Color.WHITE
-		if float(e["stun"]) > 0.0:
-			mod = Color(0.65, 0.9, 1)
-		draw_sprite(tex["sentinel"], e["pos"] + Vector2(0, sin(float(e["bob"])) * 3.0), h, player.pos.x < e["pos"].x, mod)
-		UiKit.bar(self, Rect2(e["pos"].x - 42, e["pos"].y - h - 24, 84, 10), float(e["hp"]) / max(1.0, float(e["max_hp"])), Color(1, 0.3, 0.28))
-		if bool(e["boss"]):
-			UiKit.text(self, e["pos"] + Vector2(-72, -h - 38), "SENTINEL WARDEN", 20, Color(1, 0.5, 0.45))
-	for d in deaths:
-		var frac: float = clampf(float(d["timer"]) / 0.9, 0.0, 1.0)
-		var dh: float = (212.0 if bool(d["boss"]) else 136.0) * (0.45 + 0.55 * frac)
-		draw_sprite(tex["sentinel"], d["pos"] + Vector2(0, (1.0 - frac) * 26.0), dh, false, Color(1, 0.6, 0.55, frac))
-	for pr in projectiles:
-		draw_circle(pr["pos"], 9, Color(1, 0.4, 0.85, 0.95))
-		draw_circle(pr["pos"], 17, Color(1, 0.4, 0.85, 0.25))
-	# player
-	var pmod := Color(1, 0.55, 0.5) if player.hurt_flash > 0.0 else Color.WHITE
-	var bob_y := sin(player.walk_bob) * 4.0 if player.moving else 0.0
-	if player.sprinting or player.dash_time > 0.0:
-		for i in range(4):
-			var off := Vector2(-player.facing.x * (44.0 + i * 18.0), -96.0 + i * 22.0)
-			draw_line(player.pos + off, player.pos + off - player.facing * 34.0, Color(0.4, 0.9, 1, 0.55), 3.0)
-	var lean := player.facing * 12.0 if player.attack_timer > 0.0 else Vector2.ZERO
-	var reach := Vector2(0, -7) if player.interact_timer > 0.0 else Vector2.ZERO
-	draw_circle(player.pos + Vector2(0, 4), 26.0 - min(12.0, player.jump_height * 0.08), Color(0, 0, 0, 0.32))
-	draw_sprite(tex["emerson"], player.pos + lean + reach + Vector2(0, bob_y - player.jump_height), 132.0 + (10.0 if player.attack_timer > 0.0 else 0.0), player.facing.x < 0.0, pmod)
-	if player.shield_time > 0.0:
-		draw_arc(player.pos + Vector2(0, -62), 76, 0, TAU, 48, Color(0.35, 0.85, 1, 0.85), 5.0)
-	for fx in effects:
-		var a: float = clampf(float(fx["life"]) / 0.55, 0.0, 1.0)
-		var col: Color = fx["color"]
-		col.a = a
-		draw_arc(fx["pos"] + Vector2(0, -45), float(fx["r"]), 0, TAU, 64, col, 6.0)
-	for f in floaters:
-		UiKit.text(self, f["pos"], str(f["text"]), 24, f["color"])
-	if state == "play" or state == "pause":
-		draw_hud()
-
-func draw_hud() -> void:
-	UiKit.panel(self, Rect2(18, 14, 330, 92), Color(0.02, 0.08, 0.16, 0.82))
-	UiKit.text(self, Vector2(34, 42), "EMERSON  Lv " + str(level), 23, Color.WHITE)
-	UiKit.bar(self, Rect2(34, 52, 290, 18), player.hp / max(1.0, player.max_hp), Color(0.35, 0.95, 0.45))
-	UiKit.bar(self, Rect2(34, 76, 290, 14), player.energy / 100.0, Color(0.25, 0.85, 1))
-	UiKit.panel(self, Rect2(390, 14, 500, 72), Color(0.02, 0.08, 0.16, 0.82))
-	UiKit.text(self, Vector2(412, 44), str(chapter().get("title", "")), 22, Color(1, 0.85, 0.35))
-	UiKit.text(self, Vector2(412, 74), mission.label(), 23, Color.WHITE)
-	UiKit.text(self, Vector2(920, 42), "Shards " + str(shards) + "   Medkits " + str(medkits), 22, Color.WHITE)
-	UiKit.button(self, Rect2(1180, 18, 76, 52), "II", false)
-	# joystick
-	var base := joy_origin if joy_active else Vector2(150, 590)
-	draw_circle(base, 72, Color(1, 1, 1, 0.13))
-	draw_arc(base, 72, 0, TAU, 48, Color(1, 1, 1, 0.45), 3.0)
-	draw_circle(base + joy_vector * 46.0, 34, Color(0.25, 0.85, 1, 0.72))
-	# action buttons
-	draw_action(Vector2(1160, 590), 54, "BURST", player.burst_cooldown <= 0.0)
-	draw_action(Vector2(1042, 628), 44, "PULSE", player.pulse_cooldown <= 0.0)
-	draw_action(Vector2(1160, 462), 42, "SHIELD" if shield_unlocked() else "LOCK", shield_unlocked())
-	draw_action(Vector2(1042, 500), 42, "DASH" if dash_unlocked() else "LOCK", dash_unlocked())
-	draw_action(Vector2(928, 628), 38, "USE", true)
-	draw_action(Vector2(928, 520), 38, "HEAL", medkits > 0)
-	draw_action(Vector2(1160, 356), 40, "JUMP", player.jump_height <= 0.0)
-	if hint_timer > 0.0:
-		UiKit.panel(self, Rect2(340, 96, 600, 44), Color(0.02, 0.08, 0.16, 0.88))
-		UiKit.text(self, Vector2(362, 126), hint_text, 21, Color(0.65, 0.95, 1))
-
-func draw_action(pos: Vector2, radius: float, label: String, ready: bool) -> void:
-	var fill := Color(1, 0.72, 0.15, 0.92) if ready else Color(0.3, 0.34, 0.4, 0.82)
-	draw_circle(pos, radius, fill)
-	draw_arc(pos, radius, 0, TAU, 48, Color.WHITE, 3.0)
-	var w := UiKit.font().get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
-	UiKit.text(self, pos + Vector2(-w * 0.5, 7), label, 19, Color(0.06, 0.08, 0.12) if ready else Color.WHITE)
-
-func draw_dialogue() -> void:
-	draw_rect(Rect2(0, 0, 1280, 54), Color.BLACK)
-	draw_rect(Rect2(0, 666, 1280, 54), Color.BLACK)
-	var speaker := dialogue.speaker()
-	if speaker == "Diamond":
-		draw_sprite(tex["diamond"], Vector2(1080, 560), 430, true)
-	elif speaker == "ECHO":
-		draw_sprite(tex["echo"], Vector2(1060, 430 + sin(time * 2.0) * 9.0), 230, false)
-	elif speaker == "Emerson":
-		draw_sprite(tex["emerson"], Vector2(190, 560), 430, false)
-	UiKit.panel(self, Rect2(90, 520, 1100, 168), Color(0.01, 0.05, 0.11, 0.94))
-	var name_color := Color(0.45, 0.95, 1)
-	if speaker == "Diamond":
-		name_color = Color(1, 0.82, 0.35)
-	elif speaker == "Emerson":
-		name_color = Color(0.55, 1, 0.75)
-	UiKit.text(self, Vector2(130, 568), speaker, 32, name_color)
-	if bool(settings.get("subtitles", true)):
-		var lines := UiKit.wrap(dialogue.text(), 78)
-		for i in range(min(lines.size(), 3)):
-			UiKit.text(self, Vector2(130, 612 + i * 34), lines[i], 27, Color.WHITE)
-	else:
-		UiKit.text(self, Vector2(130, 620), "Subtitles are off. Turn them on in Settings.", 25, Color(0.8, 0.9, 1))
-	UiKit.text(self, Vector2(930, 668), "Tap to continue", 22, Color(1, 0.85, 0.4))
-	UiKit.button(self, Rect2(1080, 24, 160, 48), "SKIP", false)
-
-func draw_pause() -> void:
-	draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, 0.62))
-	UiKit.text(self, Vector2(540, 210), "PAUSED", 54, Color(1, 0.82, 0.3))
-	var labels := ["RESUME", "SETTINGS", "RESTART CHAPTER", "SAVE AND MENU"]
-	for i in range(labels.size()):
-		UiKit.button(self, center_rect(i), labels[i], i == 0)
-
-func draw_complete() -> void:
-	draw_bg()
-	draw_sprite(tex["emerson"], Vector2(300, 650), 430, false)
-	draw_sprite(tex["diamond"], Vector2(980, 650), 420, true)
-	UiKit.panel(self, Rect2(360, 90, 560, 560), Color(0.02, 0.08, 0.16, 0.94))
-	UiKit.text(self, Vector2(455, 165), "CHAPTER COMPLETE", 40, Color(1, 0.82, 0.3))
-	UiKit.text(self, Vector2(470, 220), str(chapter().get("title", "")), 25, Color.WHITE)
-	UiKit.text(self, Vector2(500, 268), "Reward: XP, shards, +1 medkit", 24, Color(0.65, 0.98, 1))
-	UiKit.text(self, Vector2(500, 308), "Unlocked: " + str(chapter().get("unlock", "")), 24, Color.WHITE)
-	var labels := ["NEXT CHAPTER", "REPLAY CHAPTER", "MAIN MENU"]
-	for i in range(labels.size()):
-		UiKit.button(self, Rect2(440, 360 + i * 72, 400, 56), labels[i], i == 0, i != 0 or chapter_idx < chapters.size() - 1)
-
-func draw_gameover() -> void:
-	draw_bg()
-	draw_rect(Rect2(0, 0, 1280, 720), Color(0.25, 0.02, 0.03, 0.55))
-	UiKit.text(self, Vector2(455, 220), "SIGNAL LOST", 64, Color(1, 0.45, 0.4))
-	UiKit.text(self, Vector2(430, 272), "ECHO: Emerson, get up. Calder still needs you.", 26, Color.WHITE)
-	UiKit.button(self, center_rect(0), "RESPAWN AT CHECKPOINT", true)
-	UiKit.button(self, center_rect(1), "RESTART CHAPTER", false)
-	UiKit.button(self, center_rect(2), "MAIN MENU", false)
-
-func draw_choice() -> void:
-	draw_bg()
-	draw_sprite(tex["diamond"], Vector2(250, 650), 420, false)
-	draw_sprite(tex["echo"], Vector2(1030, 420), 220, false)
-	UiKit.panel(self, Rect2(240, 80, 800, 250), Color(0.02, 0.08, 0.16, 0.94))
-	UiKit.text(self, Vector2(430, 150), "THE FINAL CHOICE", 46, Color(1, 0.82, 0.3))
-	var lines := UiKit.wrap("The relay is charged. Broadcast Calder's archive to everyone, or lock it away to keep the city safe and quiet.", 62)
-	for i in range(lines.size()):
-		UiKit.text(self, Vector2(320, 210 + i * 36), lines[i], 27, Color.WHITE)
-	UiKit.button(self, Rect2(190, 400, 400, 120), "BROADCAST ARCHIVE", true)
-	UiKit.button(self, Rect2(690, 400, 400, 120), "LOCK ARCHIVE", false)
-
-func draw_ending() -> void:
-	draw_bg()
-	draw_sprite(tex["emerson"], Vector2(260, 660), 460, false)
-	draw_sprite(tex["diamond"], Vector2(1020, 660), 440, true)
-	draw_sprite(tex["echo"], Vector2(640, 250 + sin(time * 2.0) * 9.0), 170, false)
-	UiKit.panel(self, Rect2(330, 300, 620, 180), Color(0.02, 0.08, 0.16, 0.94))
-	UiKit.text(self, Vector2(520, 352), "SUPERCELL", 42, Color(1, 0.82, 0.3))
-	var lines := UiKit.wrap(ending_text, 58)
-	for i in range(min(lines.size(), 4)):
-		UiKit.text(self, Vector2(370, 392 + i * 30), lines[i], 23, Color.WHITE)
-	var labels := ["NEW GAME+", "REPLAY CHAPTERS", "MAIN MENU"]
-	for i in range(labels.size()):
-		UiKit.button(self, Rect2(440, 505 + i * 62, 400, 50), labels[i], i == 0)
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed:
+		match event.keycode:
+			KEY_P:
+				_pause_game()
+			KEY_ESCAPE:
+				_pause_game()
+			KEY_E:
+				do_interact()
+			KEY_Q:
+				do_pulse()
+			KEY_J, KEY_F:
+				do_burst()
+			KEY_K:
+				do_shield()
+			KEY_L:
+				do_dash()
+			KEY_H:
+				if medkits > 0:
+					medkits -= 1
+					player_hp = min(player_hp + 45.0, 100.0 + float(level - 1) * 12.0)
+					audio.sfx("pickup")
+			KEY_SPACE:
+				do_jump()
+			KEY_ENTER:
+				if state == "dialogue":
+					_advance_dialogue()
+	if event is InputEventScreenTouch:
+		if event.pressed and event.position.x < 300.0 and event.position.y > 390.0:
+			joy_active = true
+			joy_origin = event.position
+		elif joy_active:
+			joy_active = false
+			joy_vector = Vector2.ZERO
+	elif event is InputEventScreenDrag and joy_active:
+		var offset: Vector2 = event.position - joy_origin
+		if offset.length() > 90.0:
+			offset = offset.normalized() * 90.0
+		joy_vector = offset / 90.0

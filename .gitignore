@@ -39,6 +39,10 @@ sysinfo.txt
 .env.*
 !.env.example
 
+# Godot generated state
+.godot/
+*.import
+
 # OS noise
 .DS_Store
 Thumbs.db

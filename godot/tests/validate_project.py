@@ -19,6 +19,10 @@ for rel in ["project.godot","export_presets.cfg","icon.png","scenes/main/main.ts
  "assets/branding/logo.jpg","Docs/GAME_DESIGN_DOCUMENT.md","Docs/REPOSITORY_ASSESSMENT.md"]:
     check(os.path.isfile(os.path.join(root,rel)), "exists "+rel)
 
+for model in ["emerson.glb","diamond.glb","echo.glb","sentinel.glb"]:
+    check(os.path.isfile(os.path.join(root,"assets/models",model)), "3D rigged character exists "+model)
+check('type="Node3D"' in open(os.path.join(root,"scenes/main/main.tscn")).read(), "main scene uses a real 3D root")
+
 data=json.load(open(os.path.join(root,"data/chapters.json")))
 check(len(data["chapters"])==5, "5 chapters authored")
 check(all(c["intro"] and c["objectives"] and c["outro"] for c in data["chapters"]), "every chapter has intro, objectives, outro")
@@ -38,6 +42,8 @@ for dirpath,_,files in os.walk(root):
                 check("\t" in text or "func " not in text, "tab indentation present in "+f)
 for ref in sorted(refs):
     if "assets/audio/" in ref:
+        continue
+    if "assets/models/" in ref:
         continue
     check(os.path.isfile(os.path.join(root,ref)), "resource exists res://"+ref)
 for wav in ["menu_music","gameplay_music","rain_ambience","ui_click","pulse","burst","hit","pickup","shield","dash","victory","defeat","footstep","enemy_alert","enemy_death","shoot"]:

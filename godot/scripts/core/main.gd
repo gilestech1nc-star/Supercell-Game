@@ -61,13 +61,7 @@ const BOUNDS := Rect2(40, 92, 1200, 590)
 func _ready() -> void:
 	randomize()
 	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
-
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and state == "play":
-		state = "pause"
-		persist()
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		persist()
+	# Initialize all game systems and textures before the first frame is drawn.
 	save = SaveSystem.load_save()
 	settings = save.get("settings", {})
 	chapters = GameData.chapters()
@@ -91,6 +85,13 @@ func _notification(what: int) -> void:
 	trust_echo = int(save.get("trust_echo", 0))
 	audio.set_volumes(float(settings.get("music", 0.8)), float(settings.get("sfx", 0.9)))
 	audio.play_music("menu_music")
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and state == "play":
+		state = "pause"
+		persist()
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
+		persist()
 
 func chapter() -> Dictionary:
 	if chapters.is_empty():

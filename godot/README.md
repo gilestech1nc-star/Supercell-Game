@@ -38,3 +38,5 @@ Export preset `Android` is included: package `com.gilestech.supercell`, arm64-v8
 
 ## GitHub
 Target branch: `godot-complete-development`. See `Docs/GITHUB_BRANCH.md` for exact non-destructive commands. Do not overwrite `main` history.
+
+CI note: the Android workflow also performs explicit GDScript parsing checks and installs the matching Godot Android Gradle build template before exporting.

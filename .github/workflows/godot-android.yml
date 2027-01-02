@@ -1,3 +1,4 @@
+# Android export pipeline for the SUPERCELL Godot project.
 name: SUPERCELL Android APK
 
 on:

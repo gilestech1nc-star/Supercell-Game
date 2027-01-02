@@ -165,6 +165,8 @@ def create_character(style):
 	}
 	for action_name, frames in actions.items():
 		action = bpy.data.actions.new(action_name)
+		arm.animation_data_create()
+		arm.animation_data.action = action
 		for frame, angle in frames:
 			scene.frame_set(frame)
 			for p in pose.bones:
@@ -179,6 +181,9 @@ def create_character(style):
 				if action_name == "Hurt" and p.name == "Spine":
 					p.rotation_euler.x = angle
 				p.keyframe_insert(data_path="rotation_euler", frame=frame)
+		track = arm.animation_data.nla_tracks.new()
+		track.name = action_name
+		track.strips.new(action_name, int(frames[0][0]), action)
 		arm.animation_data_create()
 		arm.animation_data.action = action
 		scene.render.fps = 24

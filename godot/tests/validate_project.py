@@ -22,6 +22,8 @@ for rel in ["project.godot","export_presets.cfg","icon.png","scenes/main/main.ts
 for model in ["emerson.glb","diamond.glb","echo.glb","sentinel.glb"]:
     check(os.path.isfile(os.path.join(root,"assets/models",model)), "3D rigged character exists "+model)
 check('type="Node3D"' in open(os.path.join(root,"scenes/main/main.tscn")).read(), "main scene uses a real 3D root")
+check(os.path.isfile(os.path.join(root,"assets/branding/adaptive_foreground.png")), "adaptive foreground asset exists")
+check(os.path.isfile(os.path.join(root,"assets/branding/adaptive_background.png")), "adaptive background asset exists")
 
 data=json.load(open(os.path.join(root,"data/chapters.json")))
 check(len(data["chapters"])==5, "5 chapters authored")
@@ -61,5 +63,7 @@ for token in ["SCREEN_LANDSCAPE","do_jump","respawn_checkpoint","diamond_followi
     check(token in main_text, "system present: "+token)
 preset_text=open(os.path.join(root,"export_presets.cfg")).read()
 check("screen/immersive_mode=true" in preset_text, "Android immersive fullscreen")
+check('launcher_icons/adaptive_foreground_432x432="res://assets/branding/adaptive_foreground.png"' in preset_text, "adaptive foreground configured")
+check('launcher_icons/adaptive_background_432x432="res://assets/branding/adaptive_background.png"' in preset_text, "adaptive background configured")
 print(f"\n{checks-len(errors)}/{checks} checks passed")
 sys.exit(1 if errors else 0)

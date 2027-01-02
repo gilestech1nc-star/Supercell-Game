@@ -202,6 +202,12 @@ func create_world() -> void:
 	world.fog_light_color = Color(0.12, 0.22, 0.32)
 	world.fog_density = 0.012
 	world.volumetric_fog_enabled = int(settings.get("quality", 1)) >= 2
+	world.glow_enabled = int(settings.get("quality", 1)) >= 1
+	world.glow_intensity = 0.18
+	world.glow_bloom = 0.08
+	world.ssao_enabled = int(settings.get("quality", 1)) >= 2
+	world.ssao_radius = 1.6
+	world.ssao_intensity = 1.4
 	env.environment = world
 	add_child(env)
 
@@ -245,6 +251,27 @@ func create_world() -> void:
 	billboard_mat.emission = Color(0.05, 0.75, 0.9)
 	billboard_mat.emission_energy_multiplier = 2.0
 	create_box(Vector3(18, 4.5, -18), Vector3(5, 2.2, 0.2), Color(0.05, 0.75, 0.9), false).material_override = billboard_mat
+	if int(settings.get("quality", 1)) >= 1:
+		var rain := GPUParticles3D.new()
+		rain.amount = 900 if int(settings.get("quality", 1)) >= 2 else 450
+		rain.lifetime = 1.8
+		rain.position = Vector3(0, 12, 0)
+		var draw := QuadMesh.new()
+		draw.size = Vector2(0.025, 0.55)
+		rain.draw_pass_1 = draw
+		var process := ParticleProcessMaterial.new()
+		process.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+		process.emission_box_extents = Vector3(28, 1, 28)
+		process.direction = Vector3(-0.15, -1, 0)
+		process.spread = 4.0
+		process.initial_velocity_min = 18.0
+		process.initial_velocity_max = 24.0
+		process.gravity = Vector3(0, -2, 0)
+		process.scale_min = 0.7
+		process.scale_max = 1.2
+		rain.process_material = process
+		rain.local_coords = false
+		add_child(rain)
 
 func create_box(pos: Vector3, size: Vector3, color: Color, collision: bool) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()
@@ -300,6 +327,13 @@ func create_streetlight(pos: Vector3, seed: int) -> void:
 	lamp.material_override = mat
 	lamp.position = pos + Vector3(0, 3.7, 0)
 	add_child(lamp)
+	var light := OmniLight3D.new()
+	light.position = pos + Vector3(0, 3.5, 0)
+	light.light_color = Color(0.45, 0.85, 1.0)
+	light.light_energy = 1.1
+	light.omni_range = 5.5
+	light.shadow_enabled = int(settings.get("quality", 1)) >= 2
+	add_child(light)
 
 func create_cylinder(pos: Vector3, radius: float, height: float, color: Color) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()
@@ -515,7 +549,7 @@ func _process(delta: float) -> void:
 		splash_timer += delta
 		if splash_timer > 2.2:
 			state = "menu"
-			show_only(menu_root)
+			show_only(splash_root)
 	elif state == "play":
 		update_play(delta)
 	elif state == "dialogue":
@@ -674,7 +708,7 @@ func create_ui() -> void:
 	ui.add_child(splash_root)
 	add_full_background(splash_root, Color(0.01, 0.03, 0.07, 1.0))
 	var splash_icon := TextureRect.new()
-	splash_icon.texture = load("res://assets/branding/logo.jpg")
+	splash_icon.texture = load("res://icon.png")
 	splash_icon.position = Vector2(460, 70)
 	splash_icon.size = Vector2(360, 360)
 	splash_icon.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL

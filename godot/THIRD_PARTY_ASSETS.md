@@ -13,3 +13,9 @@
 
 ## Distribution note
 The name "Supercell" requires trademark clearance before public commercial release. This repository's game assets are distinct from the real-world publisher and are not redistribution of publisher artwork.
+
+## Official SUPERCELL identity
+- `../../Assets/Art/Branding/SUPERCELL_GameIcon_Master.svg` is the supplied/approved master game crest.
+- `icon.png` is an exact rasterization of that master at 1024x1024.
+- `assets/branding/adaptive_foreground.png` is the 432x432 launcher foreground raster.
+- `assets/branding/adaptive_background.png` is the 432x432 deep-navy adaptive launcher background.
